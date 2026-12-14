@@ -2596,6 +2596,10 @@ const emailjsSend = async (templateId, templateParams) => {
     console.warn("[contact] EmailJS SDK not loaded");
     return false;
   }
+  // EmailJS v3 requires init() before send — call it every time (idempotent)
+  if (typeof emailjs.init === "function") {
+    emailjs.init(EMAILJS_CONFIG.publicKey);
+  }
   await emailjs.send(
     EMAILJS_CONFIG.serviceId,
     templateId,
