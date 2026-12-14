@@ -454,9 +454,10 @@ Format responses with markdown bullet points where helpful. If asked to contact 
     // Bold **text**
     escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 
-    // Bullet points * or -
-    escaped = escaped.replace(/(?:^|\n)[*-]\s+(.+)/g, '<li>$1</li>');
-    escaped = escaped.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+    // Bullet points * or - : convert each line to <li>, then wrap consecutive <li> blocks in a single <ul>
+    escaped = escaped.replace(/(?:^|\n)[*-]\s+(.+)/g, '\n<li>$1</li>');
+    // Wrap consecutive <li> sequences in a single <ul> (non-greedy, line by line)
+    escaped = escaped.replace(/(<li>[^]*?<\/li>)(\s*<li>[^]*?<\/li>)*/g, (match) => `<ul>${match}</ul>`);
 
     // Links [text](url)
     escaped = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');

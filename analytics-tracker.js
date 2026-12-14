@@ -17,10 +17,8 @@ let isInitialized = false;
 
 const SECTION_IDS = [
   "about",
-  "stats",
   "expertise",
   "experience",
-  "skills",
   "projects",
   "contributors",
   "upcoming",
@@ -365,10 +363,8 @@ export function initPortfolioAnalytics() {
       ...env,
       sectionDwellTime: {
         about: 0,
-        stats: 0,
         expertise: 0,
         experience: 0,
-        skills: 0,
         projects: 0,
         contributors: 0,
         upcoming: 0,

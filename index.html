@@ -39,8 +39,8 @@
 <link rel="preload" href="./assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-<!-- Icons -->
-<script src="https://unpkg.com/lucide@latest" defer></script>
+<!-- Icons — version-pinned to avoid breaking API changes -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
 
 <!-- EmailJS v3 — same SDK as live satwinder777.github.io -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
@@ -60,7 +60,7 @@
   }
   window.addEventListener("error", function (e) {
     var src = e.filename || "";
-    if (/portfolio\.js|firebase\.js|cms-log\.js/i.test(src)) {
+    if (/portfolio\.js|firebase\.js/i.test(src)) {
       setTimeout(revealStaticFallback, 50);
     }
   });
@@ -393,6 +393,12 @@ html:not([data-theme="light"]) .text-gray-600 {
 @media (prefers-reduced-motion: reduce) {
   .nav-dock__glider { transition: none; }
   .nav-dock__link, .site-nav__cta, .site-nav__brand { transition: none; }
+  /* BUG-18 fix: also disable scroll reveal animation for reduced-motion users */
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Legacy alias for banner offset */
@@ -3055,7 +3061,7 @@ html[data-theme="light"] .arch-node-chips span {
 .cms-section--hidden { display: none !important; }
 </style>
 <!-- Load utilities last so responsive and visibility classes override base component styles. -->
-<link rel="stylesheet" href="./tailwind.generated.css?v=20261028">
+<link rel="stylesheet" href="./tailwind.generated.css?v=20261214">
 </head>
 <body class="selection:bg-accent-cyan/30 selection:text-white">
 
@@ -3217,7 +3223,7 @@ View My Work
 <a href="#contact" id="get-in-touch-btn" class="px-8 py-4 rounded-full border border-white/20 text-white font-bold text-lg hover:bg-white/5 transition-all interactive">
 Get In Touch
 </a>
-<a id="resume-download-btn" href="/assets/Satwinder-Singh-Flutter-Developer-CV.pdf" download class="px-8 py-4 rounded-full border border-accent-cyan/40 bg-accent-cyan/5 text-white font-bold text-lg hover:bg-accent-cyan/10 transition-all interactive items-center gap-2 inline-flex">
+<a id="resume-download-btn" href="/assets/Satwinder-Singh-Flutter-Developer-CV.pdf" download title="CV PDF — contact via email if download fails" class="px-8 py-4 rounded-full border border-accent-cyan/40 bg-accent-cyan/5 text-white font-bold text-lg hover:bg-accent-cyan/10 transition-all interactive items-center gap-2 inline-flex">
 <i data-lucide="download" class="w-5 h-5"></i>
 Download CV
 </a>
@@ -3233,7 +3239,7 @@ Download CV
 <div class="stat-card__hint" aria-hidden="true">View Featured Implementations</div>
 </div>
 <div class="glass-card stat-card stat-card--link p-6 rounded-2xl interactive" data-scroll-section="experience" tabindex="0" role="link" aria-label="Career start Jan 2022 — scroll to Career Trajectory">
-<div id="experience-years-stat" class="text-3xl font-display font-bold gradient-text mb-2">Jan 2022</div>
+<div id="experience-years-stat" class="text-3xl font-display font-bold gradient-text mb-2">4+</div>
 <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Career start</div>
 <div class="stat-card__hint" aria-hidden="true">View Career Trajectory</div>
 </div>
@@ -3540,7 +3546,7 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 <form id="feedback-form" class="feedback-form" novalidate>
 <div class="contact-honeypot" aria-hidden="true">
 <label for="feedback_website">Website</label>
-<input type="text" id="feedback_website" name="feedback_website" tabindex="-1" autocomplete="off">
+<input type="text" id="feedback_website" name="feedback_website" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
 </div>
 <div class="feedback-field" data-fb-field="fb-name">
 <label class="feedback-label" for="fb-name">Full name <span class="text-accent-cyan">*</span></label>
@@ -3643,7 +3649,7 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 <!-- Honeypot — leave empty -->
 <div class="contact-honeypot" aria-hidden="true">
 <label for="company_website">Website</label>
-<input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off">
+<input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
 </div>
 
 <div class="grid md:grid-cols-2 gap-6">
@@ -3738,7 +3744,7 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 </a>
 </div>
 
-<p class="text-sm font-semibold text-gray-500">&copy; <span id="year"></span> <span id="footer-name">Satwinder Singh</span>. All rights reserved.</p>
+<p class="text-sm font-semibold text-gray-500">&copy; <span id="year">2026</span> <span id="footer-name">Satwinder Singh</span>. All rights reserved.</p>
 </footer>
 </main>
 

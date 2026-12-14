@@ -411,7 +411,7 @@ export function renderDashboard(container, state, appRouter) {
               </div>
               <div class="check-details">
                 <strong>Resume Asset Endpoint</strong>
-                <p>${resumeOk ? "Supabase public PDF storage reachable & validated." : "Resume link missing or unreachable."}</p>
+                <p>${resumeOk ? "Resume URL configured — verify the link opens the PDF." : "Resume URL not set. Add it in Resume Studio."}</p>
               </div>
               <button class="health-fix-link" data-fix-route="resume">Resume Studio &rarr;</button>
             </div>

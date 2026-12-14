@@ -73,91 +73,113 @@ export function renderProjects(container, state) {
           <div class="projects-grid">
             ${filtered.map((proj, idx) => `
               <div class="project-card-admin ${proj.visible === false ? "is-inactive-card" : ""}" data-id="${proj.id}">
+                <!-- Thumbnail Box -->
                 <div class="project-thumb-box">
                   ${proj.thumbnailUrl ? `
-                    <img src="${escapeHtml(proj.thumbnailUrl)}" alt="${escapeHtml(proj.name)}" class="proj-thumb-img" onerror="this.onerror=null; this.src='../favicon.ico';">
+                    <img src="${escapeHtml(proj.thumbnailUrl)}" alt="${escapeHtml(proj.name)}" class="proj-thumb-img" loading="lazy" onerror="this.onerror=null; this.src='../favicon.ico';">
                   ` : `
-                    <div class="thumb-placeholder">${escapeHtml(proj.name.charAt(0) || "P")}</div>
+                    <div class="thumb-placeholder">
+                      <span class="thumb-letter">${escapeHtml(proj.name.charAt(0) || "P")}</span>
+                    </div>
                   `}
-                  <div class="project-badges-overlay">
-                    ${proj.visible === false ? `<span class="badge badge-neutral" style="background:rgba(0,0,0,0.85); color:#94a3b8; border-color:#475569;">HIDDEN</span>` : ""}
-                    ${proj.featured ? `<span class="badge badge-featured">★ FEATURED</span>` : ""}
-                    <span class="badge badge-${(proj.status || "live").toLowerCase()}">
-                      <span class="status-pulse-dot"></span>
-                      ${proj.status === "inDevelopment" ? "IN DEV" : (proj.status || "LIVE").toUpperCase()}
-                    </span>
-                  </div>
-                  <div class="project-category-badge">
+                  
+                  <div class="project-category-badge" data-category="${escapeHtml((proj.category || "General").toLowerCase())}">
                     ${escapeHtml(proj.category || "General")}
+                  </div>
+
+                  <div class="project-badges-overlay">
+                    ${proj.featured ? `
+                      <span class="badge badge-featured">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span>Featured</span>
+                      </span>` : ""}
+                    ${proj.visible === false ? `
+                      <span class="badge badge-hidden">Hidden</span>
+                    ` : `
+                      <span class="badge badge-${(proj.status || "live").toLowerCase()}">
+                        <span class="status-pulse-dot"></span>
+                        <span>${proj.status === "inDevelopment" ? "In Dev" : (proj.status || "Live")}</span>
+                      </span>
+                    `}
                   </div>
                 </div>
 
+                <!-- Card Content -->
                 <div class="project-card-content">
-                  <div class="proj-meta-row">
-                    <span class="proj-lang-badge">
-                      <span class="lang-dot"></span>
-                      ${escapeHtml(proj.primaryLanguage || "Dart")}
-                    </span>
-                    <span class="proj-id-badge">#${escapeHtml(proj.id ? proj.id.slice(-5) : "item")}</span>
+                  <div class="proj-header-block">
+                    <h3 class="proj-card-title">${escapeHtml(proj.name)}</h3>
+                    <div class="proj-sub-meta">
+                      <span class="proj-lang-pill" data-lang="${escapeHtml((proj.primaryLanguage || "Dart").toLowerCase())}">
+                        <span class="lang-dot"></span>
+                        <span>${escapeHtml(proj.primaryLanguage || "Dart")}</span>
+                      </span>
+                      <span class="meta-separator">•</span>
+                      <span class="proj-id-tag">#${escapeHtml((() => {
+                        const raw = (proj.id || "").replace(/^proj_/, "");
+                        return raw.includes("_") ? raw.split("_").pop() : (raw.slice(-5) || "item");
+                      })())}</span>
+                    </div>
                   </div>
 
-                  <h3 class="proj-card-title">${escapeHtml(proj.name)}</h3>
                   <p class="proj-card-desc">${escapeHtml(proj.shortDesc || "No summary provided.")}</p>
 
                   <div class="proj-tech-tags">
-                    ${(proj.technologies || []).slice(0, 5).map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
-                    ${(proj.technologies || []).length > 5 ? `<span class="tech-tag-more">+${(proj.technologies || []).length - 5}</span>` : ""}
+                    ${(proj.technologies || []).slice(0, 3).map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
+                    ${(proj.technologies || []).length > 3 ? `<span class="tech-tag-more" title="${escapeHtml((proj.technologies || []).slice(3).join(", "))}">+${(proj.technologies || []).length - 3}</span>` : ""}
                   </div>
 
-                  <div class="proj-links-row">
-                    ${proj.playStoreUrl ? `
-                      <a href="${escapeHtml(proj.playStoreUrl)}" target="_blank" rel="noopener" class="link-icon-badge link-playstore" title="Google Play Store">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.792 12 3.61 22.186a2.404 2.404 0 0 1-.61-.926V2.74c0-.342.219-.66.61-.926zM15.207 13.414l2.793 2.793-11.8 6.8c-.378.219-.785.29-1.18.232l10.187-9.825zm2.793-2.793L15.207 7.828 5.02 1.996c.395-.058.802.013 1.18.232l11.8 6.793zm1.414 1.414L22.2 13.45a1.6 1.6 0 0 0 0-2.899l-2.786-1.416z"/></svg>
-                        <span>Play Store</span>
-                      </a>` : ""}
-                    ${proj.appStoreUrl ? `
-                      <a href="${escapeHtml(proj.appStoreUrl)}" target="_blank" rel="noopener" class="link-icon-badge link-appstore" title="Apple App Store">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 1.04-2.85 0-.15-.01-.3-.04-.44-.99.04-2.18.66-2.87 1.47-.59.69-1.12 1.76-1.12 2.82 0 .15.02.3.04.38 1.08.08 2.33-.63 2.95-1.38z"/></svg>
-                        <span>App Store</span>
-                      </a>` : ""}
-                    ${proj.githubUrl ? `
-                      <a href="${escapeHtml(proj.githubUrl)}" target="_blank" rel="noopener" class="link-icon-badge link-github" title="GitHub Repository">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                        <span>GitHub</span>
-                      </a>` : ""}
-                    ${proj.liveDemoUrl ? `
-                      <a href="${escapeHtml(proj.liveDemoUrl)}" target="_blank" rel="noopener" class="link-icon-badge link-livedemo" title="Live Web Demo">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                        <span>Live Demo</span>
-                      </a>` : ""}
-                  </div>
+                  ${(proj.playStoreUrl || proj.appStoreUrl || proj.githubUrl || proj.liveDemoUrl) ? `
+                    <div class="proj-links-row">
+                      ${proj.playStoreUrl ? `
+                        <a href="${escapeHtml(proj.playStoreUrl)}" target="_blank" rel="noopener" class="link-chip link-playstore" title="Google Play Store">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.792 12 3.61 22.186a2.404 2.404 0 0 1-.61-.926V2.74c0-.342.219-.66.61-.926zM15.207 13.414l2.793 2.793-11.8 6.8c-.378.219-.785.29-1.18.232l10.187-9.825zm2.793-2.793L15.207 7.828 5.02 1.996c.395-.058.802.013 1.18.232l11.8 6.793zm1.414 1.414L22.2 13.45a1.6 1.6 0 0 0 0-2.899l-2.786-1.416z"/></svg>
+                          <span>Play Store</span>
+                        </a>` : ""}
+                      ${proj.appStoreUrl ? `
+                        <a href="${escapeHtml(proj.appStoreUrl)}" target="_blank" rel="noopener" class="link-chip link-appstore" title="Apple App Store">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 1.04-2.85 0-.15-.01-.3-.04-.44-.99.04-2.18.66-2.87 1.47-.59.69-1.12 1.76-1.12 2.82 0 .15.02.3.04.38 1.08.08 2.33-.63 2.95-1.38z"/></svg>
+                          <span>App Store</span>
+                        </a>` : ""}
+                      ${proj.githubUrl ? `
+                        <a href="${escapeHtml(proj.githubUrl)}" target="_blank" rel="noopener" class="link-chip link-github" title="GitHub Repository">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                          <span>GitHub</span>
+                        </a>` : ""}
+                      ${proj.liveDemoUrl ? `
+                        <a href="${escapeHtml(proj.liveDemoUrl)}" target="_blank" rel="noopener" class="link-chip link-livedemo" title="Live Web Demo">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                          <span>Live Demo</span>
+                        </a>` : ""}
+                    </div>
+                  ` : ""}
                 </div>
 
+                <!-- Bottom Actions Bar -->
                 <div class="project-card-actions">
-                  <div class="reorder-btns">
-                    <button class="btn-icon move-proj-up" data-id="${proj.id}" title="${filterCategory !== "all" || searchQuery ? "Reordering disabled while filter/search active" : "Move Up"}" ${idx === 0 || filterCategory !== "all" || searchQuery ? "disabled" : ""}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-                    </button>
-                    <button class="btn-icon move-proj-down" data-id="${proj.id}" title="${filterCategory !== "all" || searchQuery ? "Reordering disabled while filter/search active" : "Move Down"}" ${idx === filtered.length - 1 || filterCategory !== "all" || searchQuery ? "disabled" : ""}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-                    </button>
-                  </div>
-                  <div class="right-actions">
+                  <div class="actions-left">
+                    <div class="reorder-btns">
+                      <button class="btn-icon move-proj-up" data-id="${proj.id}" title="${filterCategory !== "all" || searchQuery ? "Reordering disabled while filter/search active" : "Move Up"}" ${idx === 0 || filterCategory !== "all" || searchQuery ? "disabled" : ""}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+                      </button>
+                      <button class="btn-icon move-proj-down" data-id="${proj.id}" title="${filterCategory !== "all" || searchQuery ? "Reordering disabled while filter/search active" : "Move Down"}" ${idx === filtered.length - 1 || filterCategory !== "all" || searchQuery ? "disabled" : ""}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </button>
+                    </div>
                     <button class="btn-toggle-vis toggle-proj-vis-btn ${proj.visible !== false ? "is-active" : "is-inactive"}" data-id="${proj.id}" title="${proj.visible !== false ? "Visible on live site (click to hide)" : "Hidden from live site (click to show)"}">
                       <span class="status-pulse-dot" style="background: ${proj.visible !== false ? "#10b981" : "#64748b"};"></span>
                       <span>${proj.visible !== false ? "Active" : "Hidden"}</span>
                     </button>
-                    <button class="btn btn-sm btn-ghost edit-proj-btn" data-id="${proj.id}">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                      Edit
+                  </div>
+                  <div class="actions-right">
+                    <button class="action-btn edit-proj-btn" data-id="${proj.id}" title="Edit Project">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      <span>Edit</span>
                     </button>
-                    <button class="btn btn-sm btn-ghost duplicate-proj-btn" data-id="${proj.id}">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                      Copy
+                    <button class="action-btn icon-only duplicate-proj-btn" data-id="${proj.id}" title="Duplicate Project" aria-label="Duplicate Project">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
-                    <button class="btn btn-sm btn-danger-ghost delete-proj-btn" data-id="${proj.id}">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                      Delete
+                    <button class="action-btn icon-only btn-danger-action delete-proj-btn" data-id="${proj.id}" title="Delete Project" aria-label="Delete Project">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                   </div>
                 </div>

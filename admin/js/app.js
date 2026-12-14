@@ -170,7 +170,10 @@ class AdminApp {
       e.preventDefault();
       const email = fbEmail.value.trim();
       const pass = fbPass.value.trim();
-      if (!email || !pass) return;
+      if (!email || !pass) {
+        toast.error("Email and password are both required.");
+        return;
+      }
 
       const submitBtn = fbForm.querySelector("button[type='submit']");
       submitBtn.disabled = true;
@@ -223,6 +226,26 @@ class AdminApp {
     if (pinInput) {
       pinInput.value = "";
       pinInput.focus();
+    }
+
+    // BUG-03 fix: reset the PIN submit button so users can log back in without a reload
+    const pinSubmitBtn = document.getElementById("auth-submit-btn");
+    if (pinSubmitBtn) {
+      pinSubmitBtn.disabled = false;
+      pinSubmitBtn.innerHTML = `
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <span>Unlock Admin</span>
+      `;
+    }
+
+    // Also reset Firebase submit button
+    const fbSubmitBtn = document.getElementById("fb-submit-btn");
+    if (fbSubmitBtn) {
+      fbSubmitBtn.disabled = false;
+      fbSubmitBtn.innerHTML = `
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>Sign In with Firebase</span>
+      `;
     }
   }
 
@@ -483,7 +506,7 @@ class AdminApp {
         </p>
         <div class="form-group" style="text-align: left;">
           <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Firebase Admin Email</label>
-          <input type="email" id="quick-fb-email" class="form-input" value="satwinder@gmail.com" placeholder="satwinder@gmail.com">
+          <input type="email" id="quick-fb-email" class="form-input" placeholder="admin@example.com">
         </div>
         <div class="form-group" style="text-align: left;">
           <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Password</label>

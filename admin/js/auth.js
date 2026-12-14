@@ -162,6 +162,18 @@ class AuthService {
     window.addEventListener("keydown", reset, { passive: true });
     window.addEventListener("click", reset, { passive: true });
     window.addEventListener("touchstart", reset, { passive: true });
+
+    // BUG-05 fix: enforce the inactivity timeout that was advertised in Settings
+    // Check every 60 seconds whether the user has been idle for the configured period.
+    this._idleCheckInterval = setInterval(() => {
+      if (!this.isAuthenticated) return;
+      const idleMs = Date.now() - this.lastActivity;
+      const limitMs = (ADMIN_CONFIG.inactivityTimeoutMinutes || 20) * 60 * 1000;
+      if (idleMs >= limitMs) {
+        console.info("[Auth] Inactivity timeout reached — logging out.");
+        this.logout();
+      }
+    }, 60 * 1000);
   }
 }
 

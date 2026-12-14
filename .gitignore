@@ -2,3 +2,8 @@
 */.DS_Store
 *.log
 node_modules/
+
+# Firebase client config — contains API key; restrict via Firebase console API key settings
+# firebase.config.js
+# (Commented out: file is already committed and needed by GitHub Pages for the live site.
+#  Ensure the Firebase API key has HTTP referrer restrictions set in the Firebase console.)

@@ -60,7 +60,7 @@ export function renderSettings(container, state) {
           <form id="pin-change-form" class="editor-form" style="margin-top: 20px;">
             <div class="form-group">
               <label for="old-pin">Current Master PIN / Passcode</label>
-              <input type="${showPinText ? "text" : "password"}" id="old-pin" class="form-input" required placeholder="Enter current passcode (e.g. 7770)">
+              <input type="${showPinText ? "text" : "password"}" id="old-pin" class="form-input" required placeholder="Enter current passcode">
             </div>
             <div class="form-group">
               <label for="new-pin">New Master Passcode</label>

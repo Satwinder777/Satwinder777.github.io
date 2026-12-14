@@ -285,11 +285,11 @@ export function renderResume(container, state) {
                 <div class="sync-item-title-row">
                   <strong>Supabase Storage Endpoint</strong>
                   <span class="sync-mini-pill ${resumeUrl ? "pill-green" : "pill-amber"}" id="sync-pill-storage">
-                    ${resumeUrl ? "HTTP 200 OK" : "Awaiting PDF"}
+                    ${resumeUrl ? "URL Configured" : "Awaiting PDF"}
                   </span>
                 </div>
                 <p class="sync-item-sub">
-                  ${resumeUrl ? "Public bucket `resume` connected with high-speed CDN delivery." : "Upload a resume PDF to connect storage bucket."}
+                  ${resumeUrl ? "Public bucket `resume` URL set. Click the link to verify the file is reachable." : "Upload a resume PDF to connect storage bucket."}
                 </p>
               </div>
             </div>
@@ -377,7 +377,7 @@ export function renderResume(container, state) {
       }
       if (syncPillStorage) {
         syncPillStorage.className = `sync-mini-pill ${resumeUrl ? "pill-green" : "pill-amber"}`;
-        syncPillStorage.textContent = resumeUrl ? "HTTP 200 OK" : "Awaiting PDF";
+        syncPillStorage.textContent = resumeUrl ? "URL Configured" : "Awaiting PDF";
       }
     });
 
