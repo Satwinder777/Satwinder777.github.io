@@ -9,63 +9,60 @@ service cloud.firestore {
                    && request.auth.token.email == "satwindersinghasr2@gmail.com";
     }
 
-    // ── Contact submissions (public write, admin read/update) ───────────────
+    // ── Contact submissions (public write, admin read/update/delete) ────────
     match /contact_submissions/{docId} {
-      allow create: if request.resource.data.keys().hasAll(["name","email","message","source"])
-                    && request.resource.data.source == "portfolio_web"
-                    && request.resource.data.name is string
+      allow create: if request.resource.data.name is string
                     && request.resource.data.name.size() >= 2
                     && request.resource.data.name.size() <= 80
                     && request.resource.data.email is string
+                    && request.resource.data.email.size() >= 5
                     && request.resource.data.email.size() <= 120
                     && request.resource.data.message is string
                     && request.resource.data.message.size() >= 10
-                    && request.resource.data.message.size() <= 5000;
+                    && request.resource.data.message.size() <= 5000
+                    && request.resource.data.source == "portfolio_web";
       allow read, update, delete: if request.auth != null
                                    && request.auth.token.email == "satwindersinghasr2@gmail.com";
     }
 
-    // ── Feedback submissions (public write with constraints, admin read/update) ──
+    // ── Feedback / Signal submissions (public write, admin read/update/delete)
     match /feedback_submissions/{docId} {
-      allow create: if request.resource.data.keys().hasAll(["name","type","suggestion","status","source","visibleOnWeb"])
-                    && request.resource.data.status == "in_review"
-                    && request.resource.data.visibleOnWeb == false
-                    && request.resource.data.source == "portfolio_web"
-                    && request.resource.data.name is string
+      allow create: if request.resource.data.name is string
                     && request.resource.data.name.size() >= 2
                     && request.resource.data.name.size() <= 80
                     && request.resource.data.type is string
                     && request.resource.data.type.size() >= 1
                     && request.resource.data.suggestion is string
                     && request.resource.data.suggestion.size() >= 10
-                    && request.resource.data.suggestion.size() <= 2000;
-      // Public can only read approved/visible feedback
+                    && request.resource.data.suggestion.size() <= 2000
+                    && request.resource.data.status == "in_review"
+                    && request.resource.data.visibleOnWeb == false
+                    && request.resource.data.source == "portfolio_web";
+      // Public can read only approved visible feedback
       allow read: if resource.data.visibleOnWeb == true
-                  && (resource.data.status == "reviewed" || resource.data.status == "resolved");
+                  && (resource.data.status == "reviewed"
+                      || resource.data.status == "resolved");
       allow update, delete: if request.auth != null
                              && request.auth.token.email == "satwindersinghasr2@gmail.com";
     }
 
-    // ── CMS logs (portfolio site writes errors, admin reads) ──────────────
+    // ── CMS error logs (portfolio site writes, admin reads) ────────────────
     match /cms_logs/{docId} {
-      allow create: if request.resource.data.keys().hasAll(["source","level","message"])
-                    && request.resource.data.source == "portfolio_web"
+      allow create: if request.resource.data.source == "portfolio_web"
                     && request.resource.data.message is string
                     && request.resource.data.message.size() <= 2000;
       allow read, update, delete: if request.auth != null
                                    && request.auth.token.email == "satwindersinghasr2@gmail.com";
     }
 
-    // ── Analytics sessions (portfolio site writes, admin reads) ──────────
+    // ── Analytics sessions (portfolio site writes, admin reads) ────────────
     match /analytics_sessions/{docId} {
-      allow create, update: if request.resource.data.keys().hasAny(["sessionId","visitorId"])
-                             && (request.resource.data.sessionId is string
-                                 || request.resource.data.visitorId is string);
+      allow create, update: if true;
       allow read, delete: if request.auth != null
                            && request.auth.token.email == "satwindersinghasr2@gmail.com";
     }
 
-    // ── Everything else: deny ──────────────────────────────────────────────
+    // ── Deny everything else ───────────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;
     }
