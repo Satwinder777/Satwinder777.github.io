@@ -20,6 +20,7 @@ import {
 } from "./firebase.js";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v04";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
+import { DEMO_ACHIEVEMENTS } from "./achievements/demo-achievements-catalog.js?v=20261215_v01";
 
 // ------------------------------------------------------------
 //  CMS error logging (inlined — GitHub Pages only ships portfolio.js
@@ -2865,7 +2866,7 @@ function drawAchievementsGrid() {
   refreshUi();
 }
 
-function renderAchievementsSection(items = [], sectionCfg = {}, visibility = {}) {
+function renderAchievementsSection(items = [], sectionCfg = {}, visibility = {}, catalogSeeded = false) {
   const sec = $("achievements");
   const wrap = $("achievements-container");
   const filterWrap = $("achievements-filters");
@@ -2873,7 +2874,14 @@ function renderAchievementsSection(items = [], sectionCfg = {}, visibility = {})
 
   initAchievementsUi();
 
-  const active = (Array.isArray(items) ? items : [])
+  const cmsItems = Array.isArray(items) ? items : [];
+  let merged = cmsItems;
+  if (!catalogSeeded) {
+    const cmsIds = new Set(cmsItems.map((a) => a?.id).filter(Boolean));
+    merged = [...DEMO_ACHIEVEMENTS.filter((d) => !cmsIds.has(d.id)), ...cmsItems];
+  }
+
+  const active = merged
     .filter((a) => a && a.title && a.visible !== false)
     .slice()
     .sort((a, b) => {
@@ -2883,6 +2891,7 @@ function renderAchievementsSection(items = [], sectionCfg = {}, visibility = {})
       return (a.order ?? 0) - (b.order ?? 0);
     });
 
+  _achievementsList = active;
   const isEnabled = visibility?.achievements !== false && active.length > 0;
   document.querySelectorAll('[data-section="achievements"]').forEach((n) => {
     n.style.display = isEnabled ? "" : "none";
@@ -2988,7 +2997,7 @@ function renderAll(data) {
   try { renderExpertise(data.expertise);                          } catch (e) { console.error("renderExpertise", e); }
   try { renderExperience(data.experience);                        } catch (e) { console.error("renderExperience",e); }
   try { renderProjects(data.projects);                            } catch (e) { console.error("renderProjects",  e); }
-  try { renderAchievementsSection(data.achievements, data.achievementsSection, data.sectionVisibility); } catch (e) { console.error("renderAchievementsSection", e); }
+  try { renderAchievementsSection(data.achievements, data.achievementsSection, data.sectionVisibility, data.achievementsCatalogSeeded); } catch (e) { console.error("renderAchievementsSection", e); }
   try { renderBlogsSection(data.blogs, data.blogsCatalogSeeded);  } catch (e) { console.error("renderBlogsSection", e); }
   try { renderContributorsSection(data.contributorsSection);       } catch (e) { console.error("renderContributors",e); }
   try { renderUpcomingFeatures(data.upcomingFeatures);            } catch (e) { console.error("renderUpcoming",  e); }
@@ -2999,9 +3008,10 @@ function renderAll(data) {
   try { renderContactGate(data.contactEnabled);                   } catch (e) { console.error("renderContactGate",e); }
   try { if (typeof window.updateAiPortfolioKnowledge === "function") window.updateAiPortfolioKnowledge(data); } catch (e) { console.warn("updateAiPortfolioKnowledge", e); }
   try { renderSectionVisibility(data.sectionVisibility || {});               } catch (e) { console.error("renderSectionVisibility", e); }
-  if (!Array.isArray(data.achievements) || data.achievements.filter((a) => a && a.title && a.visible !== false).length === 0) {
-    document.querySelectorAll('[data-section="achievements"]').forEach((n) => { n.style.display = "none"; });
-  }
+  const achNavVisible = data.sectionVisibility?.achievements !== false && _achievementsList.length > 0;
+  document.querySelectorAll('[data-section="achievements"]').forEach((n) => {
+    n.style.display = achNavVisible ? "" : "none";
+  });
   refreshUi();
 }
 

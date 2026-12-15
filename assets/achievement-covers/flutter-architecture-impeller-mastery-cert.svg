@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Production Flutter Architecture &amp; Impeller Rendering Certification">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0b24"/>
+      <stop offset="100%" stop-color="#1a1034"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect x="28" y="28" width="1144" height="619" rx="26" fill="none" stroke="url(#accent)" stroke-width="2" stroke-opacity="0.55"/>
+  <rect x="44" y="44" width="1112" height="587" rx="18" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.09"/>
+
+  <!-- Subtle corner accents -->
+  <path d="M 44 108 L 44 44 L 108 44" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 1092 44 L 1156 44 L 1156 108" fill="none" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 44 567 L 44 631 L 108 631" fill="none" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 1092 631 L 1156 631 L 1156 567" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Top left category / type pill -->
+  <rect x="86" y="88" width="230" height="38" rx="19" fill="#1d1338" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="201" y="112" text-anchor="middle" fill="#a78bfa" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" letter-spacing="1.6">CERTIFICATE</text>
+
+  <!-- Right vector seal / trophy emblem -->
+  <g transform="translate(970, 210)">
+    <circle cx="0" cy="0" r="88" fill="#1d1338" stroke="url(#accent)" stroke-width="3"/>
+    <circle cx="0" cy="0" r="72" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 5" stroke-opacity="0.7"/>
+    <path d="M -28 -22 H 28 V -2 C 28 18 14 30 0 34 C -14 30 -28 18 -28 -2 Z" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -28 -14 H -42 C -42 2 -32 10 -24 10" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 28 -14 H 42 C 42 2 32 10 24 10" fill="none" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>
+    <line x1="0" y1="34" x2="0" y2="50" stroke="#a78bfa" stroke-width="4"/>
+    <line x1="-22" y1="50" x2="22" y2="50" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+    <text x="0" y="122" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="1.8">CERTIFIED ARCHITECT</text>
+  </g>
+
+  <!-- Center main certificate copy -->
+  <text x="86" y="182" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" letter-spacing="1.4">DART &amp; MOBILE ARCHITECTURE ACADEMY</text>
+
+  <text x="86" y="252" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800">Flutter Architecture &amp; Impeller</text>
+  <text x="86" y="306" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800">Mastery</text>
+
+  <!-- Rank / Recognition highlight pill -->
+  <rect x="86" y="366" width="380" height="44" rx="22" fill="#1d1338" stroke="#a78bfa" stroke-opacity="0.7" stroke-width="1.5"/>
+  <text x="276" y="394" text-anchor="middle" fill="#a78bfa" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" letter-spacing="0.8">VERIFIED DISTINCTION CERT</text>
+
+  <!-- Recipient & Credential footer strip -->
+  <line x1="86" y1="468" x2="820" y2="468" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="86" y="508" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="1">PRESENTED TO</text>
+  <text x="86" y="544" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="700">Satwinder Singh</text>
+  <text x="86" y="576" fill="#ec4899" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Senior Flutter &amp; Mobile Architect</text>
+
+  <text x="480" y="508" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="1">DATE &amp; CREDENTIAL ID</text>
+  <text x="480" y="544" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, monospace" font-size="19" font-weight="700">Jun 2026  &#8226;  DART-ARCH-2026-774</text>
+  <text x="480" y="576" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="14">Flutter 3.38  •  Impeller  •  Clean Architecture</text>
+</svg>

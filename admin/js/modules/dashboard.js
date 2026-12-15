@@ -4,13 +4,18 @@
 // ============================================================
 
 import { updatePortfolioField, updatePortfolioFields, pingFirestoreLatency } from "../firebase-admin.js";
+import { DEMO_ACHIEVEMENTS } from "../../../achievements/demo-achievements-catalog.js?v=20261215_v01";
 import { toast } from "../toast.js";
 
 export function renderDashboard(container, state, appRouter) {
   const portfolio = state.portfolio || {};
   const profile = portfolio.profile || {};
   const projects = portfolio.projects || [];
-  const achievements = portfolio.achievements || [];
+  const rawAchievements = Array.isArray(portfolio.achievements) ? portfolio.achievements : [];
+  const achIds = new Set(rawAchievements.map(a => a?.id).filter(Boolean));
+  const achievements = portfolio.achievementsCatalogSeeded
+    ? rawAchievements
+    : [...DEMO_ACHIEVEMENTS.filter(d => !achIds.has(d.id)), ...rawAchievements];
   const experience = portfolio.experience || [];
   const skills = portfolio.technicalArsenal || [];
   const siteBanner = portfolio.siteBanner || {};

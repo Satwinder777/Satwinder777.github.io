@@ -6,6 +6,7 @@
 import { updatePortfolioFields } from "../firebase-admin.js?v=20261215_v03";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { ACHIEVEMENT_TYPES, ACHIEVEMENT_CATEGORIES } from "../config.js?v=20261215_v03";
+import { DEMO_ACHIEVEMENTS } from "../../../achievements/demo-achievements-catalog.js?v=20261215_v01";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
@@ -45,12 +46,22 @@ function isPdfAsset(url = "") {
 
 export function renderAchievements(container, state, appRouter) {
   const portfolio = state.portfolio || {};
-  let achievements = Array.isArray(portfolio.achievements)
+  const rawCmsAchievements = Array.isArray(portfolio.achievements)
     ? portfolio.achievements.map((item, idx) => ({
         ...item,
         order: typeof item.order === "number" ? item.order : idx
       }))
     : [];
+  const cmsIds = new Set(rawCmsAchievements.map(a => a.id).filter(Boolean));
+  let achievements = portfolio.achievementsCatalogSeeded
+    ? rawCmsAchievements
+    : [
+        ...DEMO_ACHIEVEMENTS.filter(d => !cmsIds.has(d.id)).map((d, idx) => ({
+          ...d,
+          order: typeof d.order === "number" ? d.order : idx
+        })),
+        ...rawCmsAchievements
+      ];
 
   let sectionMeta = {
     ...DEFAULT_SECTION_META,
@@ -94,11 +105,13 @@ export function renderAchievements(container, state, appRouter) {
 
       await updatePortfolioFields({
         achievements: normalizedList,
+        achievementsCatalogSeeded: true,
         achievementsSection: nextSection,
         sectionVisibility: nextVis
       });
 
       state.portfolio.achievements = normalizedList;
+      state.portfolio.achievementsCatalogSeeded = true;
       state.portfolio.achievementsSection = nextSection;
       state.portfolio.sectionVisibility = nextVis;
 
@@ -148,6 +161,11 @@ export function renderAchievements(container, state, appRouter) {
           <p class="view-subtitle">Add Flutter competitions, hackathons, awards &amp; certificates — upload proof photos/PDFs and control live visibility.</p>
         </div>
         <div class="header-actions" style="flex-wrap:wrap;gap:10px;">
+          ${!portfolio.achievementsCatalogSeeded ? `
+            <button class="btn btn-secondary" id="sync-demo-achievements-btn" style="border-color:rgba(251,191,36,0.45);color:#fcd34d;">
+              <span>Sync 5 Demo Records to Cloud</span>
+            </button>
+          ` : ""}
           <a href="../#achievements" target="_blank" rel="noopener" class="btn btn-secondary" title="Open portfolio achievements section">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             <span>Open Live Section</span>
@@ -378,6 +396,12 @@ export function renderAchievements(container, state, appRouter) {
     container.querySelector("#empty-add-cert-btn")?.addEventListener("click", () => openAchievementEditor(null, false));
     container.querySelector("#quick-flutter-comp-btn")?.addEventListener("click", () => openAchievementEditor(null, true));
     container.querySelector("#empty-quick-comp-btn")?.addEventListener("click", () => openAchievementEditor(null, true));
+    container.querySelector("#sync-demo-achievements-btn")?.addEventListener("click", async () => {
+      await persistAchievements({
+        nextList: achievements,
+        toastMsg: "All 5 demo achievements synced to Firestore!"
+      });
+    });
 
     container.querySelector("#toggle-ach-settings-btn")?.addEventListener("click", () => {
       sectionConfigOpen = !sectionConfigOpen;
