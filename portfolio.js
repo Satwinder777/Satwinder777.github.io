@@ -1607,6 +1607,18 @@ function renderProjects(items = []) {
   refreshUi();
 }
 
+function buildGmailComposeUrl(emailValue = "") {
+  const email = String(emailValue || "satwindersinghasr2@gmail.com").replace(/^mailto:/i, "").trim() || "satwindersinghasr2@gmail.com";
+  const subject = "Hello Satwinder — Let's Connect";
+  const body =
+    "Hi Satwinder,\n\n" +
+    "I checked out your portfolio and would love to connect with you regarding a Senior Flutter / Android role or project collaboration.\n\n" +
+    "- Name / Company: \n" +
+    "- Project or Role Details: \n\n" +
+    "Looking forward to hearing from you!";
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function renderSocialLinks(links = {}) {
   const map = [
     { id: "social-github",    hangId: "hang-github",    key: "github",    show: "showGithub"    },
@@ -1633,13 +1645,18 @@ function renderSocialLinks(links = {}) {
     if (hangEl) {
       const li = hangEl.closest(".sayhello-charm");
       if (visible) {
-        hangEl.href = url;
+        hangEl.href = key === "email" ? buildGmailComposeUrl(value) : url;
         if (li) li.style.display = "";
       } else if (li) {
         li.style.display = "none";
       }
     }
   });
+
+  const sayHelloPill = $("sayhello-toggle");
+  if (sayHelloPill && links.email) {
+    sayHelloPill.href = buildGmailComposeUrl(links.email);
+  }
 
   const wa = $("social-whatsapp");
   const em = $("social-email");
@@ -2997,13 +3014,11 @@ const initSayHelloCord = () => {
     btn.setAttribute("aria-expanded", next ? "true" : "false");
   };
 
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const opening = !hang.classList.contains("is-open");
-    setOpen(opening);
-    if (opening && window.__sxAnalytics?.track) {
-      window.__sxAnalytics.track("say_hello_toggle", "Say hello cord");
+  btn.addEventListener("click", () => {
+    if (window.__sxAnalytics?.track) {
+      window.__sxAnalytics.track("say_hello_gmail", "Say hello Gmail compose");
     }
+    setOpen(false);
   });
 
   hang.querySelectorAll(".sayhello-charm__link").forEach((link) => {
