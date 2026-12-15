@@ -19,6 +19,7 @@ import {
   limit,
 } from "./firebase.js";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v03";
+import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v01";
 
 // ------------------------------------------------------------
 //  CMS error logging (inlined — GitHub Pages only ships portfolio.js
@@ -2576,13 +2577,46 @@ function renderSectionVisibility(visibility = {}) {
   }
 }
 
-function renderBlogsSection(blogs) {
+const BLOG_COVER_FALLBACK = {
+  Flutter: "/assets/blog-covers/flutter-3-38-dart-3-10-production-upgrade-guide.svg",
+  "Clean Architecture": "/assets/blog-covers/dart-3-7-wildcard-variables-tall-formatter.svg",
+  "State Management": "/assets/blog-covers/choosing-bloc-vs-riverpod-in-flutter-architecture.svg",
+  "Performance & Isolates": "/assets/blog-covers/impeller-rendering-engine-android-ios-jank-elimination.svg",
+  "Firebase & Backend": "/assets/blog-covers/offline-first-flutter-drift-firestore-outbox-sync.svg",
+  "Android Native": "/assets/blog-covers/async-kotlin-methodchannels-bluetooth-esc-pos-flutter.svg",
+  "Career & Insights": "/assets/blog-covers/mid-level-to-senior-flutter-architect-interview-guide.svg",
+  General: "/assets/blog-covers/dart-flutter-mcp-server-ai-coding-workflows.svg"
+};
+
+function polishBlogTitle(raw = "") {
+  let t = String(raw || "").trim().replace(/[,:;—–-]+$/, "").trim();
+  t = t.replace(/\s+\b(with|for|and|in|on|to|of|from|by|the|a|an)$/i, "").trim();
+  if (/Senior Mobile$/i.test(t)) t = t.replace(/Senior Mobile$/i, "Senior Mobile Architect");
+  return t;
+}
+
+function polishBlogExcerpt(raw = "", fallbackContent = "") {
+  let ex = String(raw || "").trim();
+  ex = ex.replace(/\s+\S*maintainable\s+Fl[a-z]*$/i, " maintainable Flutter architectures.");
+  ex = ex.replace(/\s+\bclean\.{0,3}$/i, " clean mobile engineering.");
+  if (ex && !/[.!?…]$/.test(ex)) ex += ".";
+  if (!ex && fallbackContent) ex = fallbackContent.replace(/[#`*>\n]+/g, " ").trim().slice(0, 145) + "…";
+  return ex;
+}
+
+function renderBlogsSection(blogs, catalogSeeded = false) {
   const sec = $("blogs");
   const wrap = $("blogs-container");
   if (!sec || !wrap) return;
-  if (!Array.isArray(blogs)) return; // Preserve static fallback until CMS blogs exist
+  if (!Array.isArray(blogs)) return;
 
-  const active = blogs
+  let merged = blogs;
+  if (!catalogSeeded) {
+    const cmsIds = new Set(blogs.map((b) => b?.id).filter(Boolean));
+    merged = [...FLUTTER_UPDATES_BLOGS.filter((c) => !cmsIds.has(c.id)), ...blogs];
+  }
+
+  const active = merged
     .filter((b) => b && b.title && b.active !== false)
     .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
@@ -2601,17 +2635,30 @@ function renderBlogsSection(blogs) {
     .map((b) => {
       const slug = encodeURIComponent(b.slug || b.id || "");
       const postUrl = `/blogs/?post=${slug}`;
+      const cat = b.category || "Flutter";
       const cover = String(b.coverImageUrl || "").trim();
       const safeCover = cover.startsWith("../assets/")
         ? "/" + cover.slice(3)
-        : safeHttpUrl(cover) || (cover.startsWith("/") ? cover : "");
+        : safeHttpUrl(cover) || (cover.startsWith("/") ? cover : "") || BLOG_COVER_FALLBACK[cat] || BLOG_COVER_FALLBACK.Flutter;
+      const cleanTitle = polishBlogTitle(b.title);
+      const cleanExcerpt = polishBlogExcerpt(b.excerpt, b.content);
       return `
-        <article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
-          ${safeCover ? `<a href="${esc(postUrl)}"><img src="${esc(safeCover)}" alt="${esc(b.title)}" loading="lazy" class="w-full h-40 object-cover rounded-xl border border-white/10 mb-1"></a>` : ""}
-          <span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">${esc(b.category || "Blog")}${b.readTime ? ` &middot; ${esc(b.readTime)}` : ""}</span>
-          <h3 class="text-xl font-display font-bold text-white"><a href="${esc(postUrl)}" class="hover:text-accent-cyan transition-colors">${esc(b.title)}</a></h3>
-          <p class="text-sm text-gray-300 leading-relaxed line-clamp-3">${esc(b.excerpt || "")}</p>
-          <a href="${esc(postUrl)}" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+        <article class="glass-card rounded-2xl overflow-hidden flex flex-col border border-white/10 hover:border-accent-cyan/50 transition-all duration-300 hover:-translate-y-1">
+          <a href="${esc(postUrl)}" class="block relative aspect-video overflow-hidden border-b border-white/10">
+            <img src="${esc(safeCover)}" alt="${esc(cleanTitle)}" loading="lazy" class="w-full h-full object-cover">
+          </a>
+          <div class="p-6 flex flex-col gap-3 flex-1">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-accent-cyan">
+              <span>${esc(cat)}</span>
+              ${b.readTime ? `<span class="text-gray-400 font-semibold">${esc(b.readTime)}</span>` : ""}
+            </div>
+            <h3 class="text-lg font-display font-bold text-white leading-snug"><a href="${esc(postUrl)}" class="hover:text-accent-cyan transition-colors">${esc(cleanTitle)}</a></h3>
+            <p class="text-sm text-gray-300 leading-relaxed line-clamp-3">${esc(cleanExcerpt)}</p>
+            <div class="flex items-center justify-between pt-3 mt-auto border-t border-white/10 text-xs text-gray-400">
+              <span class="inline-flex items-center gap-2 font-semibold text-gray-200"><img src="/assets/profile-images/site-logo-256.jpg" alt="" class="w-5 h-5 rounded-full object-cover border border-accent-cyan/40">Satwinder</span>
+              <a href="${esc(postUrl)}" class="text-sm font-semibold text-accent-cyan hover:text-white">Read article &rarr;</a>
+            </div>
+          </div>
         </article>`;
     })
     .join("");
@@ -2625,7 +2672,7 @@ function renderAll(data) {
   try { renderExpertise(data.expertise);                          } catch (e) { console.error("renderExpertise", e); }
   try { renderExperience(data.experience);                        } catch (e) { console.error("renderExperience",e); }
   try { renderProjects(data.projects);                            } catch (e) { console.error("renderProjects",  e); }
-  try { renderBlogsSection(data.blogs);                           } catch (e) { console.error("renderBlogsSection", e); }
+  try { renderBlogsSection(data.blogs, data.blogsCatalogSeeded);  } catch (e) { console.error("renderBlogsSection", e); }
   try { renderContributorsSection(data.contributorsSection);       } catch (e) { console.error("renderContributors",e); }
   try { renderUpcomingFeatures(data.upcomingFeatures);            } catch (e) { console.error("renderUpcoming",  e); }
   try { renderFeedbackSection(data.feedbackSection);              } catch (e) { console.error("renderFeedback",   e); }

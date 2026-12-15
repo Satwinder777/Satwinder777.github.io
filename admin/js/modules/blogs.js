@@ -4,67 +4,51 @@
 //  Active/Inactive Toggle, Supabase Cover Upload & AI Writer)
 // ============================================================
 
-import { updatePortfolioField } from "../firebase-admin.js?v=20261215_v03";
+import { updatePortfolioFields } from "../firebase-admin.js?v=20261215_v03";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { BLOG_CATEGORIES } from "../config.js?v=20261215_v02";
+import { FLUTTER_UPDATES_BLOGS } from "../../../blogs/flutter-updates-catalog.js?v=20261215_v01";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
 const ADMIN_GEMINI_KEY_STORAGE = "satwinderx_admin_blog_gemini_key";
 
-const STARTER_BLOGS = [
-  {
-    id: "blog_starter_drift",
-    slug: "offline-first-flutter-drift-firebase-sync",
-    title: "Offline-First Architecture in Flutter with SQLite Drift & Firestore Sync",
-    category: "Clean Architecture",
-    excerpt:
-      "How to engineer rock-solid offline-first mobile apps using an atomic Drift outbox table, deterministic document IDs, and conflict-free Firestore replication.",
-    tags: ["Flutter", "Drift", "SQLite", "Offline-First", "BLoC", "Firestore"],
-    readTime: "7 min read",
-    coverImageUrl: "../assets/project-showcases/dairykhata-showcase-1024.jpg",
-    active: true,
-    featured: true,
-    generatedByAi: false,
-    createdAt: "2026-12-10T10:00:00.000Z",
-    updatedAt: "2026-12-15T10:00:00.000Z",
-    content: `## Why Offline-First Matters in Production\n\nWhen mobile apps run in warehouses, construction sites, or rural routes, assuming constant Wi-Fi leads to lost transactions and frozen forms. In field apps like **DairyKhata**, users need instant local persistence even with zero network.\n\n## 1. Local SQLite (Drift) as the Source of Truth\n\nNever block primary entry screens behind HTTP requests. Write every user action into a local **Drift** table with a client-generated UUID and a sync status flag, and bind your **BLoC** or **Riverpod** layer directly to reactive Drift \`watch()\` streams.\n\n## 2. Transactional Outbox Pattern\n\nRecord both the domain entity and a \`sync_outbox\` queue row inside the exact same SQLite transaction so pending edits are never lost if the app restarts.\n\n\`\`\`dart\nFuture<void> saveEntry(CollectionEntry entry) async {\n  await db.transaction(() async {\n    await db.into(db.collections).insertOnConflictUpdate(entry.toCompanion());\n    await db.into(db.syncOutbox).insert(SyncOutboxCompanion.insert(\n      entityId: entry.id,\n      operation: 'UPSERT',\n      payloadJson: jsonEncode(entry.toJson()),\n      createdAt: DateTime.now().toUtc(),\n    ));\n  });\n}\n\`\`\`\n\n## 3. Idempotent Cloud Sync\n\nUse deterministic document IDs in Firestore so retried requests safely overwrite the same record rather than duplicating financial ledger entries.`
-  },
-  {
-    id: "blog_starter_isolates",
-    slug: "high-frequency-websockets-flutter-isolates-120fps",
-    title: "Streaming High-Frequency WebSockets in Flutter Without Dropping Frames",
-    category: "Performance & Isolates",
-    excerpt:
-      "Offload high-throughput JSON parsing to background Dart Isolates, batch frame-aligned updates, and keep CustomPainter charts silky smooth.",
-    tags: ["Flutter", "Dart Isolates", "WebSockets", "CustomPainter", "Performance"],
-    readTime: "6 min read",
-    coverImageUrl: "../assets/project-showcases/ballstreet-showcase-1024.jpg",
-    active: true,
-    featured: true,
-    generatedByAi: false,
-    createdAt: "2026-12-12T10:00:00.000Z",
-    updatedAt: "2026-12-15T10:00:00.000Z",
-    content: `## The UI Thread Budget Problem\n\nHigh-frequency market tickers and real-time GPS streams can easily push 100+ messages per second. Decoding raw JSON and rebuilding widget trees on the UI isolate steals precious milliseconds from Flutter's 8.3ms / 16.6ms render budget.\n\n## 1. Spawn a Long-Lived Worker Isolate\n\nUnlike one-off \`compute()\`, \`Isolate.spawn\` keeps a persistent background isolate warm for socket decoding and coalesces bursts every 16–32ms before notifying the UI isolate.\n\n\`\`\`dart\nvoid tickerWorker(SendPort uiPort) {\n  final buffer = <String, double>{};\n  Timer.periodic(const Duration(milliseconds: 32), (_) {\n    if (buffer.isEmpty) return;\n    uiPort.send(Map<String, double>.from(buffer));\n    buffer.clear();\n  });\n}\n\`\`\`\n\n## 2. Isolate Canvas Repaints with RepaintBoundary\n\nWrap animated \`CustomPainter\` graphs inside \`RepaintBoundary\` and strictly implement \`shouldRepaint\` so unchanged widgets stay untouched.`
-  },
-  {
-    id: "blog_starter_bloc_riverpod",
-    slug: "choosing-bloc-vs-riverpod-in-flutter-architecture",
-    title: "BLoC vs Riverpod in Production Flutter Apps: A Practical Engineering Guide",
-    category: "State Management",
-    excerpt:
-      "Real trade-offs between BLoC and Riverpod across enterprise workflows, dependency injection, granular rebuilds, and automated testing.",
-    tags: ["Flutter", "BLoC", "Riverpod", "State Management", "Clean Architecture"],
-    readTime: "5 min read",
-    coverImageUrl: "../assets/project-showcases/sgbuildtrack-showcase-1024.jpg",
-    active: true,
-    featured: false,
-    generatedByAi: false,
-    createdAt: "2026-12-14T10:00:00.000Z",
-    updatedAt: "2026-12-15T10:00:00.000Z",
-    content: `## Picking State Management by Problem Shape\n\nThere is no single silver bullet. In production mobile teams, state management choice should match traceability needs and feature coupling.\n\n## When BLoC Shines\n\n- Explicit \`Event -> State\` audit logs for financial ledgers, checkout steps, or offline sync queues.\n- Clean separation for larger multi-developer teams via \`bloc_test\`.\n\n## When Riverpod Shines\n\n- Compile-safe dependency injection without \`BuildContext\` plumbing.\n- Granular \`.select()\` rebuild scoping and clean async resource disposal via \`autoDispose\`.\n\n## Key Rule\n\nKeep domain UseCases pure Dart regardless of whether Presentation listens to BLoC or Riverpod.`
-  }
-];
+const CATEGORY_COVER_MAP = {
+  Flutter: "../assets/blog-covers/flutter-3-38-dart-3-10-production-upgrade-guide.svg",
+  "Clean Architecture": "../assets/blog-covers/dart-3-7-wildcard-variables-tall-formatter.svg",
+  "State Management": "../assets/blog-covers/choosing-bloc-vs-riverpod-in-flutter-architecture.svg",
+  "Performance & Isolates": "../assets/blog-covers/impeller-rendering-engine-android-ios-jank-elimination.svg",
+  "Firebase & Backend": "../assets/blog-covers/offline-first-flutter-drift-firestore-outbox-sync.svg",
+  "Android Native": "../assets/blog-covers/async-kotlin-methodchannels-bluetooth-esc-pos-flutter.svg",
+  "Career & Insights": "../assets/blog-covers/mid-level-to-senior-flutter-architect-interview-guide.svg",
+  General: "../assets/blog-covers/dart-flutter-mcp-server-ai-coding-workflows.svg"
+};
+
+const toAdminAssetUrl = (url = "") => {
+  const s = String(url || "").trim();
+  if (s.startsWith("/assets/")) return ".." + s;
+  return s;
+};
+
+const CATALOG_FOR_ADMIN = FLUTTER_UPDATES_BLOGS.map((b) => ({
+  ...b,
+  coverImageUrl: toAdminAssetUrl(b.coverImageUrl)
+}));
+
+const cleanChoppedTitle = (t = "") => {
+  let out = String(t || "").trim().replace(/[,:;—–-]+$/, "").trim();
+  out = out.replace(/\s+\b(with|for|and|in|on|to|of|from|by|the|a|an)$/i, "").trim();
+  if (/Senior Mobile$/i.test(out)) out = out.replace(/Senior Mobile$/i, "Senior Mobile Architect");
+  return out;
+};
+
+const cleanChoppedExcerpt = (ex = "") => {
+  let out = String(ex || "").trim();
+  out = out.replace(/\s+\S*maintainable\s+Fl[a-z]*$/i, " maintainable Flutter architectures.");
+  out = out.replace(/\s+\bclean\.{0,3}$/i, " clean mobile engineering.");
+  if (out && !/[.!?…]$/.test(out)) out += ".";
+  return out;
+};
 
 const slugify = (str = "") =>
   String(str)
@@ -83,16 +67,34 @@ const estimateReadTime = (content = "") => {
 
 export function renderBlogs(container, state, appRouter) {
   const portfolio = state.portfolio || {};
-  let blogs = Array.isArray(portfolio.blogs) ? [...portfolio.blogs] : [];
+  const rawCmsBlogs = Array.isArray(portfolio.blogs) ? [...portfolio.blogs] : [];
+  const cmsPolished = rawCmsBlogs.map((b) => ({
+    ...b,
+    title: cleanChoppedTitle(b.title),
+    excerpt: cleanChoppedExcerpt(b.excerpt),
+    coverImageUrl: toAdminAssetUrl(b.coverImageUrl) || CATEGORY_COVER_MAP[b.category] || CATEGORY_COVER_MAP.Flutter
+  }));
+  const cmsIds = new Set(cmsPolished.map((b) => b.id));
+  let blogs = portfolio.blogsCatalogSeeded
+    ? cmsPolished
+    : [...CATALOG_FOR_ADMIN.filter((c) => !cmsIds.has(c.id)), ...cmsPolished];
+
   let filterCategory = "all";
   let filterStatus = "all"; // all | active | inactive
   let searchQuery = "";
 
   const saveBlogs = async (nextList, toastMsg = "Blogs updated on portfolio!") => {
     try {
-      await updatePortfolioField("blogs", nextList);
-      state.portfolio.blogs = nextList;
-      blogs = nextList;
+      const normalized = nextList.map((b) => ({
+        ...b,
+        coverImageUrl: String(b.coverImageUrl || "").startsWith("../assets/")
+          ? "/" + String(b.coverImageUrl).slice(3)
+          : (b.coverImageUrl || "")
+      }));
+      await updatePortfolioFields({ blogs: normalized, blogsCatalogSeeded: true });
+      state.portfolio.blogs = normalized;
+      state.portfolio.blogsCatalogSeeded = true;
+      blogs = normalized.map((b) => ({ ...b, coverImageUrl: toAdminAssetUrl(b.coverImageUrl) }));
       toast.success(toastMsg);
       renderView();
     } catch (e) {
@@ -128,6 +130,11 @@ export function renderBlogs(container, state, appRouter) {
           <p class="view-subtitle">Create, categorize, AI-draft, and toggle blog posts Active or Inactive on <a href="../blogs/" target="_blank" rel="noopener" style="color:#00d9ff;text-decoration:underline;">satwinder777.github.io/blogs</a>.</p>
         </div>
         <div class="header-actions" style="flex-wrap:wrap;gap:10px;">
+          ${!portfolio.blogsCatalogSeeded ? `
+            <button class="btn btn-secondary" id="sync-catalog-blogs-btn" style="border-color:rgba(0,217,255,0.45);color:#67e8f9;">
+              <span>Sync All 20+ Flutter Blogs to Cloud</span>
+            </button>
+          ` : ""}
           <a href="../blogs/" target="_blank" rel="noopener" class="btn btn-secondary" title="Open public /blogs/ page">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             <span>Open /blogs/</span>
@@ -300,7 +307,10 @@ export function renderBlogs(container, state, appRouter) {
     container.querySelector("#empty-ai-blog-btn")?.addEventListener("click", () => openAiBlogWriterModal());
 
     container.querySelector("#seed-starter-blogs-btn")?.addEventListener("click", async () => {
-      await saveBlogs([...STARTER_BLOGS], "Imported 3 starter Flutter engineering blogs!");
+      await saveBlogs([...CATALOG_FOR_ADMIN], "Imported all 20 Flutter Update blogs!");
+    });
+    container.querySelector("#sync-catalog-blogs-btn")?.addEventListener("click", async () => {
+      await saveBlogs(blogs, "Synced all 20+ Flutter Update blogs & polished drafts to Firestore!");
     });
 
     container.querySelectorAll(".move-blog-up").forEach((btn) => {
@@ -863,47 +873,54 @@ Return STRICT JSON only (no markdown wrapper) with keys:
 
 function synthesizeBlogLocally(topic, category, tone) {
   const tLower = topic.toLowerCase();
-  const cleanTitle = topic.length > 74 ? topic.slice(0, 72).replace(/\s+\S*$/, "") : topic.charAt(0).toUpperCase() + topic.slice(1);
-  const title = cleanTitle.endsWith(".") ? cleanTitle.slice(0, -1) : cleanTitle;
+  const cleanTopic = topic.trim().replace(/[.?!]+$/, "");
+  let title = cleanTopic.charAt(0).toUpperCase() + cleanTopic.slice(1);
+  if (title.length > 76) {
+    const words = title.split(/\s+/);
+    let built = "";
+    for (const w of words) {
+      if ((built + " " + w).trim().length <= 68) built = (built + " " + w).trim();
+      else break;
+    }
+    title = cleanChoppedTitle(built) + ": Production Guide";
+  }
 
-  let tags = [category, "Flutter", "Dart", "Mobile Architecture"];
+  let tags = [category, "Flutter", "Dart", "Architecture"];
   let codeSnippet = `\`\`\`dart\nclass Result<T> {\n  final T? data;\n  final String? error;\n  const Result.ok(this.data) : error = null;\n  const Result.err(this.error) : data = null;\n  bool get isOk => error == null;\n}\n\`\`\``;
 
-  if (/isolate|fps|jank|render|custompainter|perf/.test(tLower)) {
-    tags = ["Flutter Performance", "Dart Isolates", "CustomPainter", "120 FPS"];
+  if (/isolate|fps|jank|render|custompainter|perf|impeller|wasm/.test(tLower)) {
+    tags = ["Flutter Performance", "Dart Isolates", "Impeller", "120 FPS"];
     codeSnippet = `\`\`\`dart\nFuture<void> startTickerIsolate(SendPort uiPort) async {\n  await Isolate.spawn((SendPort port) {\n    Timer.periodic(const Duration(milliseconds: 32), (_) {\n      port.send({'ts': DateTime.now().millisecondsSinceEpoch});\n    });\n  }, uiPort);\n}\n\`\`\``;
   } else if (/bloc|riverpod|state|provider|cubit/.test(tLower)) {
     tags = ["Flutter", "BLoC", "Riverpod", "State Management"];
-    codeSnippet = `\`\`\`dart\n// Keep widgets thin and scope rebuilds cleanly\nfinal countProvider = StateNotifierProvider<CounterNotifier, int>((ref) {\n  return CounterNotifier();\n});\n\`\`\``;
-  } else if (/kotlin|android|method|channel|bluetooth|native/.test(tLower)) {
+    codeSnippet = `\`\`\`dart\n// Scope widget rebuilds tightly via Riverpod selectors or BlocSelector\nfinal price = ref.watch(tickerProvider.select((s) => s.ltp));\n\`\`\``;
+  } else if (/kotlin|android|method|channel|bluetooth|native|gradle|java/.test(tLower)) {
     tags = ["Android Native", "Kotlin", "MethodChannel", "Flutter"];
     codeSnippet = `\`\`\`kotlin\nMethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.satwinder/native")\n  .setMethodCallHandler { call, result ->\n    if (call.method == "getDeviceInfo") result.success(Build.MODEL)\n    else result.notImplemented()\n  }\n\`\`\``;
   } else if (/firebase|firestore|supabase|rules|backend|sync|drift|offline/.test(tLower)) {
-    tags = ["Firebase", "Firestore", "Offline-First", "Flutter"];
+    tags = ["Firebase", "Firestore", "Offline-First", "Drift SQLite"];
     codeSnippet = `\`\`\`dart\n// Atomic local write + deterministic cloud document ID\nawait firestore.collection('records').doc(record.uuid).set(\n  record.toJson(),\n  SetOptions(merge: true),\n);\n\`\`\``;
   }
 
-  const toneIntro =
+  const toneHook =
     tone === "checklist"
-      ? "A concise production engineering checklist covering failure modes, verification, and architecture trade-offs."
+      ? `Actionable engineering checklist on ${cleanTopic.slice(0, 70)} covering failure modes, tests, and production reliability.`
       : tone === "career"
-        ? "Practical engineering lessons learned from shipping cross-platform Flutter and native Android platforms in production."
-        : "Production architecture guide breaking down real constraints, testable abstractions, and performance pitfalls.";
+        ? `Real-world senior engineering perspective on ${cleanTopic.slice(0, 70)} from production Android and Flutter systems.`
+        : `Deep-dive architecture guide exploring ${cleanTopic.slice(0, 70)} with testable abstractions and clean Dart code.`;
 
-  const content = `## Why This Matters in Production\n\n${toneIntro}\n\nWhen teams build real-world mobile systems around **${topic}**, naive prototype patterns break down quickly under slow networks, rapid UI updates, or multi-developer iteration.\n\n## Core Architectural Principles\n\n- **Isolate Business Rules:** Keep core domain logic in pure Dart classes decoupled from Flutter widgets and platform SDKs.\n- **Design for Failure & Latency:** Handle offline drops, retries, and stale asynchronous callbacks with \`mounted\` and deterministic state checks.\n- **Measure Before Optimizing:** Profile widget rebuilds, raster frame times, and memory allocations instead of guessing.\n\n## Implementation Pattern\n\n${codeSnippet}\n\n## Production Checklist\n\n1. Scope widget tree rebuilds narrowly using selectors or localized listeners.\n2. Validate input bounds and permissions both on-device and server-side.\n3. Add unit tests for core state transitions before shipping to production.\n\n## Conclusion\n\nFocusing on clean boundaries around **${category}** keeps mobile releases fast, predictable, and easy for growing engineering teams to maintain.`;
-
-  const excerpt = `${toneIntro} Practical guide on ${category.toLowerCase()} engineering and maintainable Flutter systems.`;
+  const content = `## Why This Matters in Production\n\n${toneHook}\n\n> **Key Takeaway:** Strong mobile architectures separate business rules from framework churn so new Flutter and Dart updates stay painless to adopt.\n\n## Core Architectural Principles\n\n- **Keep Domain Rules Pure Dart:** Isolate use cases and validation from Flutter widgets and SDK plugins.\n- **Design for Latency & Failure:** Guard async navigation with \`context.mounted\`, handle offline sync retries, and debounce hot streams.\n- **Verify Real Frame Budgets:** Measure release-mode performance on physical Android and iOS devices.\n\n## Implementation Pattern\n\n${codeSnippet}\n\n## Production Rollout Checklist\n\n1. Run \`flutter analyze\` and unit tests across affected feature modules.\n2. Scope rebuilds tightly using selectors, const widgets, and \`RepaintBoundary\`.\n3. Document rollback and migration steps for your engineering team.\n\n## Summary\n\nTreating **${category}** as a first-class engineering discipline keeps your app reliable and maintainable as your product scales.`;
 
   return {
     id: "blog_ai_" + Date.now(),
     slug: slugify(title),
     title,
     category,
-    excerpt: excerpt.slice(0, 180),
+    excerpt: cleanChoppedExcerpt(toneHook),
     content,
     tags,
     readTime: estimateReadTime(content),
-    coverImageUrl: "",
+    coverImageUrl: CATEGORY_COVER_MAP[category] || CATEGORY_COVER_MAP.Flutter,
     active: true,
     featured: false,
     generatedByAi: true,

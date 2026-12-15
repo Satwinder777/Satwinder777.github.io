@@ -183,7 +183,7 @@
 </script>
 <script src="./theme-switcher.js?v=20261024" defer></script>
 <script type="module" src="./ai-assistant.js?v=20261215_v03"></script>
-<script type="module" src="./portfolio.js?v=20261215_v13"></script>
+<script type="module" src="./portfolio.js?v=20261215_v14"></script>
 <style>
 @font-face {
   font-family: "Outfit";
@@ -3820,27 +3820,42 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">Architecture deep-dives, Flutter tutorials, and production notes. <a href="/blogs/" class="text-accent-cyan underline underline-offset-4 hover:text-white">Explore all blogs &amp; categories &rarr;</a></p>
 </div>
 <div id="blogs-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite">
-<article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
-<span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">Clean Architecture &middot; 7 min read</span>
-<h3 class="text-xl font-display font-bold text-white"><a href="/blogs/?post=offline-first-flutter-drift-firebase-sync" class="hover:text-accent-cyan transition-colors">Offline-First Flutter with SQLite Drift &amp; Firestore Sync</a></h3>
-<p class="text-sm text-gray-300 leading-relaxed">Atomic outbox pattern and deterministic document IDs for zero-network resilience.</p>
-<a href="/blogs/?post=offline-first-flutter-drift-firebase-sync" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+<article class="glass-card rounded-2xl overflow-hidden flex flex-col border border-white/10">
+  <a href="/blogs/?post=flutter-3-38-dart-3-10-production-upgrade-guide" class="block aspect-video overflow-hidden border-b border-white/10">
+    <img src="/assets/blog-covers/flutter-3-38-dart-3-10-production-upgrade-guide.svg" alt="Flutter 3.38 and Dart 3.10 Upgrade Guide" loading="lazy" class="w-full h-full object-cover">
+  </a>
+  <div class="p-6 flex flex-col gap-3 flex-1">
+    <span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">Flutter 3.38 &middot; 7 min read</span>
+    <h3 class="text-lg font-display font-bold text-white leading-snug"><a href="/blogs/?post=flutter-3-38-dart-3-10-production-upgrade-guide" class="hover:text-accent-cyan transition-colors">Flutter 3.38 &amp; Dart 3.10: Production Upgrade Checklist</a></h3>
+    <p class="text-sm text-gray-300 leading-relaxed">IDE Widget Previews, Dot Shorthands, Android Java 17 baseline, and Apple UIScene lifecycle readiness.</p>
+    <a href="/blogs/?post=flutter-3-38-dart-3-10-production-upgrade-guide" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+  </div>
 </article>
-<article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
-<span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">Performance &amp; Isolates &middot; 6 min read</span>
-<h3 class="text-xl font-display font-bold text-white"><a href="/blogs/?post=high-frequency-websockets-flutter-isolates-120fps" class="hover:text-accent-cyan transition-colors">Streaming High-Frequency WebSockets at 120 FPS</a></h3>
-<p class="text-sm text-gray-300 leading-relaxed">Offloading high-throughput JSON ticks to background Dart Isolates and CustomPainter boundaries.</p>
-<a href="/blogs/?post=high-frequency-websockets-flutter-isolates-120fps" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+<article class="glass-card rounded-2xl overflow-hidden flex flex-col border border-white/10">
+  <a href="/blogs/?post=impeller-rendering-engine-android-ios-jank-elimination" class="block aspect-video overflow-hidden border-b border-white/10">
+    <img src="/assets/blog-covers/impeller-rendering-engine-android-ios-jank-elimination.svg" alt="Impeller Rendering Engine in Flutter" loading="lazy" class="w-full h-full object-cover">
+  </a>
+  <div class="p-6 flex flex-col gap-3 flex-1">
+    <span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">Performance &amp; Isolates &middot; 7 min read</span>
+    <h3 class="text-lg font-display font-bold text-white leading-snug"><a href="/blogs/?post=impeller-rendering-engine-android-ios-jank-elimination" class="hover:text-accent-cyan transition-colors">Impeller on Android &amp; iOS: Eliminating Shader Jank</a></h3>
+    <p class="text-sm text-gray-300 leading-relaxed">How precompiled shaders, Vulkan/Metal pipelines, and RepaintBoundary keep animations stutter-free.</p>
+    <a href="/blogs/?post=impeller-rendering-engine-android-ios-jank-elimination" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+  </div>
 </article>
-<article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
-<span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">State Management &middot; 5 min read</span>
-<h3 class="text-xl font-display font-bold text-white"><a href="/blogs/?post=choosing-bloc-vs-riverpod-in-flutter-architecture" class="hover:text-accent-cyan transition-colors">BLoC vs Riverpod in Production Flutter Apps</a></h3>
-<p class="text-sm text-gray-300 leading-relaxed">Practical trade-offs across enterprise workflows, DI scoping, and unit testing.</p>
-<a href="/blogs/?post=choosing-bloc-vs-riverpod-in-flutter-architecture" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+<article class="glass-card rounded-2xl overflow-hidden flex flex-col border border-white/10">
+  <a href="/blogs/?post=flutter-widget-previews-multipreview-ide-workflow" class="block aspect-video overflow-hidden border-b border-white/10">
+    <img src="/assets/blog-covers/flutter-widget-previews-multipreview-ide-workflow.svg" alt="Flutter Widget Previews and MultiPreview" loading="lazy" class="w-full h-full object-cover">
+  </a>
+  <div class="p-6 flex flex-col gap-3 flex-1">
+    <span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">Flutter Tooling &middot; 6 min read</span>
+    <h3 class="text-lg font-display font-bold text-white leading-snug"><a href="/blogs/?post=flutter-widget-previews-multipreview-ide-workflow" class="hover:text-accent-cyan transition-colors">Flutter Widget Previews &amp; MultiPreview in IDE</a></h3>
+    <p class="text-sm text-gray-300 leading-relaxed">Inspect light/dark themes and accessibility text scales directly inside VS Code and Android Studio.</p>
+    <a href="/blogs/?post=flutter-widget-previews-multipreview-ide-workflow" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+  </div>
 </article>
 </div>
 <div class="text-center mt-10">
-<a href="/blogs/" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan font-semibold text-sm hover:text-white hover:border-accent-cyan transition-all interactive">View All Blogs &amp; Categories &rarr;</a>
+<a href="/blogs/" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan font-semibold text-sm hover:text-white hover:border-accent-cyan transition-all interactive">Explore All 20+ Flutter Blogs &amp; Categories &rarr;</a>
 </div>
 </div>
 </section>
