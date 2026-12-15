@@ -2238,7 +2238,7 @@ function watchFeedbackBoard() {
   const q = query(
     feedbackCol,
     where("visibleOnWeb", "==", true),
-    where("status", "in", ["reviewed", "resolved"]),
+    where("status", "in", ["in_review", "reviewed", "resolved"]),
     orderBy("createdAt", "desc"),
     limit(40)
   );
@@ -2427,7 +2427,7 @@ function initFeedbackForm() {
         name: data.name,
         type: data.type,
         suggestion: data.suggestion,
-        status: "reviewed",
+        status: "in_review",
         developerReply: "",
         visibleOnWeb: true,
         source: "portfolio_web",
@@ -2448,7 +2448,7 @@ function initFeedbackForm() {
       updateCharCount();
       triggerSignalBurst();
       showFbStatus(
-        "Signal posted! It's now live on the feedback board.",
+        "Signal posted with In review status! It's now live on the feedback board.",
         "success"
       );
     } catch (err) {

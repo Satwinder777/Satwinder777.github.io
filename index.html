@@ -81,7 +81,7 @@
 </script>
 <script src="./theme-switcher.js?v=20261024" defer></script>
 <script type="module" src="./ai-assistant.js?v=20261024"></script>
-<script type="module" src="./portfolio.js?v=20261215_v06"></script>
+<script type="module" src="./portfolio.js?v=20261215_v07"></script>
 <style>
 @font-face {
   font-family: "Outfit";
@@ -3540,7 +3540,7 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 <div class="signal-transmit__icon"><i data-lucide="satellite-dish"></i></div>
 <div>
 <h3 class="signal-transmit__title">Transmit your signal</h3>
-<p class="signal-transmit__sub">Submissions stay private until they have been reviewed and approved.</p>
+<p class="signal-transmit__sub">Signals post live with an In review badge until reviewed by the developer.</p>
 </div>
 </div>
 <form id="feedback-form" class="feedback-form" novalidate>
@@ -3607,6 +3607,7 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 <div class="signal-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="signal-filters" id="signal-filters" role="tablist" aria-label="Filter feedback">
 <button type="button" class="signal-filter is-active interactive" data-filter="all" role="tab" aria-selected="true">All</button>
+<button type="button" class="signal-filter interactive" data-filter="in_review" role="tab" aria-selected="false">In review</button>
 <button type="button" class="signal-filter interactive" data-filter="reviewed" role="tab" aria-selected="false">Reviewed</button>
 <button type="button" class="signal-filter interactive" data-filter="resolved" role="tab" aria-selected="false">Resolved</button>
 </div>

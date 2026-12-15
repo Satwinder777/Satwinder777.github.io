@@ -31,7 +31,7 @@ rules_version = '2';
 //   - name: string (required, 2..80 chars)
 //   - type: string (required, 1..64 chars)
 //   - suggestion: string (required, 10..2000 chars)
-//   - status: string (required, must be "reviewed" on public create; admin may set "in_review" | "reviewed" | "resolved" | "declined")
+//   - status: string (required, must be "in_review" on public create; admin may set "in_review" | "reviewed" | "resolved" | "declined")
 //   - visibleOnWeb: bool (required, must be true on public create)
 //   - source: string (required, must equal "portfolio_web")
 //   - developerReply: string (optional, must be "" on public create)
@@ -155,7 +155,7 @@ service cloud.firestore {
         && validStringLength('name', 2, 80)
         && validStringLength('type', 1, 64)
         && validStringLength('suggestion', 10, 2000)
-        && data.status == "reviewed"
+        && data.status == "in_review"
         && data.visibleOnWeb == true
         && data.source == "portfolio_web"
         && (!('developerReply' in data) || data.developerReply == "")
@@ -233,8 +233,7 @@ service cloud.firestore {
     match /feedback_submissions/{docId} {
       allow create: if isValidFeedbackSubmission(request.resource.data) || isAdmin();
       allow read: if (resource.data.visibleOnWeb == true
-                      && (resource.data.status == "reviewed"
-                          || resource.data.status == "resolved"))
+                      && resource.data.status in ["in_review", "reviewed", "resolved"])
                   || isAdmin();
       allow update, delete: if isAdmin();
     }
