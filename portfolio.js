@@ -1609,22 +1609,35 @@ function renderProjects(items = []) {
 
 function renderSocialLinks(links = {}) {
   const map = [
-    { id: "social-github",    key: "github",    show: "showGithub"    },
-    { id: "social-linkedin",  key: "linkedin",  show: "showLinkedin"  },
-    { id: "social-whatsapp",  key: "whatsapp",  show: "showWhatsapp"  },
-    { id: "social-instagram", key: "instagram", show: "showInstagram" },
-    { id: "social-email",     key: "email",     show: "showEmail"     },
+    { id: "social-github",    hangId: "hang-github",    key: "github",    show: "showGithub"    },
+    { id: "social-linkedin",  hangId: "hang-linkedin",  key: "linkedin",  show: "showLinkedin"  },
+    { id: "social-whatsapp",  hangId: "hang-whatsapp",  key: "whatsapp",  show: "showWhatsapp"  },
+    { id: "social-instagram", hangId: "hang-instagram", key: "instagram", show: "showInstagram" },
+    { id: "social-email",     hangId: "hang-email",     key: "email",     show: "showEmail"     },
   ];
-  map.forEach(({ id, key, show }) => {
+  map.forEach(({ id, hangId, key, show }) => {
     const el = $(id);
-    if (!el) return;
+    const hangEl = $(hangId);
     const value = links[key];
     const visible = links[show] !== false && !!value;
-    if (visible) {
-      el.href = buildSocialUrl(key, value);
-      el.style.display = "";
-    } else {
-      el.style.display = "none";
+    const url = visible ? buildSocialUrl(key, value) : "";
+
+    if (el) {
+      if (visible) {
+        el.href = url;
+        el.style.display = "";
+      } else {
+        el.style.display = "none";
+      }
+    }
+    if (hangEl) {
+      const li = hangEl.closest(".sayhello-charm");
+      if (visible) {
+        hangEl.href = url;
+        if (li) li.style.display = "";
+      } else if (li) {
+        li.style.display = "none";
+      }
     }
   });
 
@@ -2950,8 +2963,52 @@ const initContactForm = () => {
   });
 };
 
+const initSayHelloCord = () => {
+  const hang = $("sayhello-hang");
+  const btn = $("sayhello-toggle");
+  if (!hang || !btn || hang.dataset.bound === "1") return;
+  hang.dataset.bound = "1";
+
+  const setOpen = (next) => {
+    hang.classList.toggle("is-open", next);
+    btn.setAttribute("aria-expanded", next ? "true" : "false");
+  };
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = !hang.classList.contains("is-open");
+    setOpen(opening);
+    if (opening && window.__sxAnalytics?.track) {
+      window.__sxAnalytics.track("say_hello_toggle", "Say hello cord");
+    }
+  });
+
+  hang.querySelectorAll(".sayhello-charm__link").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (window.__sxAnalytics?.track) {
+        window.__sxAnalytics.track("say_hello_social", link.getAttribute("aria-label") || "Social");
+      }
+      setTimeout(() => setOpen(false), 180);
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (hang.classList.contains("is-open") && !hang.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && hang.classList.contains("is-open")) {
+      setOpen(false);
+      btn.blur();
+    }
+  });
+};
+
 const bootPortfolioUi = () => {
   initNavEffects();
+  initSayHelloCord();
   setupStatCards($("stats-container"));
   initFeedbackForm();
   watchFeedbackBoard();

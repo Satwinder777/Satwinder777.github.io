@@ -1,0 +1,379 @@
+/* ============================================================
+   say-hello.css — Hanging Cord "Say hello" Social Widget
+   Adapted for Midnight Cyberpunk (Default), Light, and AMOLED Dark
+   ============================================================ */
+
+.sayhello-hang {
+  position: fixed;
+  top: 0;
+  right: clamp(14px, 3.5vw, 68px);
+  z-index: 44;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: sayHelloSway 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.sayhello-hang:hover,
+.sayhello-hang:focus-within,
+.sayhello-hang.is-open {
+  animation-play-state: paused;
+  z-index: 52;
+}
+
+@keyframes sayHelloSway {
+  0% { transform: rotate(-2.2deg); }
+  100% { transform: rotate(2.2deg); }
+}
+
+@keyframes sayHelloThreadDrop {
+  0% { transform: rotate(-4deg); opacity: 0.45; }
+  45% { transform: rotate(2.6deg); opacity: 1; }
+  75% { transform: rotate(-1.2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Vertical suspension cord from top viewport edge */
+.sayhello-cord {
+  display: block;
+  width: 1.5px;
+  height: clamp(74px, 7.6vw, 108px);
+  background: linear-gradient(180deg, rgba(0, 217, 255, 0.25) 0%, rgba(0, 217, 255, 0.85) 100%);
+  box-shadow: 0 0 8px rgba(0, 217, 255, 0.35);
+}
+
+.sayhello-wrap {
+  position: relative;
+  pointer-events: auto;
+}
+
+/* Tiny knot dot attaching cord to pill */
+.sayhello-wrap::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #00d9ff;
+  box-shadow: 0 0 8px rgba(0, 217, 255, 0.75);
+  z-index: 2;
+}
+
+/* Main interactive "Say hello ↗" pill */
+.sayhello-pill {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.56rem 1.05rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 217, 255, 0.38);
+  background: linear-gradient(135deg, rgba(13, 18, 44, 0.96) 0%, rgba(7, 10, 26, 0.98) 100%);
+  color: #f8fafc;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 3px 0 #00d9ff,
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(0, 217, 255, 0.22);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.sayhello-pill:hover,
+.sayhello-hang.is-open .sayhello-pill {
+  transform: translateY(1px) rotate(-1.5deg);
+  border-color: rgba(0, 217, 255, 0.8);
+  box-shadow:
+    0 3px 0 #8b5cf6,
+    0 16px 34px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(0, 217, 255, 0.35);
+}
+
+.sayhello-pill__arrow {
+  display: inline-flex;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  color: #67e8f9;
+}
+
+.sayhello-hang:hover .sayhello-pill__arrow,
+.sayhello-hang:focus-within .sayhello-pill__arrow,
+.sayhello-hang.is-open .sayhello-pill__arrow {
+  transform: translate(1.5px, -1.5px) rotate(45deg);
+}
+
+/* Expanding lower string & charm container */
+.sayhello-thread {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 210px;
+  height: 365px;
+  margin-left: -105px;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.42s;
+}
+
+/* Invisible hover bridge so moving mouse down from pill keeps thread open */
+.sayhello-thread::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 35px;
+  right: 25px;
+  bottom: 0;
+}
+
+.sayhello-hang:hover .sayhello-thread,
+.sayhello-hang:focus-within .sayhello-thread,
+.sayhello-hang.is-open .sayhello-thread {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.sayhello-thread__inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 105px 0;
+}
+
+.sayhello-hang:hover .sayhello-thread__inner,
+.sayhello-hang:focus-within .sayhello-thread__inner,
+.sayhello-hang.is-open .sayhello-thread__inner {
+  animation: sayHelloThreadDrop 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sayhello-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sayhello-svg path {
+  fill: none;
+  stroke: rgba(165, 243, 252, 0.78);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 460;
+  stroke-dashoffset: 460;
+  transition: stroke-dashoffset 0.38s ease;
+}
+
+.sayhello-svg circle {
+  fill: #00d9ff;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sayhello-hang:hover .sayhello-svg path,
+.sayhello-hang:focus-within .sayhello-svg path,
+.sayhello-hang.is-open .sayhello-svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.62s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.sayhello-hang:hover .sayhello-svg circle,
+.sayhello-hang:focus-within .sayhello-svg circle,
+.sayhello-hang.is-open .sayhello-svg circle {
+  opacity: 1;
+}
+
+/* Circular charm medallions pinned on the thread */
+.sayhello-charms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+}
+
+.sayhello-charm {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.sayhello-charm__link {
+  position: absolute;
+  top: -21px;
+  left: -21px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(13, 18, 44, 0.96);
+  border: 1.5px solid rgba(0, 217, 255, 0.65);
+  color: #e2e8f0;
+  text-decoration: none;
+  opacity: 0;
+  transform: scale(0.32);
+  transform-origin: 50% 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition:
+    opacity 0.22s ease,
+    transform 0.42s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sayhello-charm__link svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.sayhello-charm__label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 11px);
+  transform: translateY(-50%) rotate(-3deg);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #e2e8f0;
+  text-shadow: 0 2px 10px rgba(5, 8, 22, 0.92);
+  pointer-events: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.sayhello-hang:hover .sayhello-charm__link,
+.sayhello-hang:focus-within .sayhello-charm__link,
+.sayhello-hang.is-open .sayhello-charm__link {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: calc(0.2s + var(--i) * 80ms);
+}
+
+.sayhello-charm__link:hover,
+.sayhello-charm__link:focus-visible {
+  background: linear-gradient(135deg, #00d9ff 0%, #8b5cf6 100%) !important;
+  color: #050816 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 22px rgba(0, 217, 255, 0.55);
+  transform: rotate(-10deg) scale(1.1) !important;
+  transition-delay: 0s !important;
+}
+
+.sayhello-charm__link:hover .sayhello-charm__label,
+.sayhello-charm__link:focus-visible .sayhello-charm__label {
+  color: #00d9ff;
+  transform: translateY(-50%) rotate(-6deg) translateX(-2px);
+}
+
+/* ---- Light Theme Adaptation (Crisp Ink & Vermilion Accent like reference) ---- */
+html[data-theme="light"] .sayhello-cord {
+  background: #121212;
+  box-shadow: none;
+}
+
+html[data-theme="light"] .sayhello-wrap::before {
+  background: #121212;
+  box-shadow: none;
+}
+
+html[data-theme="light"] .sayhello-pill {
+  background: #121212;
+  border-color: #121212;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #ea580c, 0 12px 26px rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="light"] .sayhello-pill__arrow {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .sayhello-svg path {
+  stroke: #121212;
+}
+
+html[data-theme="light"] .sayhello-svg circle {
+  fill: #121212;
+}
+
+html[data-theme="light"] .sayhello-charm__link {
+  background: #ffffff;
+  border-color: #121212;
+  color: #121212;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .sayhello-charm__label {
+  color: #27272a;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme="light"] .sayhello-charm__link:hover,
+html[data-theme="light"] .sayhello-charm__link:focus-visible {
+  background: #121212 !important;
+  color: #ffffff !important;
+  border-color: #121212 !important;
+  box-shadow: 0 8px 20px rgba(18, 18, 18, 0.25);
+}
+
+html[data-theme="light"] .sayhello-charm__link:hover .sayhello-charm__label,
+html[data-theme="light"] .sayhello-charm__link:focus-visible .sayhello-charm__label {
+  color: #121212;
+}
+
+/* ---- Onyx AMOLED Dark Theme Adaptation ---- */
+html[data-theme="dark"] .sayhello-pill {
+  background: #06070d;
+}
+
+html[data-theme="dark"] .sayhello-charm__link {
+  background: #080a12;
+}
+
+/* Responsive sizing for smaller screens */
+@media (max-width: 640px) {
+  .sayhello-hang {
+    right: 12px;
+  }
+  .sayhello-cord {
+    height: 66px;
+  }
+  .sayhello-pill {
+    padding: 0.44rem 0.82rem;
+    font-size: 0.76rem;
+  }
+  .sayhello-thread {
+    left: auto;
+    right: -8px;
+    margin-left: 0;
+    width: 175px;
+    transform-origin: top right;
+  }
+  .sayhello-charm__label {
+    font-size: 14.5px;
+    right: calc(100% + 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sayhello-hang,
+  .sayhello-hang:hover .sayhello-thread__inner,
+  .sayhello-hang.is-open .sayhello-thread__inner {
+    animation: none !important;
+  }
+}
