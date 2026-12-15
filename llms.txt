@@ -1,0 +1,32 @@
+# Satwinder Singh — Senior Flutter & Android Developer
+
+> Portfolio, case studies, and engineering guides for Satwinder Singh, a Senior Flutter & Native Android Developer based in Mohali / Chandigarh, India (experience since Jan 2022, currently at ToXSL Technologies).
+
+## Core Specializations
+- Flutter & Dart (Clean Architecture, BLoC, Riverpod, Provider, GetX, MVVM)
+- Native Android (Kotlin, Java, Jetpack, Method Channels, Bluetooth ESC/POS printing)
+- Performance Engineering (Dart Isolates, CustomPainter GPU rendering, frame-budget profiling)
+- Real-Time & Backend (Firebase Suite, Cloud Firestore, Cloud Functions, Supabase, PostgreSQL, WebSockets, Node.js, Redis)
+- DevOps (CI/CD, Fastlane, GitHub Actions, Play Store & App Store release pipelines)
+
+## Canonical Pages
+- [Portfolio Home](https://satwinder777.github.io/)
+- [Hire Senior Flutter Developer](https://satwinder777.github.io/hire-flutter-developer/)
+- [All Project Case Studies](https://satwinder777.github.io/projects/)
+- [BallStreet — Sports Stock Exchange & Prediction Platform](https://satwinder777.github.io/projects/ballstreet/): Flutter architecture for BallStreet, a high-frequency sports stock exchange featuring 120 FPS CustomPainter charts, Dart Isolate WebSocket streaming, and deterministic order state.
+- [Kamm Walle (SgBuildTrack) — Construction Site & Contractor ERP](https://satwinder777.github.io/projects/kamm-walle/): Flutter construction management ERP app (SgBuildTrack / Kamm Walle) with geofenced biometric attendance, material supply tracking, Firestore sync, and automated PDF site audits.
+- [DairyKhata — Offline-First Dairy ERP & Thermal Billing](https://satwinder777.github.io/projects/dairykhata/): Offline-first Flutter dairy collection ERP using Clean Architecture, BLoC, SQLite Drift, FAT/SNF rate matrices, Firebase sync, and Bluetooth ESC/POS thermal receipt printing.
+- [Codio (CODENEST) — Real-Time Collaborative Code Editor](https://satwinder777.github.io/projects/codio/): Browser-based real-time collaborative code editor built with Next.js 16, React 19, TypeScript, Monaco Editor, Yjs CRDTs, and Supabase PostgreSQL RLS.
+- [Uploadio (VibeShare) — Encrypted File Sharing & QR Vault](https://satwinder777.github.io/projects/uploadio/): Uploadio (VibeShare / DropLink) delivers zero-friction guest file transfers, encrypted MEGA cloud storage, instant share links, downloadable QR codes, and a personal vault.
+- [Roamvy / Free Delivery App — Multi-Role On-Demand Delivery Platform](https://satwinder777.github.io/projects/roamvy/): Multi-role Flutter delivery application (Customer, Vendor, Driver) featuring real-time order tracking, Google Maps routing, WebSockets, Firebase, BLoC, and Riverpod.
+- [EnterMyth — Live Astrologer Consultation & Horoscope Platform](https://satwinder777.github.io/projects/entermyth/): Flutter mobile application connecting users with verified astrologers for real-time consultations, daily horoscopes, Firebase real-time sync, and Stripe payments.
+
+## Engineering Guides
+- [Offline-First Flutter Architecture with SQLite Drift & Firebase Sync](https://satwinder777.github.io/guides/flutter-offline-first-drift-sync/): Practical guide to building offline-first Flutter apps using Clean Architecture, BLoC, local SQLite Drift queues, and conflict-free Cloud Firestore replication.
+- [High-Frequency WebSockets & CustomPainter in Flutter at 120 FPS](https://satwinder777.github.io/guides/flutter-websocket-isolates-120fps/): How to stream hundreds of WebSocket updates per second in Flutter using Dart Isolates, throttled batching, and cached CustomPainter paths without dropped frames.
+- [Bluetooth ESC/POS Thermal Printing in Flutter & Native Android](https://satwinder777.github.io/guides/flutter-bluetooth-thermal-printing/): Architecture checklist for reliable 58mm and 80mm Bluetooth ESC/POS thermal receipt printing in Flutter apps using Method Channels, UTF-8/raster fallback, and reconnect queues.
+
+## Contact & Profiles
+- GitHub: https://github.com/Satwinder777
+- LinkedIn: https://www.linkedin.com/in/satwinder-singh-809a6b256
+- Email: satwindersinghasr2@gmail.com

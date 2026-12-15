@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0e27">
+  <meta name="author" content="Satwinder Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="icon" type="image/png" href="/assets/brand-logo.png">
+  <title>Offline-First Flutter Architecture with SQLite Drift &amp; Firebase Sync | Satwinder Singh</title>
+  <meta name="description" content="Practical guide to building offline-first Flutter apps using Clean Architecture, BLoC, local SQLite Drift queues, and conflict-free Cloud Firestore replication.">
+  <link rel="canonical" href="https://satwinder777.github.io/guides/flutter-offline-first-drift-sync/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Satwinder Singh — Senior Flutter Developer">
+  <meta property="og:title" content="Offline-First Flutter Architecture with SQLite Drift &amp; Firebase Sync | Satwinder Singh">
+  <meta property="og:description" content="Practical guide to building offline-first Flutter apps using Clean Architecture, BLoC, local SQLite Drift queues, and conflict-free Cloud Firestore replication.">
+  <meta property="og:url" content="https://satwinder777.github.io/guides/flutter-offline-first-drift-sync/">
+  <meta property="og:image" content="https://satwinder777.github.io/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Offline-First Flutter Architecture with SQLite Drift &amp; Firebase Sync | Satwinder Singh">
+  <meta name="twitter:description" content="Practical guide to building offline-first Flutter apps using Clean Architecture, BLoC, local SQLite Drift queues, and conflict-free Cloud Firestore replication.">
+  <meta name="twitter:image" content="https://satwinder777.github.io/preview.png">
+  <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/seo-pages.css?v=2026-12-15">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Offline-First Flutter Architecture with SQLite Drift & Firebase Sync","description":"Practical guide to building offline-first Flutter apps using Clean Architecture, BLoC, local SQLite Drift queues, and conflict-free Cloud Firestore replication.","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Satwinder Singh","url":"https://satwinder777.github.io/","jobTitle":"Senior Flutter Developer","address":{"@type":"PostalAddress","addressLocality":"Mohali","addressRegion":"Punjab","addressCountry":"IN"},"sameAs":["https://github.com/Satwinder777","https://www.linkedin.com/in/satwinder-singh-809a6b256"]},"publisher":{"@type":"Person","name":"Satwinder Singh","url":"https://satwinder777.github.io/","jobTitle":"Senior Flutter Developer","address":{"@type":"PostalAddress","addressLocality":"Mohali","addressRegion":"Punjab","addressCountry":"IN"},"sameAs":["https://github.com/Satwinder777","https://www.linkedin.com/in/satwinder-singh-809a6b256"]},"mainEntityOfPage":"https://satwinder777.github.io/guides/flutter-offline-first-drift-sync/","keywords":"Flutter, Drift SQLite, Offline-First, Clean Architecture, BLoC, Firestore"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I use Drift or Hive for offline-first Flutter apps?","acceptedAnswer":{"@type":"Answer","text":"Use Drift (SQLite) whenever you need relational queries, joins, aggregations, ledger totals, or atomic multi-table outbox transactions. Reserve Hive/SharedPreferences for lightweight key-value caches and preferences."}},{"@type":"Question","name":"How do you prevent duplicate records when syncing to Firestore?","acceptedAnswer":{"@type":"Answer","text":"Assign client-generated UUIDs as Firestore document IDs and use idempotent set/merge operations tied to an atomic local outbox table."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://satwinder777.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://satwinder777.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Offline-First Drift + Firebase Sync","item":"https://satwinder777.github.io/guides/flutter-offline-first-drift-sync/"}]}]}</script>
+</head>
+<body>
+  <header class="seo-header">
+    <div class="seo-wrap seo-nav">
+      <a class="seo-brand" href="/">
+        <span class="seo-brand__mark" aria-hidden="true">S</span>
+        <span>Satwinder Singh</span>
+      </a>
+      <nav class="seo-nav__links" aria-label="Primary navigation">
+        <a href="/">Home</a>
+        <a href="/projects/">Projects</a>
+        <a href="/guides/" aria-current="page">Flutter Guides</a>
+        <a href="/hire-flutter-developer/">Hire Me</a>
+        <a class="seo-cta-btn" href="/#contact">Start a Project</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-wrap seo-main">
+    <nav class="seo-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Offline-First Drift + Firebase Sync</span></nav>
+    
+        <article class="seo-prose">
+          <span class="seo-eyebrow">Flutter Engineering Guide &middot; 7 min read</span>
+          <h1>Offline-First Flutter Architecture with SQLite Drift &amp; Firebase Sync</h1>
+          <p class="seo-lead">When mobile apps operate in warehouses, construction sites, or rural routes, assuming constant Wi-Fi causes lost transactions. Here is the exact pattern used in DairyKhata and field ERPs.</p>
+          <div class="seo-tags"><span class="seo-tag">Flutter</span><span class="seo-tag">Drift SQLite</span><span class="seo-tag">Offline-First</span><span class="seo-tag">Clean Architecture</span><span class="seo-tag">BLoC</span><span class="seo-tag">Firestore</span></div>
+
+          
+            <section>
+              <h2>1. Make Local SQLite (Drift) the Single Source of Truth</h2>
+              <p>Never bind critical field-entry forms directly to network API calls. Every write (milk collection entry, attendance punch, or invoice) should commit immediately to a typed Drift table with a local UUID, monotonic version, and sync_status column (`pending`, `synced`, `failed`).</p><p>UI widgets reactively subscribe to Drift `watch()` streams via BLoC or Riverpod, guaranteeing instant sub-frame feedback even in Airplane Mode.</p>
+              
+            </section>
+            <section>
+              <h2>2. Idempotent Outbox Queue Pattern</h2>
+              <p>Instead of ad-hoc retries, write every mutation into a transactional `sync_outbox` table inside the same SQLite transaction as the domain row. A background sync worker drains the outbox in FIFO order whenever connectivity returns.</p>
+              <pre class="seo-code"><code>// Drift transaction ensuring atomic domain write + sync queue entry
+Future&lt;void&gt; recordEntry(CollectionEntry entry) async {
+  await db.transaction(() async {
+    await db.into(db.collections).insertOnConflictUpdate(entry.toCompanion());
+    await db.into(db.syncOutbox).insert(SyncOutboxCompanion.insert(
+      entityId: entry.id,
+      operation: 'UPSERT_COLLECTION',
+      payloadJson: jsonEncode(entry.toJson()),
+      createdAt: DateTime.now().toUtc(),
+    ));
+  });
+  syncCoordinator.scheduleFlush();
+}</code></pre>
+            </section>
+            <section>
+              <h2>3. Conflict Resolution Strategy</h2>
+              <p>For financial ledgers and attendance punches, prefer append-only immutable events with deterministic document IDs (`&lt;deviceId&gt;_&lt;localSeq&gt;`) in Firestore. Retries become safely idempotent—never creating duplicate billing records on flaky 3G networks.</p>
+              
+            </section>
+
+          <h2>Related Production Case Study</h2>
+          <p>See this architecture applied in production: <a href="/projects/dairykhata/">DairyKhata Case Study &rarr;</a></p>
+
+          <h2>Frequently Asked Questions</h2>
+          <div class="seo-faq">
+            
+              <details open>
+                <summary>Should I use Drift or Hive for offline-first Flutter apps?</summary>
+                <p>Use Drift (SQLite) whenever you need relational queries, joins, aggregations, ledger totals, or atomic multi-table outbox transactions. Reserve Hive/SharedPreferences for lightweight key-value caches and preferences.</p>
+              </details>
+              <details open>
+                <summary>How do you prevent duplicate records when syncing to Firestore?</summary>
+                <p>Assign client-generated UUIDs as Firestore document IDs and use idempotent set/merge operations tied to an atomic local outbox table.</p>
+              </details>
+          </div>
+
+          <section class="seo-cta-box">
+            <h2 style="margin-top:0;">Building a High-Performance Flutter App?</h2>
+            <p style="color:var(--muted);">Hire Satwinder Singh for greenfield Flutter architecture, legacy performance audits, or native Android Kotlin bridges.</p>
+            <div class="seo-hero-actions" style="margin-bottom:0;">
+              <a class="seo-btn-primary" href="/hire-flutter-developer/">View Hiring &amp; Capabilities</a>
+              <a class="seo-btn-secondary" href="/#contact">Book a Technical Call</a>
+            </div>
+          </section>
+        </article>
+      
+  </main>
+
+  <footer class="seo-footer">
+    <div class="seo-wrap">
+      <div class="seo-footer__links">
+        <a href="/">Portfolio Home</a>
+        <a href="/projects/">All Case Studies</a>
+        <a href="/guides/">Engineering Guides</a>
+        <a href="/hire-flutter-developer/">Hire Flutter Developer</a>
+        <a href="https://github.com/Satwinder777" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/satwinder-singh-809a6b256" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:satwindersinghasr2@gmail.com">Email</a>
+      </div>
+      <p>&copy; 2026 Satwinder Singh &middot; Senior Flutter &amp; Android Developer &middot; Mohali, Chandigarh, India</p>
+    </div>
+  </footer>
+</body>
+</html>

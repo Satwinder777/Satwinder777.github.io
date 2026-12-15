@@ -1038,13 +1038,25 @@ const projectStatusBadge = (statusKey) => {
   </span>`;
 };
 
+const PROJECT_CASE_STUDY_PATHS = {
+  proj_1792933289681: "/projects/ballstreet/",
+  proj_1792933192065: "/projects/kamm-walle/",
+  proj_1792933061667: "/projects/dairykhata/",
+  proj_1792929102295: "/projects/codio/",
+  droplink_vibe: "/projects/uploadio/",
+  "97f05191-9e56-493e-b5f6-24c981e70708": "/projects/roamvy/",
+  "cc43e75d-82af-4575-be7a-2a387373a356": "/projects/entermyth/",
+};
+
 const projectLinkButtons = (p) => {
   const items = [];
-  const add = (href, label, icon, store = false) => {
-    const safeHref = safeHttpUrl(href);
+  const add = (href, label, icon, store = false, sameTab = false) => {
+    const safeHref = sameTab ? String(href || "") : safeHttpUrl(href);
     if (!safeHref) return;
-    items.push({ href: safeHref, label, icon, store });
+    items.push({ href: safeHref, label, icon, store, sameTab });
   };
+  const seoPage = PROJECT_CASE_STUDY_PATHS[p?.id];
+  if (seoPage) add(seoPage, "Article Page", "external-link", false, true);
   add(p.playStoreUrl, "Play Store", "smartphone", true);
   add(p.appStoreUrl, "App Store", "apple", true);
   add(p.githubUrl, "GitHub", "github", false);
@@ -1053,7 +1065,7 @@ const projectLinkButtons = (p) => {
   return `<div class="proj-card__links">${items
     .map(
       (l) =>
-        `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" class="proj-link-tile ${l.store ? "proj-link-tile--store" : ""} interactive" title="${esc(l.label)}">
+        `<a href="${esc(l.href)}"${l.sameTab ? "" : ' target="_blank" rel="noopener noreferrer"'} class="proj-link-tile ${l.store ? "proj-link-tile--store" : ""} interactive" title="${esc(l.label)}">
           <span class="proj-link-tile__icon">${linkIconHtml(l.icon)}</span>
           <span>${esc(l.label)}</span>
         </a>`

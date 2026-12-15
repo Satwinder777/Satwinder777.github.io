@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /Vibe/_next/
 
 Sitemap: https://satwinder777.github.io/sitemap.xml
+# AI crawlers context: https://satwinder777.github.io/llms.txt

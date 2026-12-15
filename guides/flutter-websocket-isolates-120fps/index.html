@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0e27">
+  <meta name="author" content="Satwinder Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="icon" type="image/png" href="/assets/brand-logo.png">
+  <title>High-Frequency WebSockets &amp; CustomPainter in Flutter at 120 FPS | Satwinder Singh</title>
+  <meta name="description" content="How to stream hundreds of WebSocket updates per second in Flutter using Dart Isolates, throttled batching, and cached CustomPainter paths without dropped frames.">
+  <link rel="canonical" href="https://satwinder777.github.io/guides/flutter-websocket-isolates-120fps/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Satwinder Singh — Senior Flutter Developer">
+  <meta property="og:title" content="High-Frequency WebSockets &amp; CustomPainter in Flutter at 120 FPS | Satwinder Singh">
+  <meta property="og:description" content="How to stream hundreds of WebSocket updates per second in Flutter using Dart Isolates, throttled batching, and cached CustomPainter paths without dropped frames.">
+  <meta property="og:url" content="https://satwinder777.github.io/guides/flutter-websocket-isolates-120fps/">
+  <meta property="og:image" content="https://satwinder777.github.io/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="High-Frequency WebSockets &amp; CustomPainter in Flutter at 120 FPS | Satwinder Singh">
+  <meta name="twitter:description" content="How to stream hundreds of WebSocket updates per second in Flutter using Dart Isolates, throttled batching, and cached CustomPainter paths without dropped frames.">
+  <meta name="twitter:image" content="https://satwinder777.github.io/preview.png">
+  <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/seo-pages.css?v=2026-12-15">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"High-Frequency WebSockets & CustomPainter in Flutter at 120 FPS","description":"How to stream hundreds of WebSocket updates per second in Flutter using Dart Isolates, throttled batching, and cached CustomPainter paths without dropped frames.","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Satwinder Singh","url":"https://satwinder777.github.io/","jobTitle":"Senior Flutter Developer","address":{"@type":"PostalAddress","addressLocality":"Mohali","addressRegion":"Punjab","addressCountry":"IN"},"sameAs":["https://github.com/Satwinder777","https://www.linkedin.com/in/satwinder-singh-809a6b256"]},"publisher":{"@type":"Person","name":"Satwinder Singh","url":"https://satwinder777.github.io/","jobTitle":"Senior Flutter Developer","address":{"@type":"PostalAddress","addressLocality":"Mohali","addressRegion":"Punjab","addressCountry":"IN"},"sameAs":["https://github.com/Satwinder777","https://www.linkedin.com/in/satwinder-singh-809a6b256"]},"mainEntityOfPage":"https://satwinder777.github.io/guides/flutter-websocket-isolates-120fps/","keywords":"Flutter Performance, Dart Isolates, WebSockets, CustomPainter, 60/120 FPS"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When should you use Isolate.spawn instead of compute() in Flutter?","acceptedAnswer":{"@type":"Answer","text":"Use compute() for one-off tasks like parsing a single large file, and Isolate.spawn for continuous high-frequency streams like live WebSockets so you avoid repeated isolate startup overhead."}},{"@type":"Question","name":"Why does RepaintBoundary improve CustomPainter performance?","acceptedAnswer":{"@type":"Answer","text":"RepaintBoundary isolates the animated canvas into its own composited layer, preventing the parent widget tree from re-rasterizing on every frame."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://satwinder777.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://satwinder777.github.io/guides/"},{"@type":"ListItem","position":3,"name":"WebSockets + Isolates at 120 FPS","item":"https://satwinder777.github.io/guides/flutter-websocket-isolates-120fps/"}]}]}</script>
+</head>
+<body>
+  <header class="seo-header">
+    <div class="seo-wrap seo-nav">
+      <a class="seo-brand" href="/">
+        <span class="seo-brand__mark" aria-hidden="true">S</span>
+        <span>Satwinder Singh</span>
+      </a>
+      <nav class="seo-nav__links" aria-label="Primary navigation">
+        <a href="/">Home</a>
+        <a href="/projects/">Projects</a>
+        <a href="/guides/" aria-current="page">Flutter Guides</a>
+        <a href="/hire-flutter-developer/">Hire Me</a>
+        <a class="seo-cta-btn" href="/#contact">Start a Project</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-wrap seo-main">
+    <nav class="seo-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">WebSockets + Isolates at 120 FPS</span></nav>
+    
+        <article class="seo-prose">
+          <span class="seo-eyebrow">Flutter Engineering Guide &middot; 6 min read</span>
+          <h1>High-Frequency WebSockets &amp; CustomPainter in Flutter at 120 FPS</h1>
+          <p class="seo-lead">Live financial tickers, crypto charts, and real-time order books easily stall Flutter's UI thread if JSON parsing and tree rebuilds fire on every socket packet. Here is how to keep raster time under budget.</p>
+          <div class="seo-tags"><span class="seo-tag">Flutter Performance</span><span class="seo-tag">Dart Isolates</span><span class="seo-tag">WebSockets</span><span class="seo-tag">CustomPainter</span><span class="seo-tag">60/120 FPS</span></div>
+
+          
+            <section>
+              <h2>1. Offload Socket Parsing to a Dedicated Isolate</h2>
+              <p>Decoding large JSON payloads or computing moving averages on the main isolate steals precious frame budget from Flutter's 8.3ms (120Hz) / 16.6ms (60Hz) window.</p><p>Keep the WebSocket listener or binary parser inside a long-lived worker `Isolate` (`Isolate.spawn`), coalesce rapid bursts into a 16ms–50ms frame-aligned snapshot, and send compact typed lists over `SendPort`.</p>
+              <pre class="seo-code"><code>// Coalesce bursts in worker isolate before messaging UI isolate
+void socketWorker(SendPort uiPort) async {
+  final latestTicks = &lt;String, double&gt;{};
+  Timer.periodic(const Duration(milliseconds: 32), (_) {
+    if (latestTicks.isEmpty) return;
+    uiPort.send(Map&lt;String, double&gt;.from(latestTicks));
+    latestTicks.clear();
+  });
+}</code></pre>
+            </section>
+            <section>
+              <h2>2. Optimize CustomPainter with shouldRepaint &amp; Path Caching</h2>
+              <p>Wrap dynamic charts inside a `RepaintBoundary` so animations do not dirty surrounding widgets. Keep static gridlines in a separate painter or cached `ui.Picture`, and override `shouldRepaint` strictly so untouched frames do zero redundant canvas commands.</p>
+              
+            </section>
+            <section>
+              <h2>3. Scope Widget Rebuilds with ValueListenableBuilder / Selectors</h2>
+              <p>Avoid calling `setState` on the entire screen scaffold. Bind individual ticker cells to granular Riverpod `.select()` or `ValueNotifier` subscriptions so only the changed numeric cell or canvas layer repaints.</p>
+              
+            </section>
+
+          <h2>Related Production Case Study</h2>
+          <p>See this architecture applied in production: <a href="/projects/ballstreet/">BallStreet Case Study &rarr;</a></p>
+
+          <h2>Frequently Asked Questions</h2>
+          <div class="seo-faq">
+            
+              <details open>
+                <summary>When should you use Isolate.spawn instead of compute() in Flutter?</summary>
+                <p>Use compute() for one-off tasks like parsing a single large file, and Isolate.spawn for continuous high-frequency streams like live WebSockets so you avoid repeated isolate startup overhead.</p>
+              </details>
+              <details open>
+                <summary>Why does RepaintBoundary improve CustomPainter performance?</summary>
+                <p>RepaintBoundary isolates the animated canvas into its own composited layer, preventing the parent widget tree from re-rasterizing on every frame.</p>
+              </details>
+          </div>
+
+          <section class="seo-cta-box">
+            <h2 style="margin-top:0;">Building a High-Performance Flutter App?</h2>
+            <p style="color:var(--muted);">Hire Satwinder Singh for greenfield Flutter architecture, legacy performance audits, or native Android Kotlin bridges.</p>
+            <div class="seo-hero-actions" style="margin-bottom:0;">
+              <a class="seo-btn-primary" href="/hire-flutter-developer/">View Hiring &amp; Capabilities</a>
+              <a class="seo-btn-secondary" href="/#contact">Book a Technical Call</a>
+            </div>
+          </section>
+        </article>
+      
+  </main>
+
+  <footer class="seo-footer">
+    <div class="seo-wrap">
+      <div class="seo-footer__links">
+        <a href="/">Portfolio Home</a>
+        <a href="/projects/">All Case Studies</a>
+        <a href="/guides/">Engineering Guides</a>
+        <a href="/hire-flutter-developer/">Hire Flutter Developer</a>
+        <a href="https://github.com/Satwinder777" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/satwinder-singh-809a6b256" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:satwindersinghasr2@gmail.com">Email</a>
+      </div>
+      <p>&copy; 2026 Satwinder Singh &middot; Senior Flutter &amp; Android Developer &middot; Mohali, Chandigarh, India</p>
+    </div>
+  </footer>
+</body>
+</html>

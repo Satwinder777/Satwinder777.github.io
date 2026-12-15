@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0e27">
+  <meta name="author" content="Satwinder Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="icon" type="image/png" href="/assets/brand-logo.png">
+  <title>BallStreet — Sports Stock Exchange &amp; Prediction Platform | Case Study by Satwinder Singh</title>
+  <meta name="description" content="Flutter architecture for BallStreet, a high-frequency sports stock exchange featuring 120 FPS CustomPainter charts, Dart Isolate WebSocket streaming, and deterministic order state.">
+  <link rel="canonical" href="https://satwinder777.github.io/projects/ballstreet/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Satwinder Singh — Senior Flutter Developer">
+  <meta property="og:title" content="BallStreet — Sports Stock Exchange &amp; Prediction Platform | Case Study by Satwinder Singh">
+  <meta property="og:description" content="Flutter architecture for BallStreet, a high-frequency sports stock exchange featuring 120 FPS CustomPainter charts, Dart Isolate WebSocket streaming, and deterministic order state.">
+  <meta property="og:url" content="https://satwinder777.github.io/projects/ballstreet/">
+  <meta property="og:image" content="https://satwinder777.github.io/assets/project-showcases/ballstreet-showcase-1024.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BallStreet — Sports Stock Exchange &amp; Prediction Platform | Case Study by Satwinder Singh">
+  <meta name="twitter:description" content="Flutter architecture for BallStreet, a high-frequency sports stock exchange featuring 120 FPS CustomPainter charts, Dart Isolate WebSocket streaming, and deterministic order state.">
+  <meta name="twitter:image" content="https://satwinder777.github.io/assets/project-showcases/ballstreet-showcase-1024.jpg">
+  <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/seo-pages.css?v=2026-12-15">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"BallStreet — Sports Stock Exchange & Prediction Platform","applicationCategory":"FinTech & Real-Time Trading","operatingSystem":"Android, iOS, Web","description":"Flutter architecture for BallStreet, a high-frequency sports stock exchange featuring 120 FPS CustomPainter charts, Dart Isolate WebSocket streaming, and deterministic order state.","url":"https://satwinder777.github.io/projects/ballstreet/","image":"https://satwinder777.github.io/assets/project-showcases/ballstreet-showcase-1024.jpg","author":{"@type":"Person","name":"Satwinder Singh","url":"https://satwinder777.github.io/","jobTitle":"Senior Flutter Developer","address":{"@type":"PostalAddress","addressLocality":"Mohali","addressRegion":"Punjab","addressCountry":"IN"},"sameAs":["https://github.com/Satwinder777","https://www.linkedin.com/in/satwinder-singh-809a6b256"]},"keywords":"Flutter, Dart, WebSockets, CustomPainter, Dart Isolates, Riverpod, Node.js, Redis, REST APIs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does BallStreet handle high-frequency WebSocket updates in Flutter without UI jank?","acceptedAnswer":{"@type":"Answer","text":"Incoming WebSocket JSON payloads are parsed inside a background Dart Isolate and emitted as typed snapshots, keeping the UI isolate free for frame rasterization and CustomPainter updates."}},{"@type":"Question","name":"Which state management and backend stack power BallStreet?","acceptedAnswer":{"@type":"Answer","text":"The Flutter client uses Provider/Riverpod alongside a Node.js, Redis, and REST API backend for low-latency price ticks and order validation."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://satwinder777.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://satwinder777.github.io/projects/"},{"@type":"ListItem","position":3,"name":"BallStreet","item":"https://satwinder777.github.io/projects/ballstreet/"}]}]}</script>
+</head>
+<body>
+  <header class="seo-header">
+    <div class="seo-wrap seo-nav">
+      <a class="seo-brand" href="/">
+        <span class="seo-brand__mark" aria-hidden="true">S</span>
+        <span>Satwinder Singh</span>
+      </a>
+      <nav class="seo-nav__links" aria-label="Primary navigation">
+        <a href="/">Home</a>
+        <a href="/projects/" aria-current="page">Projects</a>
+        <a href="/guides/">Flutter Guides</a>
+        <a href="/hire-flutter-developer/">Hire Me</a>
+        <a class="seo-cta-btn" href="/#contact">Start a Project</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-wrap seo-main">
+    <nav class="seo-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/projects/">Projects</a><span aria-hidden="true">/</span><span aria-current="page">BallStreet</span></nav>
+    
+        <article class="seo-prose">
+          <span class="seo-eyebrow">FinTech &amp; Real-Time Trading</span>
+          <h1>BallStreet — Sports Stock Exchange &amp; Prediction Platform</h1>
+          <p class="seo-lead">BallStreet combines fantasy sports engagement with financial stock-exchange mechanics, letting users buy, hold, and trade virtual athlete shares with live match telemetry.</p>
+
+          <div class="seo-meta-row">
+            <span class="seo-pill"><strong>Role:</strong> Lead Mobile Architect</span>
+            <span class="seo-pill"><strong>Status:</strong> In Development</span>
+            <span class="seo-pill"><strong>Location:</strong> Mohali, India</span>
+          </div>
+
+          <div class="seo-hero-actions">
+            <a class="seo-btn-primary" href="https://github.com/Satwinder777/ballstreet" target="_blank" rel="noopener noreferrer">View GitHub Repository</a>
+            <a class="seo-btn-secondary" href="/#contact">Discuss a Similar Build</a>
+          </div>
+
+          <figure class="seo-figure">
+            <img src="/assets/project-showcases/ballstreet-showcase-1024.jpg" alt="BallStreet Flutter sports stock trading app interface showcase" width="1024" height="640" fetchpriority="high">
+            <figcaption>BallStreet — visual showcase and mobile/web interface overview.</figcaption>
+          </figure>
+
+          <h2>Architecture &amp; Engineering Highlights</h2>
+          <div class="seo-grid">
+            
+              <div class="seo-card">
+                <h3 style="margin-top:0;">Custom Canvas Telemetry Charts</h3>
+                <p>Built custom CustomPainter widgets with GPU path caching to render responsive live price trend lines and interactive scrubbing cursors.</p>
+              </div>
+              <div class="seo-card">
+                <h3 style="margin-top:0;">High-Throughput WebSocket Pipeline</h3>
+                <p>Used a Dart Isolate stream pipeline to decode high-frequency market ticks without blocking the Flutter UI thread.</p>
+              </div>
+              <div class="seo-card">
+                <h3 style="margin-top:0;">Deterministic Order Execution</h3>
+                <p>Implemented strict local state machines to keep portfolio balances, slippage validation, and confirmation states synchronized under rapid taps.</p>
+              </div>
+          </div>
+
+          <h2>Technology Stack</h2>
+          <div class="seo-tags">
+            <span class="seo-tag">Flutter</span><span class="seo-tag">Dart</span><span class="seo-tag">WebSockets</span><span class="seo-tag">CustomPainter</span><span class="seo-tag">Dart Isolates</span><span class="seo-tag">Riverpod</span><span class="seo-tag">Node.js</span><span class="seo-tag">Redis</span><span class="seo-tag">REST APIs</span>
+          </div>
+
+          <h2>Technical Q&amp;A</h2>
+          <div class="seo-faq">
+            
+              <details open>
+                <summary>How does BallStreet handle high-frequency WebSocket updates in Flutter without UI jank?</summary>
+                <p>Incoming WebSocket JSON payloads are parsed inside a background Dart Isolate and emitted as typed snapshots, keeping the UI isolate free for frame rasterization and CustomPainter updates.</p>
+              </details>
+              <details open>
+                <summary>Which state management and backend stack power BallStreet?</summary>
+                <p>The Flutter client uses Provider/Riverpod alongside a Node.js, Redis, and REST API backend for low-latency price ticks and order validation.</p>
+              </details>
+          </div>
+
+          <h2>More Engineering Case Studies</h2>
+          <div class="seo-grid">
+            
+              <div class="seo-card">
+                <h3 style="margin-top:0;"><a href="/projects/kamm-walle/">Kamm Walle</a></h3>
+                <p>Flutter construction management ERP app (SgBuildTrack / Kamm Walle) with geofenced biometric attendance, material supply tracking, Firestore sync, and automated PDF site audits.</p>
+              </div>
+              <div class="seo-card">
+                <h3 style="margin-top:0;"><a href="/projects/dairykhata/">DairyKhata</a></h3>
+                <p>Offline-first Flutter dairy collection ERP using Clean Architecture, BLoC, SQLite Drift, FAT/SNF rate matrices, Firebase sync, and Bluetooth ESC/POS thermal receipt printing.</p>
+              </div>
+              <div class="seo-card">
+                <h3 style="margin-top:0;"><a href="/projects/codio/">Codio (CODENEST)</a></h3>
+                <p>Browser-based real-time collaborative code editor built with Next.js 16, React 19, TypeScript, Monaco Editor, Yjs CRDTs, and Supabase PostgreSQL RLS.</p>
+              </div>
+          </div>
+        </article>
+      
+  </main>
+
+  <footer class="seo-footer">
+    <div class="seo-wrap">
+      <div class="seo-footer__links">
+        <a href="/">Portfolio Home</a>
+        <a href="/projects/">All Case Studies</a>
+        <a href="/guides/">Engineering Guides</a>
+        <a href="/hire-flutter-developer/">Hire Flutter Developer</a>
+        <a href="https://github.com/Satwinder777" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/satwinder-singh-809a6b256" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:satwindersinghasr2@gmail.com">Email</a>
+      </div>
+      <p>&copy; 2026 Satwinder Singh &middot; Senior Flutter &amp; Android Developer &middot; Mohali, Chandigarh, India</p>
+    </div>
+  </footer>
+</body>
+</html>
