@@ -4,7 +4,7 @@
 // ============================================================
 
 import { updatePortfolioField, updatePortfolioFields } from "../firebase-admin.js";
-import { uploadToSupabase } from "../supabase.js?v=20261215_v05";
+import { uploadToSupabase } from "../supabase.js?v=20261215_v07";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 

@@ -18,17 +18,17 @@ import { toast } from "./toast.js";
 
 import { renderDashboard } from "./modules/dashboard.js?v=20261215_v03";
 import { renderAnalytics } from "./modules/analytics.js?v=20261215_v03";
-import { renderProfile } from "./modules/profile.js?v=20261215_v05";
-import { renderProjects } from "./modules/projects.js?v=20261215_v05";
+import { renderProfile } from "./modules/profile.js?v=20261215_v07";
+import { renderProjects } from "./modules/projects.js?v=20261215_v07";
 import { renderExperience } from "./modules/experience.js?v=20261215_v02";
 import { renderSkills } from "./modules/skills.js?v=20261215_v02";
 import { renderFeedback } from "./modules/feedback.js?v=20261215_v02";
 import { renderInbox } from "./modules/inbox.js?v=20261215_v02";
 import { renderContributors } from "./modules/contributors.js?v=20261215_v02";
 import { renderSiteContent } from "./modules/site-content.js?v=20261215_v02";
-import { renderResume } from "./modules/resume.js?v=20261215_v06";
+import { renderResume } from "./modules/resume.js?v=20261215_v07";
 import { renderLogs } from "./modules/logs.js?v=20261215_v02";
-import { renderSettings } from "./modules/settings.js?v=20261215_v05";
+import { renderSettings } from "./modules/settings.js?v=20261215_v07";
 
 class AdminApp {
   constructor() {

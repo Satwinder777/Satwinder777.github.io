@@ -132,8 +132,24 @@ async function uploadToGithubRepo(file, bucket, cleanPath, cfg) {
   return `https://raw.githubusercontent.com/${cfg.ghRepo}/${cfg.ghBranch}/${repoPath}`;
 }
 
+function inferContentType(file) {
+  if (file?.type) return file.type;
+  const ext = (file?.name || "").split(".").pop().toLowerCase();
+  const map = {
+    pdf: "application/pdf",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    gif: "image/gif",
+    svg: "image/svg+xml"
+  };
+  return map[ext] || "application/octet-stream";
+}
+
 async function uploadToSupabaseHost(file, bucket, cleanPath, cfg) {
   const uploadUrl = `${cfg.sbUrl}/storage/v1/object/${bucket}/${cleanPath}`;
+  const contentType = inferContentType(file);
   let res;
   try {
     res = await fetch(uploadUrl, {
@@ -141,7 +157,7 @@ async function uploadToSupabaseHost(file, bucket, cleanPath, cfg) {
       headers: {
         "apikey": cfg.sbKey,
         "Authorization": `Bearer ${cfg.sbKey}`,
-        "Content-Type": file.type || "application/octet-stream",
+        "Content-Type": contentType,
         "x-upsert": "true"
       },
       body: file
@@ -157,8 +173,18 @@ async function uploadToSupabaseHost(file, bucket, cleanPath, cfg) {
 
   if (!res.ok) {
     const errText = await res.text();
-    console.error("[Supabase Storage] Upload error:", errText);
-    throw new Error(`Supabase upload failed (${res.status}): ${res.statusText}`);
+    let detail = res.statusText || "";
+    try {
+      const parsed = JSON.parse(errText);
+      detail = parsed.message || parsed.error || detail || errText;
+    } catch {
+      detail = errText || detail;
+    }
+    console.error("[Supabase Storage] Upload error:", res.status, errText);
+    if (/row-level security/i.test(detail)) {
+      detail = `${detail} — Enable INSERT/UPDATE policy on storage.objects for bucket "${bucket}" in Supabase, or configure GitHub Upload in Settings.`;
+    }
+    throw new Error(`Supabase upload failed (${res.status}): ${detail}`);
   }
 
   return `${cfg.sbUrl}/storage/v1/object/public/${bucket}/${cleanPath}`;
