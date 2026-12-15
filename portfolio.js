@@ -2969,6 +2969,29 @@ const initSayHelloCord = () => {
   if (!hang || !btn || hang.dataset.bound === "1") return;
   hang.dataset.bound = "1";
 
+  const syncOffset = () => {
+    const shell = document.querySelector(".site-nav__shell") || $("navbar");
+    if (!shell) return;
+    const rect = shell.getBoundingClientRect();
+    const bottom = Math.max(56, Math.round(rect.bottom));
+    hang.style.setProperty("--sayhello-nav-bottom", `${bottom}px`);
+  };
+  syncOffset();
+  window.addEventListener("resize", syncOffset, { passive: true });
+  setTimeout(syncOffset, 450);
+  setTimeout(syncOffset, 1200);
+  if (typeof ResizeObserver === "function") {
+    const shell = document.querySelector(".site-nav__shell");
+    if (shell) new ResizeObserver(syncOffset).observe(shell);
+  }
+  const banner = $("site-dev-banner");
+  if (banner && typeof MutationObserver === "function") {
+    new MutationObserver(() => setTimeout(syncOffset, 400)).observe(banner, {
+      attributes: true,
+      attributeFilter: ["class", "hidden"],
+    });
+  }
+
   const setOpen = (next) => {
     hang.classList.toggle("is-open", next);
     btn.setAttribute("aria-expanded", next ? "true" : "false");

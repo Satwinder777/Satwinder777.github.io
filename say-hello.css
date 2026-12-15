@@ -6,7 +6,7 @@
 .sayhello-hang {
   position: fixed;
   top: 0;
-  right: clamp(14px, 3.5vw, 68px);
+  right: clamp(22px, 4.5vw, 74px);
   z-index: 44;
   display: flex;
   flex-direction: column;
@@ -35,13 +35,14 @@
   100% { transform: rotate(0deg); }
 }
 
-/* Vertical suspension cord from top viewport edge */
+/* Vertical suspension cord from top viewport edge (clears live banner + navbar) */
 .sayhello-cord {
   display: block;
   width: 1.5px;
-  height: clamp(74px, 7.6vw, 108px);
+  height: calc(var(--sayhello-nav-bottom, 108px) + clamp(54px, 5vw, 76px));
   background: linear-gradient(180deg, rgba(0, 217, 255, 0.25) 0%, rgba(0, 217, 255, 0.85) 100%);
   box-shadow: 0 0 8px rgba(0, 217, 255, 0.35);
+  transition: height 0.35s ease;
 }
 
 .sayhello-wrap {
@@ -351,7 +352,7 @@ html[data-theme="dark"] .sayhello-charm__link {
     right: 12px;
   }
   .sayhello-cord {
-    height: 66px;
+    height: calc(var(--sayhello-nav-bottom, 98px) + 32px);
   }
   .sayhello-pill {
     padding: 0.44rem 0.82rem;
