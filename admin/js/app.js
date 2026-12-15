@@ -26,7 +26,7 @@ import { renderFeedback } from "./modules/feedback.js?v=20261215_v02";
 import { renderInbox } from "./modules/inbox.js?v=20261215_v02";
 import { renderContributors } from "./modules/contributors.js?v=20261215_v02";
 import { renderSiteContent } from "./modules/site-content.js?v=20261215_v02";
-import { renderResume } from "./modules/resume.js?v=20261215_v05";
+import { renderResume } from "./modules/resume.js?v=20261215_v06";
 import { renderLogs } from "./modules/logs.js?v=20261215_v02";
 import { renderSettings } from "./modules/settings.js?v=20261215_v05";
 

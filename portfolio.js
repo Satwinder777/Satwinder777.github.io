@@ -1644,7 +1644,7 @@ function renderResume(url, show) {
 
   // Verify reachability asynchronously so visitors never hit a dead DNS/404 page
   if (show !== false) {
-    fetch(targetUrl, { method: "HEAD" })
+    fetch(targetUrl, { method: "HEAD", cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         btn.dataset.resumeReachable = "1";

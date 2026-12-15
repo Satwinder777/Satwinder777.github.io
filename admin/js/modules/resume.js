@@ -59,7 +59,7 @@ export function renderResume(container, state, appRouter) {
     }
     urlProbeStatus = "checking";
     try {
-      const r = await fetch(targetUrl, { method: "HEAD" });
+      const r = await fetch(targetUrl, { method: "HEAD", cache: "no-store" });
       urlProbeStatus = r.ok ? "ok" : "unreachable";
     } catch {
       urlProbeStatus = "unreachable";
@@ -451,12 +451,14 @@ export function renderResume(container, state, appRouter) {
       try {
         const publicUrl = await uploadToSupabase(file, "resume", `satwinder_singh_resume_${Date.now()}.pdf`);
         resumeUrl = publicUrl;
-        toast.success("Resume PDF uploaded and linked successfully!");
+        toast.success("Resume PDF uploaded! Click 'Save Resume Settings' to publish live.");
         renderView();
       } catch (err) {
         toast.error("Upload failed: " + err.message);
         if (uploadBtnText) uploadBtnText.textContent = originalText;
         if (uploadIcon) uploadIcon.style.animation = "none";
+      } finally {
+        e.target.value = "";
       }
     });
 
