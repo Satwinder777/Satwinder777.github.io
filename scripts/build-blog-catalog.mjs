@@ -40,8 +40,8 @@ function wrapTitleLines(title, maxChars = 32) {
 
 function makeCoverSvg(post) {
   const pal = PALETTES[post.category] || PALETTES.Flutter;
-  const lines = wrapTitleLines(post.title, 30);
-  const codeLines = (post.coverCode || ["// Flutter Engineering Note"]).slice(0, 4);
+  const lines = wrapTitleLines(post.title, 34);
+  const codeLines = (post.coverCode || ["// Flutter Engineering Note"]).slice(0, 3);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="${escXml(post.title)}">
   <defs>
@@ -49,41 +49,21 @@ function makeCoverSvg(post) {
       <stop offset="0%" stop-color="${pal.bg1}"/>
       <stop offset="100%" stop-color="${pal.bg2}"/>
     </linearGradient>
-    <radialGradient id="glowA" cx="84%" cy="20%" r="58%">
-      <stop offset="0%" stop-color="${pal.accent}" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="${pal.accent}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowB" cx="16%" cy="88%" r="54%">
-      <stop offset="0%" stop-color="${pal.accent2}" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="${pal.accent2}" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-    </pattern>
   </defs>
   <rect width="1200" height="675" fill="url(#bg)"/>
-  <rect width="1200" height="675" fill="url(#grid)"/>
-  <rect width="1200" height="675" fill="url(#glowA)"/>
-  <rect width="1200" height="675" fill="url(#glowB)"/>
+  <circle cx="990" cy="210" r="195" fill="none" stroke="${pal.accent}" stroke-opacity="0.22" stroke-width="2"/>
+  <circle cx="990" cy="210" r="120" fill="${pal.accent}" fill-opacity="0.1" stroke="${pal.accent2}" stroke-opacity="0.35" stroke-width="2"/>
+  <polygon points="990,165 1028,210 990,255 952,210" fill="${pal.accent}" fill-opacity="0.9"/>
+  <polygon points="990,184 1011,210 990,236 969,210" fill="${pal.bg1}"/>
 
-  <!-- Visual Orbit & Architecture Rings -->
-  <circle cx="980" cy="220" r="215" fill="none" stroke="${pal.accent}" stroke-opacity="0.18" stroke-width="2"/>
-  <circle cx="980" cy="220" r="145" fill="none" stroke="${pal.accent2}" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="10 10"/>
-  <circle cx="980" cy="220" r="76" fill="${pal.accent}" fill-opacity="0.1" stroke="${pal.accent}" stroke-opacity="0.6" stroke-width="2"/>
-  <polygon points="980,175 1018,220 980,265 942,220" fill="${pal.accent}" fill-opacity="0.85"/>
-  <polygon points="980,192 1003,220 980,248 957,220" fill="${pal.bg1}"/>
+  <rect x="68" y="64" width="${Math.max(230, post.badge.length * 13 + 64)}" height="42" rx="21" fill="#070b1f" stroke="${pal.accent}" stroke-opacity="0.65" stroke-width="2"/>
+  <circle cx="96" cy="85" r="6" fill="${pal.accent}"/>
+  <text x="116" y="92" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" letter-spacing="1">${escXml(post.badge.toUpperCase())}</text>
 
-  <!-- Category & Release Badge Pill -->
-  <rect x="68" y="64" width="${Math.max(230, post.badge.length * 13 + 64)}" height="44" rx="22" fill="rgba(5,8,22,0.78)" stroke="${pal.accent}" stroke-opacity="0.65" stroke-width="2"/>
-  <circle cx="96" cy="86" r="6" fill="${pal.accent}"/>
-  <text x="116" y="93" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" letter-spacing="1.2">${escXml(post.badge.toUpperCase())}</text>
-
-  <!-- Large Category Headline -->
-  <text x="68" y="182" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" letter-spacing="-1">${escXml(post.category)}</text>
+  <text x="68" y="182" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="50" font-weight="800" letter-spacing="-1">${escXml(post.category)}</text>
   <text x="68" y="226" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">${escXml(lines[0] || "")}</text>
 
-  <!-- Code Telemetry Window -->
-  <rect x="68" y="286" width="760" height="312" rx="22" fill="rgba(5,8,22,0.88)" stroke="rgba(255,255,255,0.16)" stroke-width="1.8"/>
+  <rect x="68" y="286" width="760" height="312" rx="22" fill="#06091a" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
   <circle cx="104" cy="322" r="7" fill="#f87171"/>
   <circle cx="128" cy="322" r="7" fill="#fbbf24"/>
   <circle cx="152" cy="322" r="7" fill="#34d399"/>
@@ -92,13 +72,12 @@ function makeCoverSvg(post) {
   ${codeLines
     .map(
       (cl, idx) =>
-        `<text x="98" y="${404 + idx * 42}" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">${escXml(cl)}</text>`
+        `<text x="98" y="${412 + idx * 46}" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">${escXml(cl)}</text>`
     )
     .join("\n  ")}
 
-  <!-- Right Stat Card -->
-  <rect x="862" y="388" width="270" height="210" rx="22" fill="rgba(255,255,255,0.05)" stroke="${pal.accent}" stroke-opacity="0.4" stroke-width="1.8"/>
-  <text x="892" y="446" fill="${pal.accent}" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="800" letter-spacing="1.6">FLUTTER ARCHIVE</text>
+  <rect x="862" y="388" width="270" height="210" rx="22" fill="#0b112b" stroke="${pal.accent}" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="892" y="446" fill="${pal.accent}" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">FLUTTER ARCHIVE</text>
   <text x="892" y="492" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="800">Satwinder</text>
   <text x="892" y="528" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="18">Senior Flutter Dev</text>
   <text x="892" y="566" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="15">${escXml(post.readTime)}</text>
@@ -473,7 +452,7 @@ const POSTS = [
 ];
 
 const catalogOut = POSTS.map((p, idx) => {
-  const relCover = `/assets/blog-covers/${p.slug}.svg`;
+  const relCover = `/assets/blog-covers/${p.slug}.svg?v=20261215_v03`;
   const svg = makeCoverSvg(p);
   fs.writeFileSync(path.join(COVERS_DIR, `${p.slug}.svg`), svg, "utf8");
   const iso = new Date(Date.UTC(2026, 11, 15 - idx, 10, 0, 0)).toISOString();

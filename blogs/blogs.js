@@ -4,7 +4,7 @@
 // ============================================================
 
 import { portfolioRef, onSnapshot } from "../firebase.js";
-import { FLUTTER_UPDATES_BLOGS } from "./flutter-updates-catalog.js?v=20261215_v02";
+import { FLUTTER_UPDATES_BLOGS } from "./flutter-updates-catalog.js?v=20261215_v03";
 
 const DEFAULT_CATEGORIES = [
   "Flutter",
@@ -128,9 +128,12 @@ function polishExcerpt(raw = "", fallbackContent = "") {
 function resolveCoverUrl(url = "") {
   const raw = String(url || "").trim();
   if (!raw) return "";
-  if (raw.startsWith("../assets/")) return "/" + raw.slice(3);
-  if (/^(https?:\/\/|\/)/i.test(raw)) return raw;
-  return "";
+  let out = raw.startsWith("../assets/") ? "/" + raw.slice(3) : raw;
+  if (!/^(https?:\/\/|\/)/i.test(out)) return "";
+  if (out.startsWith("/assets/blog-covers/") && !out.includes("?v=")) {
+    out += "?v=20261215_v03";
+  }
+  return out;
 }
 
 function fmtDate(iso) {

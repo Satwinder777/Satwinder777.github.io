@@ -14,7 +14,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Widget Previews"
     ],
     "readTime": "7 min read",
-    "coverImageUrl": "/assets/blog-covers/flutter-3-38-dart-3-10-production-upgrade-guide.svg",
+    "coverImageUrl": "/assets/blog-covers/flutter-3-38-dart-3-10-production-upgrade-guide.svg?v=20261215_v03",
     "active": true,
     "featured": true,
     "generatedByAi": false,
@@ -36,7 +36,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Design Systems"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/flutter-widget-previews-multipreview-ide-workflow.svg",
+    "coverImageUrl": "/assets/blog-covers/flutter-widget-previews-multipreview-ide-workflow.svg?v=20261215_v03",
     "active": true,
     "featured": true,
     "generatedByAi": false,
@@ -58,7 +58,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Flutter UI"
     ],
     "readTime": "5 min read",
-    "coverImageUrl": "/assets/blog-covers/dart-3-10-dot-shorthands-cleaner-flutter-trees.svg",
+    "coverImageUrl": "/assets/blog-covers/dart-3-10-dot-shorthands-cleaner-flutter-trees.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -80,7 +80,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Flutter Widgets"
     ],
     "readTime": "4 min read",
-    "coverImageUrl": "/assets/blog-covers/dart-3-8-null-aware-collection-elements-guide.svg",
+    "coverImageUrl": "/assets/blog-covers/dart-3-8-null-aware-collection-elements-guide.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -102,7 +102,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Code Style"
     ],
     "readTime": "5 min read",
-    "coverImageUrl": "/assets/blog-covers/dart-3-7-wildcard-variables-tall-formatter.svg",
+    "coverImageUrl": "/assets/blog-covers/dart-3-7-wildcard-variables-tall-formatter.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -124,7 +124,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Developer Experience"
     ],
     "readTime": "5 min read",
-    "coverImageUrl": "/assets/blog-covers/stateful-web-hot-reload-flutter-3-32-guide.svg",
+    "coverImageUrl": "/assets/blog-covers/stateful-web-hot-reload-flutter-3-32-guide.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -147,7 +147,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Performance"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/flutter-web-wasm-canvaskit-after-html-removal.svg",
+    "coverImageUrl": "/assets/blog-covers/flutter-web-wasm-canvaskit-after-html-removal.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -170,7 +170,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "120 FPS"
     ],
     "readTime": "7 min read",
-    "coverImageUrl": "/assets/blog-covers/impeller-rendering-engine-android-ios-jank-elimination.svg",
+    "coverImageUrl": "/assets/blog-covers/impeller-rendering-engine-android-ios-jank-elimination.svg?v=20261215_v03",
     "active": true,
     "featured": true,
     "generatedByAi": false,
@@ -192,7 +192,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "RoundedSuperellipse"
     ],
     "readTime": "4 min read",
-    "coverImageUrl": "/assets/blog-covers/cupertino-squircles-continuous-corners-ios-fidelity.svg",
+    "coverImageUrl": "/assets/blog-covers/cupertino-squircles-continuous-corners-ios-fidelity.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -214,7 +214,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Deployment"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/migrating-flutter-ios-uiscene-lifecycle-compliance.svg",
+    "coverImageUrl": "/assets/blog-covers/migrating-flutter-ios-uiscene-lifecycle-compliance.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -237,7 +237,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Flutter"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/flutter-android-java-17-declarative-gradle-migration.svg",
+    "coverImageUrl": "/assets/blog-covers/flutter-android-java-17-declarative-gradle-migration.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -260,7 +260,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Android"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/dart-3-10-build-hooks-native-assets-ffi.svg",
+    "coverImageUrl": "/assets/blog-covers/dart-3-10-build-hooks-native-assets-ffi.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -283,7 +283,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Android 12+"
     ],
     "readTime": "7 min read",
-    "coverImageUrl": "/assets/blog-covers/async-kotlin-methodchannels-bluetooth-esc-pos-flutter.svg",
+    "coverImageUrl": "/assets/blog-covers/async-kotlin-methodchannels-bluetooth-esc-pos-flutter.svg?v=20261215_v03",
     "active": true,
     "featured": true,
     "generatedByAi": false,
@@ -306,7 +306,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Flutter"
     ],
     "readTime": "5 min read",
-    "coverImageUrl": "/assets/blog-covers/dart-flutter-mcp-server-ai-coding-workflows.svg",
+    "coverImageUrl": "/assets/blog-covers/dart-flutter-mcp-server-ai-coding-workflows.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -329,7 +329,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Dart"
     ],
     "readTime": "5 min read",
-    "coverImageUrl": "/assets/blog-covers/dart-pub-workspaces-aot-analysis-server-monorepo.svg",
+    "coverImageUrl": "/assets/blog-covers/dart-pub-workspaces-aot-analysis-server-monorepo.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -352,7 +352,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Clean Architecture"
     ],
     "readTime": "7 min read",
-    "coverImageUrl": "/assets/blog-covers/offline-first-flutter-drift-firestore-outbox-sync.svg",
+    "coverImageUrl": "/assets/blog-covers/offline-first-flutter-drift-firestore-outbox-sync.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -375,7 +375,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Flutter"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/hardening-firestore-security-rules-composite-indexes.svg",
+    "coverImageUrl": "/assets/blog-covers/hardening-firestore-security-rules-composite-indexes.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -398,7 +398,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Android"
     ],
     "readTime": "5 min read",
-    "coverImageUrl": "/assets/blog-covers/debugging-flutter-android-app-links-deep-link-validator.svg",
+    "coverImageUrl": "/assets/blog-covers/debugging-flutter-android-app-links-deep-link-validator.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -421,7 +421,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Flutter"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/choosing-bloc-vs-riverpod-in-flutter-architecture.svg",
+    "coverImageUrl": "/assets/blog-covers/choosing-bloc-vs-riverpod-in-flutter-architecture.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,
@@ -443,7 +443,7 @@ export const FLUTTER_UPDATES_BLOGS = [
       "Mentorship"
     ],
     "readTime": "6 min read",
-    "coverImageUrl": "/assets/blog-covers/mid-level-to-senior-flutter-architect-interview-guide.svg",
+    "coverImageUrl": "/assets/blog-covers/mid-level-to-senior-flutter-architect-interview-guide.svg?v=20261215_v03",
     "active": true,
     "featured": false,
     "generatedByAi": false,

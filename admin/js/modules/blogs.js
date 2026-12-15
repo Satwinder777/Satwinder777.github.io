@@ -7,7 +7,7 @@
 import { updatePortfolioFields } from "../firebase-admin.js?v=20261215_v03";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { BLOG_CATEGORIES } from "../config.js?v=20261215_v02";
-import { FLUTTER_UPDATES_BLOGS } from "../../../blogs/flutter-updates-catalog.js?v=20261215_v02";
+import { FLUTTER_UPDATES_BLOGS } from "../../../blogs/flutter-updates-catalog.js?v=20261215_v03";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
@@ -25,8 +25,9 @@ const CATEGORY_COVER_MAP = {
 };
 
 const toAdminAssetUrl = (url = "") => {
-  const s = String(url || "").trim();
-  if (s.startsWith("/assets/")) return ".." + s;
+  let s = String(url || "").trim();
+  if (s.startsWith("/assets/")) s = ".." + s;
+  if (s.includes("/assets/blog-covers/") && !s.includes("?v=")) s += "?v=20261215_v03";
   return s;
 };
 

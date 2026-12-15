@@ -4,54 +4,32 @@
       <stop offset="0%" stop-color="#211328"/>
       <stop offset="100%" stop-color="#3b1c26"/>
     </linearGradient>
-    <radialGradient id="glowA" cx="84%" cy="20%" r="58%">
-      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowB" cx="16%" cy="88%" r="54%">
-      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-    </pattern>
   </defs>
   <rect width="1200" height="675" fill="url(#bg)"/>
-  <rect width="1200" height="675" fill="url(#grid)"/>
-  <rect width="1200" height="675" fill="url(#glowA)"/>
-  <rect width="1200" height="675" fill="url(#glowB)"/>
+  <circle cx="990" cy="210" r="195" fill="none" stroke="#fb923c" stroke-opacity="0.22" stroke-width="2"/>
+  <circle cx="990" cy="210" r="120" fill="#fb923c" fill-opacity="0.1" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="2"/>
+  <polygon points="990,165 1028,210 990,255 952,210" fill="#fb923c" fill-opacity="0.9"/>
+  <polygon points="990,184 1011,210 990,236 969,210" fill="#211328"/>
 
-  <!-- Visual Orbit & Architecture Rings -->
-  <circle cx="980" cy="220" r="215" fill="none" stroke="#fb923c" stroke-opacity="0.18" stroke-width="2"/>
-  <circle cx="980" cy="220" r="145" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="10 10"/>
-  <circle cx="980" cy="220" r="76" fill="#fb923c" fill-opacity="0.1" stroke="#fb923c" stroke-opacity="0.6" stroke-width="2"/>
-  <polygon points="980,175 1018,220 980,265 942,220" fill="#fb923c" fill-opacity="0.85"/>
-  <polygon points="980,192 1003,220 980,248 957,220" fill="#211328"/>
+  <rect x="68" y="64" width="350" height="42" rx="21" fill="#070b1f" stroke="#fb923c" stroke-opacity="0.65" stroke-width="2"/>
+  <circle cx="96" cy="85" r="6" fill="#fb923c"/>
+  <text x="116" y="92" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" letter-spacing="1">ENTERPRISE ERP PATTERN</text>
 
-  <!-- Category & Release Badge Pill -->
-  <rect x="68" y="64" width="350" height="44" rx="22" fill="rgba(5,8,22,0.78)" stroke="#fb923c" stroke-opacity="0.65" stroke-width="2"/>
-  <circle cx="96" cy="86" r="6" fill="#fb923c"/>
-  <text x="116" y="93" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" letter-spacing="1.2">ENTERPRISE ERP PATTERN</text>
+  <text x="68" y="182" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="50" font-weight="800" letter-spacing="-1">Firebase &amp; Backend</text>
+  <text x="68" y="226" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">Offline-First Flutter Architecture</text>
 
-  <!-- Large Category Headline -->
-  <text x="68" y="182" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" letter-spacing="-1">Firebase &amp; Backend</text>
-  <text x="68" y="226" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">Offline-First Flutter</text>
-
-  <!-- Code Telemetry Window -->
-  <rect x="68" y="286" width="760" height="312" rx="22" fill="rgba(5,8,22,0.88)" stroke="rgba(255,255,255,0.16)" stroke-width="1.8"/>
+  <rect x="68" y="286" width="760" height="312" rx="22" fill="#06091a" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
   <circle cx="104" cy="322" r="7" fill="#f87171"/>
   <circle cx="128" cy="322" r="7" fill="#fbbf24"/>
   <circle cx="152" cy="322" r="7" fill="#34d399"/>
   <text x="184" y="328" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="17">Firebase &amp; Backend &#8226; 7 min read</text>
   <line x1="68" y1="352" x2="828" y2="352" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
-  <text x="98" y="404" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">await db.transaction(() async {</text>
-  <text x="98" y="446" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">  await upsertLedgerRow(entry);</text>
-  <text x="98" y="488" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">  await enqueueSyncOutbox(entry.uuid);</text>
-  <text x="98" y="530" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">});</text>
+  <text x="98" y="412" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">await db.transaction(() async {</text>
+  <text x="98" y="458" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">  await upsertLedgerRow(entry);</text>
+  <text x="98" y="504" fill="#a5f3fc" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="500">  await enqueueSyncOutbox(entry.uuid);</text>
 
-  <!-- Right Stat Card -->
-  <rect x="862" y="388" width="270" height="210" rx="22" fill="rgba(255,255,255,0.05)" stroke="#fb923c" stroke-opacity="0.4" stroke-width="1.8"/>
-  <text x="892" y="446" fill="#fb923c" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="800" letter-spacing="1.6">FLUTTER ARCHIVE</text>
+  <rect x="862" y="388" width="270" height="210" rx="22" fill="#0b112b" stroke="#fb923c" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="892" y="446" fill="#fb923c" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">FLUTTER ARCHIVE</text>
   <text x="892" y="492" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="800">Satwinder</text>
   <text x="892" y="528" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="18">Senior Flutter Dev</text>
   <text x="892" y="566" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="15">7 min read</text>

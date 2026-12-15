@@ -19,7 +19,7 @@ import {
   limit,
 } from "./firebase.js";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v03";
-import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v02";
+import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
 
 // ------------------------------------------------------------
 //  CMS error logging (inlined — GitHub Pages only ships portfolio.js
@@ -2578,14 +2578,14 @@ function renderSectionVisibility(visibility = {}) {
 }
 
 const BLOG_COVER_FALLBACK = {
-  Flutter: "/assets/blog-covers/flutter-3-38-dart-3-10-production-upgrade-guide.svg",
-  "Clean Architecture": "/assets/blog-covers/dart-3-7-wildcard-variables-tall-formatter.svg",
-  "State Management": "/assets/blog-covers/choosing-bloc-vs-riverpod-in-flutter-architecture.svg",
-  "Performance & Isolates": "/assets/blog-covers/impeller-rendering-engine-android-ios-jank-elimination.svg",
-  "Firebase & Backend": "/assets/blog-covers/offline-first-flutter-drift-firestore-outbox-sync.svg",
-  "Android Native": "/assets/blog-covers/async-kotlin-methodchannels-bluetooth-esc-pos-flutter.svg",
-  "Career & Insights": "/assets/blog-covers/mid-level-to-senior-flutter-architect-interview-guide.svg",
-  General: "/assets/blog-covers/dart-flutter-mcp-server-ai-coding-workflows.svg"
+  Flutter: "/assets/blog-covers/flutter-3-38-dart-3-10-production-upgrade-guide.svg?v=20261215_v03",
+  "Clean Architecture": "/assets/blog-covers/dart-3-7-wildcard-variables-tall-formatter.svg?v=20261215_v03",
+  "State Management": "/assets/blog-covers/choosing-bloc-vs-riverpod-in-flutter-architecture.svg?v=20261215_v03",
+  "Performance & Isolates": "/assets/blog-covers/impeller-rendering-engine-android-ios-jank-elimination.svg?v=20261215_v03",
+  "Firebase & Backend": "/assets/blog-covers/offline-first-flutter-drift-firestore-outbox-sync.svg?v=20261215_v03",
+  "Android Native": "/assets/blog-covers/async-kotlin-methodchannels-bluetooth-esc-pos-flutter.svg?v=20261215_v03",
+  "Career & Insights": "/assets/blog-covers/mid-level-to-senior-flutter-architect-interview-guide.svg?v=20261215_v03",
+  General: "/assets/blog-covers/dart-flutter-mcp-server-ai-coding-workflows.svg?v=20261215_v03"
 };
 
 function polishBlogTitle(raw = "") {
@@ -2631,15 +2631,18 @@ function renderBlogsSection(blogs, catalogSeeded = false) {
   sec.setAttribute("aria-hidden", "false");
 
   wrap.innerHTML = active
-    .slice(0, 6)
+    .slice(0, 3)
     .map((b) => {
       const slug = encodeURIComponent(b.slug || b.id || "");
       const postUrl = `/blogs/?post=${slug}`;
       const cat = b.category || "Flutter";
       const cover = String(b.coverImageUrl || "").trim();
-      const safeCover = cover.startsWith("../assets/")
+      let safeCover = cover.startsWith("../assets/")
         ? "/" + cover.slice(3)
         : safeHttpUrl(cover) || (cover.startsWith("/") ? cover : "") || BLOG_COVER_FALLBACK[cat] || BLOG_COVER_FALLBACK.Flutter;
+      if (safeCover.startsWith("/assets/blog-covers/") && !safeCover.includes("?v=")) {
+        safeCover += "?v=20261215_v03";
+      }
       const cleanTitle = polishBlogTitle(b.title);
       const cleanExcerpt = polishBlogExcerpt(b.excerpt, b.content);
       return `
