@@ -4,7 +4,14 @@
 // ============================================================
 
 import { getPortfolioData, updatePortfolioFields, pingFirestoreLatency, auth } from "../firebase-admin.js";
-import { SUPABASE_CONFIG } from "../supabase.js";
+import {
+  SUPABASE_CONFIG,
+  getStorageConfig,
+  saveSupabaseConfig,
+  saveGithubStorageConfig,
+  resetStorageConfig,
+  testStorageConnectivity
+} from "../supabase.js?v=20261215_v05";
 import { authService } from "../auth.js";
 import { ADMIN_CONFIG } from "../config.js";
 import { toast } from "../toast.js";
@@ -28,6 +35,7 @@ export function renderSettings(container, state, appRouter) {
   };
 
   const renderView = () => {
+    const storageCfg = getStorageConfig();
     const projectsCount = Array.isArray(portfolio.projects) ? portfolio.projects.length : 0;
     const expCount = Array.isArray(portfolio.experience) ? portfolio.experience.length : 0;
     const skillsCount = Array.isArray(portfolio.technicalArsenal)
@@ -139,12 +147,12 @@ export function renderSettings(container, state, appRouter) {
               <div class="diag-info">
                 <span class="health-beacon ${supabaseStatus === false ? "" : "is-online"}" style="${supabaseStatus === false ? "background:#ef4444;" : ""}"></span>
                 <div>
-                  <strong>Supabase Cloud Storage</strong>
-                  <span class="diag-sub">Buckets: <code>${Object.values(SUPABASE_CONFIG.buckets).join(", ")}</code></span>
+                  <strong>Media Upload Storage</strong>
+                  <span class="diag-sub">${storageCfg.ghToken ? `GitHub Repo: <code>${escapeHtml(storageCfg.ghRepo)}</code>` : `Supabase: <code>${escapeHtml(storageCfg.sbUrl)}</code>`}</span>
                 </div>
               </div>
               <span class="badge ${supabaseStatus === null ? "badge-info" : (supabaseStatus ? "badge-success" : "badge-danger")}">
-                ${supabaseStatus === null ? "Configured" : (supabaseStatus ? "Reachable" : "Unreachable")}
+                ${supabaseStatus === null ? (storageCfg.ghToken ? "GitHub Ready" : "Configured") : (supabaseStatus ? "Reachable" : "Unreachable")}
               </span>
             </div>
 
@@ -168,6 +176,64 @@ export function renderSettings(container, state, appRouter) {
                 </div>
               </div>
               <span class="badge badge-neutral">Active</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cloud Storage & Media Upload Config -->
+        <div class="card-box full-width">
+          <div class="card-box-header">
+            <div class="card-box-title-wrap">
+              <div class="card-header-icon-box" style="background: rgba(0, 217, 255, 0.15); color: #00d9ff; border-color: rgba(0, 217, 255, 0.3);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div>
+                <h3>Cloud Storage &amp; Media Upload Provider</h3>
+                <p class="card-desc">Powers PDF &amp; image uploads in Resume Studio, Profile &amp; Brand, and Projects CMS. Stored locally in your admin browser only.</p>
+              </div>
+            </div>
+            <span class="badge ${storageCfg.ghToken ? "badge-success" : "badge-info"}">
+              Active: ${storageCfg.ghToken ? "GitHub Repo Upload" : "Supabase Storage"}
+            </span>
+          </div>
+
+          <div class="backup-actions-grid" style="margin-top: 18px;">
+            <div class="backup-card">
+              <div class="backup-card-body" style="width: 100%;">
+                <h4>GitHub Repo Upload (Free &amp; Permanent)</h4>
+                <p style="margin-bottom: 12px;">Uploads Resume PDFs &amp; images directly to <code>assets/uploads/</code> in your repository using a Fine-Grained Personal Access Token (Contents: Read &amp; Write).</p>
+                <div class="form-group" style="margin-bottom: 10px;">
+                  <label for="gh-upload-repo">Repository (owner/name)</label>
+                  <input type="text" id="gh-upload-repo" class="form-input" value="${escapeHtml(storageCfg.ghRepo)}" placeholder="Satwinder777/Satwinder777.github.io">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                  <label for="gh-upload-token">GitHub Personal Access Token</label>
+                  <input type="password" id="gh-upload-token" class="form-input" value="${escapeHtml(storageCfg.ghToken)}" placeholder="github_pat_... (stored in browser localStorage)">
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="save-gh-storage-btn">Save GitHub Uploader</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="clear-gh-storage-btn">Clear Token</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="backup-card">
+              <div class="backup-card-body" style="width: 100%;">
+                <h4>Supabase Storage Endpoint</h4>
+                <p style="margin-bottom: 12px;">Use an active Supabase project URL &amp; Anon Key (unpause your Supabase project or paste a new project's credentials).</p>
+                <div class="form-group" style="margin-bottom: 10px;">
+                  <label for="sb-upload-url">Supabase Project URL</label>
+                  <input type="url" id="sb-upload-url" class="form-input" value="${escapeHtml(storageCfg.sbUrl)}" placeholder="https://your-project.supabase.co">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                  <label for="sb-upload-key">Supabase Anon Key</label>
+                  <input type="password" id="sb-upload-key" class="form-input" value="${escapeHtml(storageCfg.sbKey)}" placeholder="eyJ...">
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="save-sb-storage-btn">Save Supabase Config</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="reset-storage-btn">Reset Defaults</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -262,18 +328,62 @@ export function renderSettings(container, state, appRouter) {
         toast.error("Firestore ping failed: " + pingStatusError);
       }
 
-      try {
-        const sbRes = await fetch(`${SUPABASE_CONFIG.url}/storage/v1/bucket`, {
-          headers: {
-            "apikey": SUPABASE_CONFIG.anonKey,
-            "Authorization": `Bearer ${SUPABASE_CONFIG.anonKey}`
-          }
-        });
-        supabaseStatus = sbRes.status < 500;
-      } catch {
-        supabaseStatus = false;
-      }
+      const conn = await testStorageConnectivity();
+      supabaseStatus = storageCfg.ghToken ? (conn.githubOk || conn.supabaseOk) : conn.supabaseOk;
 
+      renderView();
+    });
+
+    // Save GitHub Repo Uploader
+    container.querySelector("#save-gh-storage-btn")?.addEventListener("click", async () => {
+      const repo = container.querySelector("#gh-upload-repo")?.value.trim();
+      const token = container.querySelector("#gh-upload-token")?.value.trim();
+      if (!repo || !token) {
+        toast.error("Please enter both repository name and GitHub token.");
+        return;
+      }
+      saveGithubStorageConfig({ repo, token, branch: "main" });
+      toast.info("Verifying GitHub repository write access...");
+      const conn = await testStorageConnectivity();
+      supabaseStatus = conn.githubOk;
+      if (conn.githubOk) {
+        toast.success("GitHub Repo Uploader connected! You can now upload PDFs & images directly.");
+      } else {
+        toast.warning("Saved token, but repo push access check failed. Verify token has Contents: Read & Write permission.");
+      }
+      renderView();
+    });
+
+    container.querySelector("#clear-gh-storage-btn")?.addEventListener("click", () => {
+      saveGithubStorageConfig({ repo: "Satwinder777/Satwinder777.github.io", token: "", branch: "main" });
+      supabaseStatus = null;
+      toast.info("GitHub upload token cleared.");
+      renderView();
+    });
+
+    container.querySelector("#save-sb-storage-btn")?.addEventListener("click", async () => {
+      const url = container.querySelector("#sb-upload-url")?.value.trim();
+      const anonKey = container.querySelector("#sb-upload-key")?.value.trim();
+      if (!url || !anonKey) {
+        toast.error("Please enter both Supabase URL and Anon Key.");
+        return;
+      }
+      saveSupabaseConfig({ url, anonKey });
+      toast.info("Testing Supabase Storage connectivity...");
+      const conn = await testStorageConnectivity();
+      supabaseStatus = conn.supabaseOk;
+      if (conn.supabaseOk) {
+        toast.success("Supabase Storage endpoint reachable and saved!");
+      } else {
+        toast.warning("Saved Supabase config, but endpoint is still unreachable/paused.");
+      }
+      renderView();
+    });
+
+    container.querySelector("#reset-storage-btn")?.addEventListener("click", () => {
+      resetStorageConfig();
+      supabaseStatus = null;
+      toast.info("Storage settings reset to defaults.");
       renderView();
     });
 

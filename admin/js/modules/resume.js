@@ -4,7 +4,7 @@
 // ============================================================
 
 import { updatePortfolioFields } from "../firebase-admin.js";
-import { uploadToSupabase } from "../supabase.js";
+import { uploadToSupabase } from "../supabase.js?v=20261215_v05";
 import { toast } from "../toast.js";
 
 // The site timeline begins in Jan 2022; calculate elapsed whole calendar years
