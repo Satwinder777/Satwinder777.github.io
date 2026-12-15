@@ -419,39 +419,11 @@
 .ai-footer-note {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   margin-top: 0.4rem;
   padding: 0 0.5rem;
   font-size: 0.65rem;
   color: #64748b;
-}
-
-.ai-config-link {
-  color: #00d9ff;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* API Config Modal */
-.ai-config-modal {
-  position: absolute;
-  inset: 0;
-  z-index: 52;
-  background: rgba(8, 11, 28, 0.94);
-  backdrop-filter: blur(20px);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.ai-config-modal.is-active {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 /* Responsive adjustment for Mobile */
