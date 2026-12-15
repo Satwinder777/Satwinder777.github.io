@@ -2576,6 +2576,47 @@ function renderSectionVisibility(visibility = {}) {
   }
 }
 
+function renderBlogsSection(blogs) {
+  const sec = $("blogs");
+  const wrap = $("blogs-container");
+  if (!sec || !wrap) return;
+  if (!Array.isArray(blogs)) return; // Preserve static fallback until CMS blogs exist
+
+  const active = blogs
+    .filter((b) => b && b.title && b.active !== false)
+    .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+  if (!active.length) {
+    sec.classList.add("cms-section--hidden");
+    sec.setAttribute("aria-hidden", "true");
+    wrap.innerHTML = "";
+    return;
+  }
+
+  sec.classList.remove("cms-section--hidden");
+  sec.setAttribute("aria-hidden", "false");
+
+  wrap.innerHTML = active
+    .slice(0, 6)
+    .map((b) => {
+      const slug = encodeURIComponent(b.slug || b.id || "");
+      const postUrl = `/blogs/?post=${slug}`;
+      const cover = String(b.coverImageUrl || "").trim();
+      const safeCover = cover.startsWith("../assets/")
+        ? "/" + cover.slice(3)
+        : safeHttpUrl(cover) || (cover.startsWith("/") ? cover : "");
+      return `
+        <article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
+          ${safeCover ? `<a href="${esc(postUrl)}"><img src="${esc(safeCover)}" alt="${esc(b.title)}" loading="lazy" class="w-full h-40 object-cover rounded-xl border border-white/10 mb-1"></a>` : ""}
+          <span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">${esc(b.category || "Blog")}${b.readTime ? ` &middot; ${esc(b.readTime)}` : ""}</span>
+          <h3 class="text-xl font-display font-bold text-white"><a href="${esc(postUrl)}" class="hover:text-accent-cyan transition-colors">${esc(b.title)}</a></h3>
+          <p class="text-sm text-gray-300 leading-relaxed line-clamp-3">${esc(b.excerpt || "")}</p>
+          <a href="${esc(postUrl)}" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+        </article>`;
+    })
+    .join("");
+}
+
 function renderAll(data) {
   try { renderSiteBanner(data.siteBanner);                                   } catch (e) { console.error("renderSiteBanner",     e); }
   try { renderProfile(data.profile);                              } catch (e) { console.error("renderProfile",   e); }
@@ -2584,6 +2625,7 @@ function renderAll(data) {
   try { renderExpertise(data.expertise);                          } catch (e) { console.error("renderExpertise", e); }
   try { renderExperience(data.experience);                        } catch (e) { console.error("renderExperience",e); }
   try { renderProjects(data.projects);                            } catch (e) { console.error("renderProjects",  e); }
+  try { renderBlogsSection(data.blogs);                           } catch (e) { console.error("renderBlogsSection", e); }
   try { renderContributorsSection(data.contributorsSection);       } catch (e) { console.error("renderContributors",e); }
   try { renderUpcomingFeatures(data.upcomingFeatures);            } catch (e) { console.error("renderUpcoming",  e); }
   try { renderFeedbackSection(data.feedbackSection);              } catch (e) { console.error("renderFeedback",   e); }

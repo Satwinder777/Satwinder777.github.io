@@ -26,6 +26,7 @@ export const ADMIN_CONFIG = {
     expertise: "expertise",
     experience: "experience",
     projects: "projects",
+    blogs: "blogs",
     resumeUrl: "resumeUrl",
     showResume: "showResume",
     liveResumeTemplateId: "liveResumeTemplateId",
@@ -54,6 +55,17 @@ export const PROJECT_CATEGORIES = [
   "HealthTech",
   "Social",
   "Other"
+];
+
+export const BLOG_CATEGORIES = [
+  "Flutter",
+  "Clean Architecture",
+  "State Management",
+  "Performance & Isolates",
+  "Firebase & Backend",
+  "Android Native",
+  "Career & Insights",
+  "General"
 ];
 
 export const SKILL_CATEGORIES = [

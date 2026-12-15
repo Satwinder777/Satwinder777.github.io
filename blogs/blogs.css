@@ -1,0 +1,230 @@
+/* ============================================================
+   blogs/blogs.css — Public /blogs/ Hub & Article Reader Styles
+   Extends /assets/seo-pages.css (matching /hire-flutter-developer/)
+   ============================================================ */
+
+.blogs-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.blogs-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.blogs-search {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+
+.blogs-search svg {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--subtle);
+  pointer-events: none;
+}
+
+.blogs-search input {
+  width: 100%;
+  padding: 0.72rem 1rem 0.72rem 2.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.blogs-search input:focus {
+  border-color: rgba(0, 217, 255, 0.6);
+  box-shadow: 0 0 18px rgba(0, 217, 255, 0.14);
+}
+
+.blogs-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.blogs-cat-pill {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.blogs-cat-pill:hover {
+  border-color: rgba(0, 217, 255, 0.45);
+  color: #fff;
+}
+
+.blogs-cat-pill.is-active {
+  background: linear-gradient(120deg, rgba(0, 217, 255, 0.18), rgba(139, 92, 246, 0.22));
+  border-color: rgba(0, 217, 255, 0.65);
+  color: #67e8f9;
+}
+
+.blogs-card {
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.blogs-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0, 217, 255, 0.45);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.blogs-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--subtle);
+}
+
+.blogs-empty {
+  padding: 2.5rem 1.5rem;
+  border-radius: 1.15rem;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Reader View */
+.blog-reader {
+  max-width: 54rem;
+}
+
+.blog-reader__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.blog-reader__back,
+.blog-reader__share {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.blog-reader__back:hover,
+.blog-reader__share:hover {
+  border-color: rgba(0, 217, 255, 0.5);
+  background: rgba(0, 217, 255, 0.1);
+}
+
+.blog-reader__body {
+  margin-top: 1.75rem;
+  font-size: 1.03rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.blog-reader__body h2 {
+  margin-top: 2.2rem;
+  color: #fff;
+}
+
+.blog-reader__body h3 {
+  margin-top: 1.6rem;
+  color: #e2e8f0;
+}
+
+.blog-reader__body strong {
+  color: #fff;
+}
+
+.blog-reader__body code {
+  padding: 0.15rem 0.42rem;
+  border-radius: 0.4rem;
+  background: rgba(0, 217, 255, 0.1);
+  border: 1px solid rgba(0, 217, 255, 0.22);
+  color: #67e8f9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.blog-code-wrap {
+  position: relative;
+  margin: 1.25rem 0;
+}
+
+.blog-code-copy {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.65rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.9);
+  color: #94a3b8;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blog-code-copy:hover {
+  color: #67e8f9;
+  border-color: rgba(0, 217, 255, 0.45);
+}
+
+.blog-reader__body pre.seo-code {
+  padding-top: 2.25rem;
+}
+
+.blog-reader__body pre.seo-code code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.86rem;
+}
+
+.blog-reader__body blockquote {
+  margin: 1.25rem 0;
+  padding: 0.85rem 1.15rem;
+  border-left: 3px solid var(--cyan);
+  background: rgba(0, 217, 255, 0.06);
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: #e2e8f0;
+}
+
+.blog-reader__body ul,
+.blog-reader__body ol {
+  padding-left: 1.35rem;
+}
+
+.blog-reader__body li {
+  margin-bottom: 0.45rem;
+}

@@ -11,6 +11,7 @@
 
 ## Canonical Pages
 - [Portfolio Home](https://satwinder777.github.io/)
+- [Engineering Blogs](https://satwinder777.github.io/blogs/)
 - [Hire Senior Flutter Developer](https://satwinder777.github.io/hire-flutter-developer/)
 - [All Project Case Studies](https://satwinder777.github.io/projects/)
 - [BallStreet — Sports Stock Exchange & Prediction Platform](https://satwinder777.github.io/projects/ballstreet/): Flutter architecture for BallStreet, a high-frequency sports stock exchange featuring 120 FPS CustomPainter charts, Dart Isolate WebSocket streaming, and deterministic order state.

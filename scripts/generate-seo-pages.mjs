@@ -101,6 +101,7 @@ function renderShell({
         <a href="/"${activeNav === "home" ? ' aria-current="page"' : ""}>Home</a>
         <a href="/projects/"${activeNav === "projects" ? ' aria-current="page"' : ""}>Projects</a>
         <a href="/guides/"${activeNav === "guides" ? ' aria-current="page"' : ""}>Flutter Guides</a>
+        <a href="/blogs/"${activeNav === "blogs" ? ' aria-current="page"' : ""}>Blogs</a>
         <a href="/hire-flutter-developer/"${activeNav === "hire" ? ' aria-current="page"' : ""}>Hire Me</a>
         <a class="seo-cta-btn" href="/#contact">Start a Project</a>
       </nav>
@@ -126,6 +127,7 @@ function renderShell({
     <div class="seo-wrap">
       <div class="seo-footer__links">
         <a href="/">Portfolio Home</a>
+        <a href="/blogs/">Blogs</a>
         <a href="/projects/">All Case Studies</a>
         <a href="/guides/">Engineering Guides</a>
         <a href="/hire-flutter-developer/">Hire Flutter Developer</a>
@@ -1020,6 +1022,7 @@ function buildHirePage() {
 function buildSitemapAndLlms() {
   const urls = [
     { path: "/", priority: "1.0", changefreq: "weekly" },
+    { path: "/blogs/", priority: "0.95", changefreq: "weekly" },
     { path: "/hire-flutter-developer/", priority: "0.9", changefreq: "monthly" },
     { path: "/projects/", priority: "0.9", changefreq: "weekly" },
     ...PROJECTS.map((p) => ({ path: `/projects/${p.slug}/`, priority: "0.85", changefreq: "monthly" })),
@@ -1059,6 +1062,7 @@ ${urls
 
 ## Canonical Pages
 - [Portfolio Home](${SITE_URL}/)
+- [Engineering Blogs](${SITE_URL}/blogs/)
 - [Hire Senior Flutter Developer](${SITE_URL}/hire-flutter-developer/)
 - [All Project Case Studies](${SITE_URL}/projects/)
 ${PROJECTS.map((p) => `- [${p.name}](${SITE_URL}/projects/${p.slug}/): ${p.description}`).join("\n")}

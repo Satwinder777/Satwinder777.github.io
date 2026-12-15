@@ -20,6 +20,7 @@ import { renderDashboard } from "./modules/dashboard.js?v=20261215_v03";
 import { renderAnalytics } from "./modules/analytics.js?v=20261215_v03";
 import { renderProfile } from "./modules/profile.js?v=20261215_v08";
 import { renderProjects } from "./modules/projects.js?v=20261215_v08";
+import { renderBlogs } from "./modules/blogs.js?v=20261215_v01";
 import { renderExperience } from "./modules/experience.js?v=20261215_v02";
 import { renderSkills } from "./modules/skills.js?v=20261215_v02";
 import { renderFeedback } from "./modules/feedback.js?v=20261215_v02";
@@ -490,6 +491,9 @@ class AdminApp {
         break;
       case "projects":
         cleanup = renderProjects(mainViewContainer, this.state, this.router);
+        break;
+      case "blogs":
+        cleanup = renderBlogs(mainViewContainer, this.state, this.router);
         break;
       case "experience":
         cleanup = renderExperience(mainViewContainer, this.state, this.router);

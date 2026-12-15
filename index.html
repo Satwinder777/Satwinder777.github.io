@@ -183,7 +183,7 @@
 </script>
 <script src="./theme-switcher.js?v=20261024" defer></script>
 <script type="module" src="./ai-assistant.js?v=20261215_v03"></script>
-<script type="module" src="./portfolio.js?v=20261215_v12"></script>
+<script type="module" src="./portfolio.js?v=20261215_v13"></script>
 <style>
 @font-face {
   font-family: "Outfit";
@@ -3372,7 +3372,7 @@ mobile applications.
 I am <strong id="hero-name" class="text-white font-semibold">Satwinder Singh</strong>. I specialize in bridging cross-platform efficiency with native Android performance, building real-time systems, and deploying enterprise-grade architectures.
 </p>
 <p class="text-sm md:text-base text-gray-400 max-w-3xl mx-auto -mt-8 mb-10 leading-relaxed">
-Senior Flutter &amp; Android developer based in <strong class="text-gray-200 font-semibold">Mohali, Chandigarh, India</strong> — focused on Clean Architecture, BLoC/Riverpod, Dart Isolates, offline-first systems, and Firebase. <a href="/guides/" class="text-accent-cyan underline underline-offset-4 hover:text-white">Read Engineering Guides</a> &middot; <a href="/hire-flutter-developer/" class="text-accent-cyan underline underline-offset-4 hover:text-white">Hire &amp; Services</a>
+Senior Flutter &amp; Android developer based in <strong class="text-gray-200 font-semibold">Mohali, Chandigarh, India</strong> — focused on Clean Architecture, BLoC/Riverpod, Dart Isolates, offline-first systems, and Firebase. <a href="/blogs/" class="text-accent-cyan underline underline-offset-4 hover:text-white">Engineering Blogs</a> &middot; <a href="/guides/" class="text-accent-cyan underline underline-offset-4 hover:text-white">Flutter Guides</a> &middot; <a href="/hire-flutter-developer/" class="text-accent-cyan underline underline-offset-4 hover:text-white">Hire &amp; Services</a>
 </p>
 
 <div class="flex flex-col sm:flex-row gap-6 justify-center">
@@ -3809,6 +3809,42 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 </div>
 </section>
 
+<!-- Engineering Blogs Section (Hydrated live from CMS `blogs` where active !== false) -->
+<section id="blogs" class="py-20 px-6 lg:px-12 border-t border-white/5">
+<div class="max-w-6xl mx-auto">
+<div class="text-center mb-12 reveal">
+<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan text-xs font-bold uppercase tracking-widest mb-5">
+<i data-lucide="book-open" class="w-3.5 h-3.5"></i> Engineering Blog
+</div>
+<h2 class="text-3xl md:text-5xl font-display font-bold mb-4 gradient-text">Latest Technical Blogs</h2>
+<p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">Architecture deep-dives, Flutter tutorials, and production notes. <a href="/blogs/" class="text-accent-cyan underline underline-offset-4 hover:text-white">Explore all blogs &amp; categories &rarr;</a></p>
+</div>
+<div id="blogs-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite">
+<article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
+<span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">Clean Architecture &middot; 7 min read</span>
+<h3 class="text-xl font-display font-bold text-white"><a href="/blogs/?post=offline-first-flutter-drift-firebase-sync" class="hover:text-accent-cyan transition-colors">Offline-First Flutter with SQLite Drift &amp; Firestore Sync</a></h3>
+<p class="text-sm text-gray-300 leading-relaxed">Atomic outbox pattern and deterministic document IDs for zero-network resilience.</p>
+<a href="/blogs/?post=offline-first-flutter-drift-firebase-sync" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+</article>
+<article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
+<span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">Performance &amp; Isolates &middot; 6 min read</span>
+<h3 class="text-xl font-display font-bold text-white"><a href="/blogs/?post=high-frequency-websockets-flutter-isolates-120fps" class="hover:text-accent-cyan transition-colors">Streaming High-Frequency WebSockets at 120 FPS</a></h3>
+<p class="text-sm text-gray-300 leading-relaxed">Offloading high-throughput JSON ticks to background Dart Isolates and CustomPainter boundaries.</p>
+<a href="/blogs/?post=high-frequency-websockets-flutter-isolates-120fps" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+</article>
+<article class="glass-card rounded-2xl p-6 flex flex-col gap-3">
+<span class="text-xs font-bold uppercase tracking-wider text-accent-cyan">State Management &middot; 5 min read</span>
+<h3 class="text-xl font-display font-bold text-white"><a href="/blogs/?post=choosing-bloc-vs-riverpod-in-flutter-architecture" class="hover:text-accent-cyan transition-colors">BLoC vs Riverpod in Production Flutter Apps</a></h3>
+<p class="text-sm text-gray-300 leading-relaxed">Practical trade-offs across enterprise workflows, DI scoping, and unit testing.</p>
+<a href="/blogs/?post=choosing-bloc-vs-riverpod-in-flutter-architecture" class="text-sm font-semibold text-accent-cyan hover:text-white mt-auto pt-2">Read article &rarr;</a>
+</article>
+</div>
+<div class="text-center mt-10">
+<a href="/blogs/" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan font-semibold text-sm hover:text-white hover:border-accent-cyan transition-all interactive">View All Blogs &amp; Categories &rarr;</a>
+</div>
+</div>
+</section>
+
 <!-- Engineering & Hiring FAQ (SEO Rich Results) -->
 <section id="faq" class="py-20 px-6 lg:px-12 border-t border-white/5 bg-bg-secondary/30">
 <div class="max-w-5xl mx-auto">
@@ -3832,6 +3868,7 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 </div>
 <div class="flex flex-wrap justify-center gap-4 text-sm font-semibold">
 <a href="/projects/" class="px-5 py-2.5 rounded-full border border-white/15 text-gray-200 hover:border-accent-cyan hover:text-white transition-all interactive">Case Studies Index</a>
+<a href="/blogs/" class="px-5 py-2.5 rounded-full border border-white/15 text-gray-200 hover:border-accent-cyan hover:text-white transition-all interactive">Engineering Blogs</a>
 <a href="/guides/" class="px-5 py-2.5 rounded-full border border-white/15 text-gray-200 hover:border-accent-cyan hover:text-white transition-all interactive">Flutter Architecture Guides</a>
 <a href="/hire-flutter-developer/" class="px-5 py-2.5 rounded-full border border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan hover:text-white transition-all interactive">Hire Senior Flutter Developer</a>
 </div>
@@ -3969,6 +4006,7 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 <a href="/projects/codio/" class="hover:text-accent-cyan transition-colors">Codio</a>
 <a href="/projects/uploadio/" class="hover:text-accent-cyan transition-colors">Uploadio</a>
 <a href="/projects/roamvy/" class="hover:text-accent-cyan transition-colors">Roamvy</a>
+<a href="/blogs/" class="hover:text-accent-cyan transition-colors">Blogs</a>
 <a href="/guides/" class="hover:text-accent-cyan transition-colors">Flutter Guides</a>
 <a href="/hire-flutter-developer/" class="hover:text-accent-cyan transition-colors">Hire Flutter Developer</a>
 </nav>
