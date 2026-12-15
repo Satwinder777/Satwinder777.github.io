@@ -2472,6 +2472,13 @@ function initFeedbackForm() {
         message: err?.message || String(err),
         stack: err?.stack || "",
         context: "feedback.submit",
+        meta: {
+          code: String(err?.code || ""),
+          statusSent: "in_review",
+          type: String(data.type || ""),
+          nameLen: data.name.length,
+          suggestionLen: data.suggestion.length,
+        },
       });
     } finally {
       if (submitBtn) submitBtn.dataset.submitting = "0";
