@@ -35,8 +35,8 @@ service cloud.firestore {
                     && request.resource.data.suggestion is string
                     && request.resource.data.suggestion.size() >= 10
                     && request.resource.data.suggestion.size() <= 2000
-                    && request.resource.data.status == "in_review"
-                    && request.resource.data.visibleOnWeb == false
+                    && request.resource.data.status == "reviewed"
+                    && request.resource.data.visibleOnWeb == true
                     && request.resource.data.source == "portfolio_web";
       // Public can read only approved visible feedback
       allow read: if resource.data.visibleOnWeb == true

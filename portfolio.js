@@ -2399,9 +2399,9 @@ function initFeedbackForm() {
         name: data.name,
         type: data.type,
         suggestion: data.suggestion,
-        status: "in_review",
+        status: "reviewed",
         developerReply: "",
-        visibleOnWeb: false,
+        visibleOnWeb: true,
         source: "portfolio_web",
         createdAt: serverTimestamp(),
       });
@@ -2417,7 +2417,7 @@ function initFeedbackForm() {
       updateCharCount();
       triggerSignalBurst();
       showFbStatus(
-        "Signal received. It will appear on the public feed after review and approval.",
+        "Signal posted! It's now live on the feedback board.",
         "success"
       );
     } catch (err) {
