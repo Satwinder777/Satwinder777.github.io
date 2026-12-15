@@ -183,7 +183,7 @@
 </script>
 <script src="./theme-switcher.js?v=20261024" defer></script>
 <script type="module" src="./ai-assistant.js?v=20261215_v03"></script>
-<script type="module" src="./portfolio.js?v=20261215_v18"></script>
+<script type="module" src="./portfolio.js?v=20261215_v19"></script>
 <style>
 @font-face {
   font-family: "Outfit";
@@ -1923,27 +1923,48 @@ html[data-theme="light"] .arch-node-chips span {
 }
 
 /* Certificates & Achievements Section */
+#achievements .ach-head {
+  text-align: center;
+  max-width: 44rem;
+  margin: 0 auto 2.5rem;
+}
+.ach-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  margin-bottom: 1.1rem;
+}
 .ach-filters {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   margin-bottom: 2.25rem;
 }
 .ach-filter-pill {
-  padding: 0.5rem 1.05rem;
+  padding: 0.48rem 1rem;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: rgba(226, 232, 240, 0.82);
+  color: rgba(226, 232, 240, 0.84);
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   transition: all 0.2s ease;
   cursor: pointer;
 }
 .ach-filter-pill:hover {
   border-color: rgba(0, 217, 255, 0.45);
   color: #fff;
+  transform: translateY(-1px);
 }
 .ach-filter-pill.is-active {
   background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(139, 92, 246, 0.22));
@@ -1951,43 +1972,103 @@ html[data-theme="light"] .arch-node-chips span {
   color: #fff;
   box-shadow: 0 4px 18px rgba(0, 217, 255, 0.18);
 }
+.ach-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+@media (min-width: 820px) {
+  .ach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.65rem;
+  }
+  .ach-card--hero {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    align-items: stretch;
+  }
+}
 .ach-card {
-  border-radius: 1.15rem;
+  position: relative;
+  border-radius: 1.25rem;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(15, 23, 42, 0.62);
+  background: linear-gradient(165deg, rgba(17, 25, 48, 0.82) 0%, rgba(10, 15, 34, 0.92) 100%);
   display: flex;
   flex-direction: column;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, box-shadow 0.26s ease;
 }
 .ach-card:hover {
   transform: translateY(-4px);
   border-color: rgba(0, 217, 255, 0.45);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42);
 }
 .ach-card--featured {
-  border-color: rgba(251, 191, 36, 0.42);
-  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.32);
 }
 .ach-card--featured:hover {
-  border-color: rgba(251, 191, 36, 0.72);
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 22px 44px rgba(245, 158, 11, 0.14);
 }
 .ach-card__media {
   position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: radial-gradient(circle at top right, rgba(251, 191, 36, 0.16), rgba(0, 217, 255, 0.1) 55%, rgba(10, 14, 39, 0.96));
+  padding: 0.85rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(0, 217, 255, 0.04));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   cursor: pointer;
 }
-.ach-card__media img {
+@media (min-width: 820px) {
+  .ach-card--hero .ach-card__media {
+    border-bottom: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    padding: 1.15rem;
+  }
+}
+.ach-card__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.78rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #070b1a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.ach-card__frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
   transition: transform 0.35s ease;
 }
-.ach-card:hover .ach-card__media img {
-  transform: scale(1.04);
+.ach-card:hover .ach-card__frame img {
+  transform: scale(1.025);
+}
+.ach-card__hover-hint {
+  position: absolute;
+  bottom: 0.65rem;
+  right: 0.65rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(8, 13, 30, 0.86);
+  border: 1px solid rgba(0, 217, 255, 0.4);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.ach-card:hover .ach-card__hover-hint {
+  opacity: 1;
+  transform: translateY(0);
 }
 .ach-card__crest {
   width: 100%;
@@ -2000,60 +2081,239 @@ html[data-theme="light"] .arch-node-chips span {
   padding: 1.25rem;
   text-align: center;
 }
-.ach-card__crest-emoji { font-size: 2.6rem; line-height: 1; }
-.ach-card__crest-label { font-size: 0.78rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.04em; text-transform: uppercase; }
-.ach-card__type-chip {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background: rgba(10, 14, 39, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #f8fafc;
-  backdrop-filter: blur(8px);
+.ach-card__crest-emoji { font-size: 2.5rem; line-height: 1; }
+.ach-card__crest-label { font-size: 0.78rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.05em; text-transform: uppercase; }
+.ach-card__body {
+  padding: 1.35rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  text-align: left;
 }
-.ach-card__star-chip {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  background: rgba(245, 158, 11, 0.9);
-  color: #0b1120;
+@media (min-width: 820px) {
+  .ach-card--hero .ach-card__body {
+    padding: 1.75rem 2rem;
+    justify-content: center;
+  }
+}
+.ach-card__meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
 }
 .ach-rank-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  width: fit-content;
-  padding: 0.25rem 0.72rem;
+  padding: 0.28rem 0.78rem;
   border-radius: 999px;
   font-size: 0.73rem;
   font-weight: 700;
-  color: #fbbf24;
+  color: #fcd34d;
   background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.34);
+  border: 1px solid rgba(251, 191, 36, 0.35);
 }
-.ach-modal__proof {
-  border-radius: 1rem;
+.ach-date-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+.ach-card__issuer {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #38bdf8;
+  text-align: left;
+  margin: 0;
+}
+.ach-card__title {
+  margin: 0;
+  text-align: left;
+}
+.ach-card__title-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f8fafc;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.ach-card--hero .ach-card__title-btn {
+  font-size: 1.42rem;
+}
+.ach-card__title-btn:hover {
+  color: #00d9ff;
+}
+.ach-card__summary {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: #cbd5e1;
+  text-align: left;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(7, 11, 28, 0.9);
-  margin-bottom: 1.5rem;
+}
+.ach-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.15rem;
+}
+.ach-skill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+.ach-card__footer {
+  margin-top: auto;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.ach-proof-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #00d9ff;
+  background: rgba(0, 217, 255, 0.1);
+  border: 1px solid rgba(0, 217, 255, 0.3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.ach-proof-btn:hover {
+  background: linear-gradient(135deg, #00d9ff 0%, #8b5cf6 100%);
+  border-color: transparent;
+  color: #050814;
+  transform: translateY(-1px);
+}
+.ach-verify-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-decoration: none;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: color 0.2s, border-color 0.2s;
+}
+.ach-verify-link:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.ach-cred-id {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+/* Modal internals (self-contained, independent of Tailwind JIT) */
+.ach-modal { display: flex; flex-direction: column; gap: 1.2rem; text-align: left; }
+.ach-modal__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.ach-modal__type {
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ach-modal__cat {
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #00d9ff;
+  background: rgba(0, 217, 255, 0.1);
+  border: 1px solid rgba(0, 217, 255, 0.28);
+}
+.ach-modal__title {
+  margin: 0 0 0.4rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+.ach-modal__sub { margin: 0; font-size: 0.88rem; color: #94a3b8; }
+.ach-modal__sub strong { color: #e2e8f0; }
+.ach-modal__proof {
+  border-radius: 0.95rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #060919;
 }
 .ach-modal__proof img {
   width: 100%;
-  max-height: 440px;
+  max-height: 430px;
   object-fit: contain;
   display: block;
   margin: 0 auto;
-  background: #060919;
+}
+.ach-modal__summary-box {
+  padding: 1rem 1.15rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+.ach-modal__story-heading {
+  margin: 0 0 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #00d9ff;
+}
+.ach-modal__story-p {
+  margin: 0 0 0.85rem;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+.ach-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Light theme overrides for Achievements & Modal */
+html[data-theme="light"] .ach-eyebrow {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(217, 119, 6, 0.35);
 }
 html[data-theme="light"] .ach-filter-pill {
   color: #334155;
@@ -2066,15 +2326,29 @@ html[data-theme="light"] .ach-filter-pill.is-active {
   border-color: rgba(0, 180, 216, 0.55);
 }
 html[data-theme="light"] .ach-card {
-  background: rgba(255, 255, 255, 0.88);
+  background: #ffffff;
   border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
 }
 html[data-theme="light"] .ach-card__media {
-  background: radial-gradient(circle at top right, rgba(251, 191, 36, 0.14), rgba(0, 180, 216, 0.08) 55%, #f1f5f9);
-  border-bottom-color: rgba(15, 23, 42, 0.08);
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
 }
-html[data-theme="light"] .ach-card__crest-label { color: #0f172a; }
-html[data-theme="light"] .ach-rank-badge { color: #b45309; background: rgba(245, 158, 11, 0.12); }
+html[data-theme="light"] .ach-card__issuer { color: #0284c7; }
+html[data-theme="light"] .ach-card__title-btn { color: #0f172a; }
+html[data-theme="light"] .ach-card__summary { color: #475569; }
+html[data-theme="light"] .ach-skill {
+  color: #1e293b;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+html[data-theme="light"] .ach-card__footer { border-top-color: rgba(15, 23, 42, 0.08); }
+html[data-theme="light"] .ach-rank-badge { color: #b45309; background: rgba(245, 158, 11, 0.12); border-color: rgba(217, 119, 6, 0.3); }
+html[data-theme="light"] .ach-proof-btn { color: #0284c7; background: rgba(2, 132, 199, 0.08); border-color: rgba(2, 132, 199, 0.25); }
+html[data-theme="light"] .ach-modal__title { color: #0f172a; }
+html[data-theme="light"] .ach-modal__sub strong { color: #1e293b; }
+html[data-theme="light"] .ach-modal__summary-box { background: #f8fafc; border-color: #e2e8f0; color: #1e293b; }
+html[data-theme="light"] .ach-modal__story-p { color: #334155; }
 
 .proj-gallery {
   display: grid;
@@ -3829,15 +4103,15 @@ My core strength lies in the Flutter ecosystem and Android native layers. I focu
 <!-- Certificates, Competitions & Achievements Section (Hydrated live from CMS `achievements`) -->
 <section id="achievements" class="py-24 px-6 lg:px-12 border-t border-white/5 cms-section--hidden" aria-hidden="true">
 <div class="max-w-6xl mx-auto">
-<div class="text-center mb-12 reveal">
-<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-300 text-xs font-bold uppercase tracking-widest mb-5">
-<i data-lucide="trophy" class="w-3.5 h-3.5"></i> <span id="achievements-badge-text">Honors &amp; Credentials</span>
+<div class="ach-head">
+<div class="ach-eyebrow">
+<i data-lucide="trophy" style="width:14px;height:14px;"></i> <span id="achievements-badge-text">Honors &amp; Credentials</span>
 </div>
 <h2 id="achievements-title" class="text-4xl md:text-5xl font-display font-bold mb-5 gradient-text">Certificates &amp; Achievements</h2>
-<p id="achievements-subtitle" class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">Flutter competitions, hackathons, verified certifications, and engineering recognitions.</p>
+<p id="achievements-subtitle" class="text-base md:text-lg text-gray-400 leading-relaxed">Flutter competitions, hackathons, verified certifications, and engineering recognitions.</p>
 </div>
 <div id="achievements-filters" class="ach-filters" role="tablist" aria-label="Filter achievements by type"></div>
-<div id="achievements-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></div>
+<div id="achievements-container" class="ach-grid" aria-live="polite"></div>
 </div>
 </section>
 

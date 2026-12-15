@@ -2655,27 +2655,27 @@ function openAchievementModal(id) {
     .filter(Boolean);
 
   body.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:1.1rem;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;">
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-gray-200 border border-white/15">${esc(icon)} ${esc(type)}</span>
+    <div class="ach-modal">
+      <div class="ach-modal__chips">
+        <span class="ach-modal__type">${esc(icon)} ${esc(type)}</span>
         ${item.position ? `<span class="ach-rank-badge">${esc(item.position)}</span>` : ""}
-        ${item.category ? `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/25">${esc(item.category)}</span>` : ""}
+        ${item.category ? `<span class="ach-modal__cat">${esc(item.category)}</span>` : ""}
       </div>
 
       <div>
-        <h2 id="achievement-modal-title" class="text-2xl md:text-3xl font-display font-bold text-white leading-tight mb-2">${esc(item.title)}</h2>
-        <p class="text-sm text-gray-400">
-          <strong class="text-gray-200">${esc(item.issuer || "Organization")}</strong>
+        <h2 id="achievement-modal-title" class="ach-modal__title">${esc(item.title)}</h2>
+        <p class="ach-modal__sub">
+          <strong>${esc(item.issuer || "Organization")}</strong>
           ${item.date ? ` &bull; ${esc(item.date)}` : ""}
-          ${item.credentialId ? ` &bull; <span class="font-mono text-xs text-accent-cyan">ID: ${esc(item.credentialId)}</span>` : ""}
+          ${item.credentialId ? ` &bull; <span class="ach-cred-id">ID: ${esc(item.credentialId)}</span>` : ""}
         </p>
       </div>
 
       ${proofUrl ? (isPdf ? `
-        <div class="p-5 rounded-2xl border border-accent-cyan/30 bg-accent-cyan/10 flex flex-wrap items-center justify-between gap-4">
+        <div class="ach-modal__summary-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
           <div>
-            <p class="font-semibold text-white">📄 PDF Certificate / Official Document</p>
-            <p class="text-xs text-gray-300 mt-1">Open the original uploaded PDF certificate in full screen.</p>
+            <strong>📄 PDF Certificate / Official Document</strong>
+            <div style="font-size:0.82rem;opacity:0.8;margin-top:0.25rem;">Open the original uploaded PDF certificate in full screen.</div>
           </div>
           <a href="${esc(proofUrl)}" target="_blank" rel="noopener noreferrer" class="site-nav__cta interactive">Open PDF Certificate &rarr;</a>
         </div>
@@ -2688,37 +2688,37 @@ function openAchievementModal(id) {
       `) : ""}
 
       ${item.summary ? `
-        <div class="p-4 rounded-xl border border-white/10 bg-white/5 text-sm text-gray-200 leading-relaxed">
+        <div class="ach-modal__summary-box">
           ${esc(item.summary)}
         </div>
       ` : ""}
 
       ${storyParagraphs.length ? `
-        <div class="space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-widest text-accent-cyan">Competition / Achievement Walkthrough</h3>
-          ${storyParagraphs.map((para) => `<p class="text-sm md:text-base text-gray-300 leading-relaxed" style="white-space:pre-line;">${esc(para)}</p>`).join("")}
+        <div>
+          <h3 class="ach-modal__story-heading">Competition &amp; Achievement Walkthrough</h3>
+          ${storyParagraphs.map((para) => `<p class="ach-modal__story-p">${esc(para)}</p>`).join("")}
         </div>
       ` : ""}
 
       ${(item.skills || []).length ? `
         <div>
-          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2.5">Tech &amp; Skills Demonstrated</h3>
-          <div class="flex flex-wrap gap-2">
-            ${item.skills.map((sk) => `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-gray-200 border border-white/10">${esc(sk)}</span>`).join("")}
+          <h3 class="ach-modal__story-heading" style="color:#94a3b8;">Tech &amp; Skills Demonstrated</h3>
+          <div class="ach-skills">
+            ${item.skills.map((sk) => `<span class="ach-skill">${esc(sk)}</span>`).join("")}
           </div>
         </div>
       ` : ""}
 
-      <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
-        ${verifyUrl ? `
+      <div class="ach-modal__actions">
+        ${verifyUrl && !verifyUrl.endsWith("/#achievements") ? `
           <a href="${esc(verifyUrl)}" target="_blank" rel="noopener noreferrer" class="site-nav__cta interactive">
             <span>Verify Official Credential</span>
             <i data-lucide="external-link" class="w-4 h-4"></i>
           </a>
         ` : ""}
         ${proofUrl ? `
-          <a href="${esc(proofUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full border border-white/20 text-sm font-semibold text-gray-200 hover:bg-white/10 transition-all interactive">
-            Open Proof in New Tab &rarr;
+          <a href="${esc(proofUrl)}" target="_blank" rel="noopener noreferrer" class="ach-proof-btn interactive">
+            Open Full Certificate &rarr;
           </a>
         ` : ""}
       </div>
@@ -2809,53 +2809,63 @@ function drawAchievementsGrid() {
     ? _achievementsList
     : _achievementsList.filter((a) => (a.type || "Certificate") === _achActiveFilter);
 
-  wrap.innerHTML = visibleList.map((item) => {
+  wrap.innerHTML = visibleList.map((item, idx) => {
     const type = item.type || "Certificate";
     const icon = ACHIEVEMENT_TYPE_ICONS[type] || "🏆";
     const proofUrl = resolveAchievementAsset(item.certificateImageUrl);
     const verifyUrl = safeHttpUrl(item.credentialUrl || "");
+    const hasExternalVerify = verifyUrl && !verifyUrl.endsWith("/#achievements");
     const isPdf = /\.pdf(\?|#|$)/i.test(proofUrl);
+    const isHeroSpotlight = idx === 0 && (visibleList.length === 1 || visibleList.length % 2 === 1);
 
     return `
-      <article class="ach-card ${item.featured ? "ach-card--featured" : ""}">
+      <article class="ach-card ${item.featured ? "ach-card--featured" : ""} ${isHeroSpotlight ? "ach-card--hero" : ""}">
         <div class="ach-card__media interactive" data-ach-open="${esc(item.id)}" role="button" tabindex="0" aria-label="View details for ${esc(item.title)}">
-          ${proofUrl && !isPdf ? `
-            <img src="${esc(proofUrl)}" alt="${esc(item.title)}" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-            <div class="ach-card__crest" style="display:none;">
-              <span class="ach-card__crest-emoji">${esc(icon)}</span>
-              <span class="ach-card__crest-label">${esc(item.position || type)}</span>
-            </div>
-          ` : `
-            <div class="ach-card__crest">
-              <span class="ach-card__crest-emoji">${isPdf ? "📄" : esc(icon)}</span>
-              <span class="ach-card__crest-label">${esc(item.position || (isPdf ? "Verified PDF Certificate" : type))}</span>
-            </div>
-          `}
-          <span class="ach-card__type-chip">${esc(icon)} ${esc(type)}</span>
-          ${item.featured ? `<span class="ach-card__star-chip">★ Highlight</span>` : ""}
+          <div class="ach-card__frame">
+            ${proofUrl && !isPdf ? `
+              <img src="${esc(proofUrl)}" alt="${esc(item.title)}" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+              <div class="ach-card__crest" style="display:none;">
+                <span class="ach-card__crest-emoji">${esc(icon)}</span>
+                <span class="ach-card__crest-label">${esc(item.position || type)}</span>
+              </div>
+            ` : `
+              <div class="ach-card__crest">
+                <span class="ach-card__crest-emoji">${isPdf ? "📄" : esc(icon)}</span>
+                <span class="ach-card__crest-label">${esc(item.position || (isPdf ? "Verified PDF Certificate" : type))}</span>
+              </div>
+            `}
+            <span class="ach-card__hover-hint">Inspect Certificate &nearr;</span>
+          </div>
         </div>
 
-        <div class="p-6 flex flex-col gap-3 flex-1">
-          ${item.position ? `<span class="ach-rank-badge">${esc(item.position)}</span>` : ""}
-          <div class="text-xs font-semibold text-gray-400">
-            <span class="text-accent-cyan">${esc(item.issuer || "Organization")}</span>
-            ${item.date ? ` &bull; <span>${esc(item.date)}</span>` : ""}
+        <div class="ach-card__body">
+          <div class="ach-card__meta-top">
+            ${item.position ? `<span class="ach-rank-badge">${esc(item.position)}</span>` : `<span class="ach-rank-badge">${esc(icon)} ${esc(type)}</span>`}
+            ${item.date ? `<span class="ach-date-chip">${esc(item.date)}</span>` : ""}
           </div>
-          <h3 class="text-lg font-display font-bold text-white leading-snug">
-            <button type="button" class="text-left hover:text-accent-cyan transition-colors interactive" data-ach-open="${esc(item.id)}">${esc(item.title)}</button>
+
+          <p class="ach-card__issuer">${esc(item.issuer || "Organization")}</p>
+
+          <h3 class="ach-card__title">
+            <button type="button" class="ach-card__title-btn interactive" data-ach-open="${esc(item.id)}">${esc(item.title)}</button>
           </h3>
-          <p class="text-sm text-gray-300 leading-relaxed line-clamp-3">${esc(item.summary || item.story || "")}</p>
+
+          <p class="ach-card__summary">${esc(item.summary || item.story || "")}</p>
+
           ${(item.skills || []).length ? `
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              ${item.skills.slice(0, 4).map((sk) => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10">${esc(sk)}</span>`).join("")}
+            <div class="ach-skills">
+              ${item.skills.slice(0, isHeroSpotlight ? 5 : 4).map((sk) => `<span class="ach-skill">${esc(sk)}</span>`).join("")}
             </div>
           ` : ""}
-          <div class="flex items-center justify-between gap-2 pt-3 mt-auto border-t border-white/10">
-            <button type="button" class="text-sm font-semibold text-accent-cyan hover:text-white transition-colors interactive" data-ach-open="${esc(item.id)}">
+
+          <div class="ach-card__footer">
+            <button type="button" class="ach-proof-btn interactive" data-ach-open="${esc(item.id)}">
               View Proof &amp; Story &rarr;
             </button>
-            ${verifyUrl ? `
-              <a href="${esc(verifyUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-gray-400 hover:text-white transition-colors interactive">Verify &nearr;</a>
+            ${hasExternalVerify ? `
+              <a href="${esc(verifyUrl)}" target="_blank" rel="noopener noreferrer" class="ach-verify-link interactive">Verify &nearr;</a>
+            ` : item.credentialId ? `
+              <span class="ach-cred-id">${esc(item.credentialId)}</span>
             ` : ""}
           </div>
         </div>
