@@ -262,14 +262,32 @@
   text-underline-offset: 3px;
 }
 
+.ai-msg--assistant .ai-bubble ul,
+.ai-msg--assistant .ai-bubble ol {
+  margin: 0.45rem 0;
+  padding-left: 1.2rem;
+}
+
 .ai-msg--assistant .ai-bubble ul {
-  margin: 0.4rem 0;
-  padding-left: 1.15rem;
   list-style-type: disc;
+}
+
+.ai-msg--assistant .ai-bubble ol {
+  list-style-type: decimal;
 }
 
 .ai-msg--assistant .ai-bubble li {
   margin-bottom: 0.25rem;
+}
+
+.ai-msg--assistant .ai-bubble code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  background: rgba(0, 217, 255, 0.12);
+  border: 1px solid rgba(0, 217, 255, 0.22);
+  color: #a5f3fc;
 }
 
 .ai-msg__time {
