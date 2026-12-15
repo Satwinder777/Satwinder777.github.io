@@ -3,7 +3,7 @@
 //  Resume Studio, PDF Links & Download CTA Manager
 // ============================================================
 
-import { updatePortfolioFields } from "../firebase-admin.js";
+import { updatePortfolioFields, auth } from "../firebase-admin.js";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { toast } from "../toast.js";
 
@@ -451,7 +451,17 @@ export function renderResume(container, state, appRouter) {
       try {
         const publicUrl = await uploadToSupabase(file, "resume", `satwinder_singh_resume_${Date.now()}.pdf`);
         resumeUrl = publicUrl;
-        toast.success("Resume PDF uploaded! Click 'Save Resume Settings' to publish live.");
+        if (auth.currentUser) {
+          await updatePortfolioFields({
+            resumeUrl: publicUrl,
+            showResume,
+            liveResumeTemplateId: liveTemplateId || "template_minimal_dark"
+          });
+          state.portfolio.resumeUrl = publicUrl;
+          toast.success("Resume PDF uploaded & published live to portfolio!");
+        } else {
+          toast.warning("PDF uploaded! Connect Firebase Cloud Sync & click 'Save Resume Settings' to publish live.");
+        }
         renderView();
       } catch (err) {
         toast.error("Upload failed: " + err.message);
