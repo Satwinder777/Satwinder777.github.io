@@ -5,7 +5,7 @@
 
 export const SUPABASE_CONFIG = {
   url: "https://ieusksnnaxhdyfqbzmdf.supabase.co",
-  anonKey: "eyJhbGciOiJIUzI1NiIsInJlZiI6ImlldXNrc25uYXhoZHlmcWJ6bWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzOTk1NzcsImV4cCI6MjA5Mzk3NTU3N30.oG-l7LH9tyo9z-IeEjTWJohOnEN3Wik1l_hp0nOOmQY",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlldXNrc25uYXhoZHlmcWJ6bWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzOTk1NzcsImV4cCI6MjA5Mzk3NTU3N30.oG-l7LH9tyo9z-IeEjTWJohOnEN3Wik1l_hp0nOOmQY",
   buckets: {
     profileImages: "profile-images",
     projectImages: "project-images",
@@ -32,7 +32,8 @@ export function getStorageConfig() {
 
   try {
     sbUrl = localStorage.getItem(KEYS.sbUrl)?.trim() || SUPABASE_CONFIG.url;
-    sbKey = localStorage.getItem(KEYS.sbKey)?.trim() || SUPABASE_CONFIG.anonKey;
+    const storedKey = localStorage.getItem(KEYS.sbKey)?.trim() || "";
+    sbKey = storedKey.split(".").length === 3 ? storedKey : SUPABASE_CONFIG.anonKey;
     ghToken = localStorage.getItem(KEYS.ghToken)?.trim() || "";
     ghRepo = localStorage.getItem(KEYS.ghRepo)?.trim() || "Satwinder777/Satwinder777.github.io";
     ghBranch = localStorage.getItem(KEYS.ghBranch)?.trim() || "main";

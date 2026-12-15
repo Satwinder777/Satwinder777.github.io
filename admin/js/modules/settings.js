@@ -11,7 +11,7 @@ import {
   saveGithubStorageConfig,
   resetStorageConfig,
   testStorageConnectivity
-} from "../supabase.js?v=20261215_v07";
+} from "../supabase.js?v=20261215_v08";
 import { authService } from "../auth.js";
 import { ADMIN_CONFIG } from "../config.js";
 import { toast } from "../toast.js";
