@@ -72,7 +72,7 @@ export const FLUTTER_UPDATES_BLOGS = [
     "slug": "dart-3-8-null-aware-collection-elements-guide",
     "title": "Dart 3.8 Null-Aware Elements (?item): Cleaner Widget Lists and Payloads",
     "category": "Flutter",
-    "excerpt": "Replace verbose `if (x != null) x` collection patterns with Dart 3.8's crisp `?element` and `?key: ?value` syntax across widgets and JSON maps.",
+    "excerpt": "Replace verbose if (x != null) x collection patterns with Dart 3.8's crisp ?element and ?key: ?value syntax across widgets and JSON maps.",
     "tags": [
       "Dart 3.8",
       "Null Safety",
@@ -228,7 +228,7 @@ export const FLUTTER_UPDATES_BLOGS = [
     "slug": "flutter-android-java-17-declarative-gradle-migration",
     "title": "Modernizing Flutter Android Builds: Java 17 & Declarative Gradle Plugins DSL",
     "category": "Android Native",
-    "excerpt": "Fix annoying imperative plugin warnings, migrate `build.gradle` to Declarative Plugins DSL, and configure Java 17 cleanly for Android builds.",
+    "excerpt": "Fix annoying imperative plugin warnings, migrate build.gradle to Declarative Plugins DSL, and configure Java 17 cleanly for Android builds.",
     "tags": [
       "Android Native",
       "Java 17",
@@ -251,7 +251,7 @@ export const FLUTTER_UPDATES_BLOGS = [
     "slug": "dart-3-10-build-hooks-native-assets-ffi",
     "title": "Dart 3.10 Build Hooks & Native Assets: Cleaner C/C++ FFI Packaging",
     "category": "Android Native",
-    "excerpt": "Compile and bundle C/C++ shared libraries directly via `hook/build.dart` without brittle CMake/Xcode manual wiring across platforms.",
+    "excerpt": "Compile and bundle C/C++ shared libraries directly via hook/build.dart without brittle CMake/Xcode manual wiring across platforms.",
     "tags": [
       "Dart FFI",
       "Build Hooks",
@@ -389,7 +389,7 @@ export const FLUTTER_UPDATES_BLOGS = [
     "slug": "debugging-flutter-android-app-links-deep-link-validator",
     "title": "Fixing Broken Deep Links: Android App Links & Flutter DevTools Validator",
     "category": "Firebase & Backend",
-    "excerpt": "Audit SHA-256 fingerprints, `assetlinks.json`, and `apple-app-site-association` payloads effortlessly using Flutter DevTools Deep Link Validator.",
+    "excerpt": "Audit SHA-256 fingerprints, assetlinks.json, and apple-app-site-association payloads effortlessly using Flutter DevTools Deep Link Validator.",
     "tags": [
       "Deep Links",
       "App Links",

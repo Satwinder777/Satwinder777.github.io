@@ -19,7 +19,7 @@ import {
   limit,
 } from "./firebase.js";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v03";
-import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v01";
+import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v02";
 
 // ------------------------------------------------------------
 //  CMS error logging (inlined — GitHub Pages only ships portfolio.js
@@ -2596,7 +2596,7 @@ function polishBlogTitle(raw = "") {
 }
 
 function polishBlogExcerpt(raw = "", fallbackContent = "") {
-  let ex = String(raw || "").trim();
+  let ex = String(raw || "").replace(/`/g, "").trim();
   ex = ex.replace(/\s+\S*maintainable\s+Fl[a-z]*$/i, " maintainable Flutter architectures.");
   ex = ex.replace(/\s+\bclean\.{0,3}$/i, " clean mobile engineering.");
   if (ex && !/[.!?…]$/.test(ex)) ex += ".";
