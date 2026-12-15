@@ -17,6 +17,7 @@ let isInitialized = false;
 
 const SECTION_IDS = [
   "about",
+  "arsenal-container",
   "expertise",
   "experience",
   "projects",
@@ -25,6 +26,8 @@ const SECTION_IDS = [
   "feedback",
   "contact"
 ];
+
+const normalizeSectionKey = (id) => (id === "arsenal-container" ? "skills" : id);
 
 /**
  * Detect client environment (Device, Browser, OS, Referrer)
@@ -178,10 +181,13 @@ export function trackInteraction(feature, label = "", metadata = {}) {
 
   session.interactions = session.interactions || [];
   session.interactions.push(eventItem);
+  if (session.interactions.length > 500) {
+    session.interactions = session.interactions.slice(-500);
+  }
   session.totalInteractions = session.interactions.length;
 
   // Immediate debounce sync for high value conversions
-  if (["resume_download", "contact_submit", "feedback_submit", "project_view"].includes(feature)) {
+  if (["resume_download", "contact_submit", "feedback_submit", "project_view", "project_demo_click"].includes(feature)) {
     syncSessionToFirestore();
   }
 }
@@ -204,7 +210,7 @@ function initSectionObserver() {
     if (bestEntry && bestEntry.target && bestEntry.target.id) {
       const secId = bestEntry.target.id;
       if (SECTION_IDS.includes(secId)) {
-        currentVisibleSection = secId;
+        currentVisibleSection = normalizeSectionKey(secId);
       }
     }
   }, {
@@ -248,38 +254,42 @@ function initDwellTimer() {
  */
 function initInteractionListeners() {
   document.addEventListener("click", (e) => {
-    // 1. Project links / clicks
-    const projCard = e.target.closest("[data-project-card], .project-card, .featured-project-card");
-    if (projCard) {
-      const title = projCard.querySelector("h3, h4")?.textContent?.trim() || "Project";
-      trackInteraction("project_view", title);
-      return;
-    }
-
-    // Project external links
-    const projLink = e.target.closest("a[href*='github.com'], a[href*='play.google.com'], a[href*='apps.apple.com']");
+    // 1. Project external links (check BEFORE projCard so link clicks aren't swallowed)
+    const projLink = e.target.closest(".proj-link-tile, .proj-card a[href], #project-modal a[href]");
     if (projLink) {
       const label = projLink.getAttribute("aria-label") || projLink.textContent?.trim() || projLink.href;
       trackInteraction("project_demo_click", label);
       return;
     }
 
-    // 2. Skill chips
-    const chip = e.target.closest(".tech-chip, .skill-chip, [data-skill-chip]");
+    // 2. Project case study button or card clicks (matches portfolio.js .proj-card / .proj-open-detail)
+    const projBtn = e.target.closest(".proj-open-detail");
+    const projCard = e.target.closest(".proj-card, [data-project-id], [data-project], [data-project-card], .project-card, .featured-project-card");
+    if (projBtn || projCard) {
+      const title =
+        projCard?.dataset?.project ||
+        projCard?.querySelector(".proj-card__title, h3, h4")?.textContent?.trim() ||
+        "Project";
+      trackInteraction("project_view", title);
+      return;
+    }
+
+    // 3. Skill chips (matches portfolio.js .skill-tag / .proj-tech-chip)
+    const chip = e.target.closest(".skill-tag, [data-skill], .proj-tech-chip, .tech-chip, .skill-chip, [data-skill-chip]");
     if (chip) {
-      const label = chip.textContent?.trim() || "Skill Chip";
+      const label = chip.dataset?.skill || chip.textContent?.trim() || "Skill Chip";
       trackInteraction("skill_chip_click", label);
       return;
     }
 
-    // 3. Resume CTA
+    // 4. Resume CTA
     const resumeBtn = e.target.closest("a[href*='resume'], [data-resume-download], #resume-download-btn, #view-resume-btn, #floating-resume-btn");
     if (resumeBtn) {
       trackInteraction("resume_download", "Resume CTA Clicked");
       return;
     }
 
-    // 4. Social links
+    // 5. Social links
     const socialLink = e.target.closest("a[href*='linkedin.com'], a[href*='github.com'], a[href*='wa.me'], a[href^='mailto:']");
     if (socialLink) {
       const href = socialLink.href || "";
@@ -292,14 +302,15 @@ function initInteractionListeners() {
       return;
     }
 
-    // 5. Theme button
-    const themeBtn = e.target.closest(".theme-btn, [data-theme-switcher], .theme-switcher-btn");
+    // 6. Theme button (matches index.html .theme-opt)
+    const themeBtn = e.target.closest(".theme-opt, .theme-btn, [data-theme-switcher], .theme-switcher-btn");
     if (themeBtn) {
-      trackInteraction("theme_toggle", "Theme Switched");
+      const themeName = themeBtn.dataset?.themeValue || themeBtn.textContent?.trim() || "Theme Switched";
+      trackInteraction("theme_toggle", themeName);
       return;
     }
 
-    // 6. Navigation dock
+    // 7. Navigation dock
     const navLink = e.target.closest("a[data-section], a[href^='#']");
     if (navLink) {
       const targetSec = navLink.dataset.section || navLink.getAttribute("href")?.replace("#", "");
@@ -363,6 +374,7 @@ export function initPortfolioAnalytics() {
       ...env,
       sectionDwellTime: {
         about: 0,
+        skills: 0,
         expertise: 0,
         experience: 0,
         projects: 0,

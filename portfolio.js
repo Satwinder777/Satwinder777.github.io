@@ -18,7 +18,7 @@ import {
   orderBy,
   limit,
 } from "./firebase.js";
-import { initPortfolioAnalytics } from "./analytics-tracker.js";
+import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v03";
 
 // ------------------------------------------------------------
 //  CMS error logging (inlined — GitHub Pages only ships portfolio.js
@@ -2437,6 +2437,9 @@ function initFeedbackForm() {
       try {
         localStorage.setItem("feedback_last_sent", String(now));
       } catch (_) {}
+      if (window.__sxAnalytics?.track) {
+        window.__sxAnalytics.track("feedback_submit", data.type || "Signal");
+      }
       form.reset();
       document.getElementById("signal-type-grid")?.querySelectorAll(".signal-type-tile").forEach((c) => {
         c.classList.remove("is-active");
@@ -2885,6 +2888,9 @@ const initContactForm = () => {
         target: "Direct contact form inquiry",
         intentScore: 99
       });
+      if (window.__sxAnalytics?.track) {
+        window.__sxAnalytics.track("contact_submit", data.subject || "Inquiry");
+      }
       form.reset();
       updateCount();
       clearContactErrors();

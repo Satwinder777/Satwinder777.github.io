@@ -7,6 +7,7 @@ import {
   subscribeToAnalytics,
   getAnalyticsData,
   seedDemoAnalytics,
+  clearDemoAnalytics,
   clearAllAnalytics
 } from "../firebase-admin.js";
 import { toast } from "../toast.js";
@@ -31,8 +32,7 @@ export function renderAnalytics(container, state, appRouter) {
     upcoming: "Upcoming Roadmap Features",
     contributors: "Built With Great People",
     feedback: "Signal Feedback & Endorsements",
-    contact: "Get In Touch / Contact Form",
-    stats: "Quick Performance Metrics"
+    contact: "Get In Touch / Contact Form"
   };
 
   const SECTION_ICONS = {
@@ -44,8 +44,7 @@ export function renderAnalytics(container, state, appRouter) {
     upcoming: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>`,
     contributors: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>`,
     feedback: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`,
-    contact: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
-    stats: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
+    contact: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`
   };
 
   /**
@@ -147,7 +146,7 @@ export function renderAnalytics(container, state, appRouter) {
     const avgSessionSeconds = totalSessions > 0 ? Math.round(totalDwellSeconds / totalSessions) : 0;
 
     // Determine top most engaging section by dwell time
-    let topSectionKey = "projects";
+    let topSectionKey = null;
     let maxSectionDwell = 0;
     for (const [k, v] of Object.entries(sectionDwellTotals)) {
       if (v > maxSectionDwell) {
@@ -164,7 +163,7 @@ export function renderAnalytics(container, state, appRouter) {
       avgSessionSeconds,
       totalInteractionsCount,
       topSectionKey,
-      topSectionName: SECTION_NAMES[topSectionKey] || "Projects Grid",
+      topSectionName: topSectionKey ? (SECTION_NAMES[topSectionKey] || topSectionKey) : "No Dwell Data Yet",
       sectionDwellTotals,
       sectionInteractionTotals,
       actionCounts,
@@ -205,11 +204,14 @@ export function renderAnalytics(container, state, appRouter) {
 
     const filtered = filterSessions(rawSessions, currentTimeframe);
     const stats = computeAnalytics(filtered);
+    const syncErr = state.syncErrors?.analytics;
+    const demoCount = rawSessions.filter(s => s.isDemo === true).length;
+    const realCount = rawSessions.length - demoCount;
 
-    // Calculate percentage breakdown for new vs returning
-    const totalVis = Math.max(1, stats.newVisitorsCount + stats.returningVisitorsCount);
-    const newPercent = Math.round((stats.newVisitorsCount / totalVis) * 100);
-    const returningPercent = 100 - newPercent;
+    // Calculate percentage breakdown for new vs returning (0% when empty)
+    const totalVis = stats.newVisitorsCount + stats.returningVisitorsCount;
+    const newPercent = totalVis > 0 ? Math.round((stats.newVisitorsCount / totalVis) * 100) : 0;
+    const returningPercent = totalVis > 0 ? (100 - newPercent) : 0;
 
     // Timeframe counts for badge indicators
     const counts = {
@@ -252,6 +254,18 @@ export function renderAnalytics(container, state, appRouter) {
         </div>
 
         <!-- Timeframe Segmented Control & Sort Dropdown -->
+        ${syncErr ? `
+          <div class="card-box" style="margin-bottom: 18px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <span style="font-size: 0.88rem; color: var(--text-secondary);">🔐 Live Analytics stream blocked (${escapeHtml(syncErr)}). Connect your authorized Firebase Admin account to load real visitor sessions.</span>
+            ${!state.firebaseUser ? `<button class="btn btn-sm btn-primary" id="analytics-connect-cloud">Connect Cloud Sync</button>` : ""}
+          </div>
+        ` : ""}
+        ${demoCount > 0 ? `
+          <div class="card-box" style="margin-bottom: 18px; border: 1px solid rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <span style="font-size: 0.88rem; color: var(--text-secondary);">🧪 Showing <strong>${realCount} real</strong> session(s) + <strong>${demoCount} demo</strong> record(s). Remove demo records for 100% pure live telemetry.</span>
+            <button class="btn btn-sm btn-secondary" id="analytics-clear-demo-btn">Remove Demo Records</button>
+          </div>
+        ` : ""}
         <div class="analytics-filter-toolbar">
           <div class="timeframe-segmented-control" role="group" aria-label="Select Analytics Timeframe">
             <button class="tf-btn ${currentTimeframe === "today" ? "active" : ""}" data-tf="today">
@@ -459,7 +473,7 @@ export function renderAnalytics(container, state, appRouter) {
               </div>
               <div>
                 <h3>Feature Engagement Leaderboard</h3>
-                <p class="card-desc">Ranked comparison of all 10 portfolio features by user attention and direct interaction.</p>
+                <p class="card-desc">Ranked comparison of all ${Object.keys(SECTION_NAMES).length} portfolio sections by user attention and direct interaction.</p>
               </div>
             </div>
           </div>
@@ -605,6 +619,7 @@ export function renderAnalytics(container, state, appRouter) {
                           ${(s.visitorId || "G")[0].toUpperCase()}
                         </span>
                         <code class="visitor-id-tag">${escapeHtml((s.visitorId || s.sessionId || "guest").substring(0, 14))}</code>
+                        ${s.isDemo ? `<span class="badge badge-warning" style="font-size: 0.62rem; padding: 1px 5px; margin-left: 4px;">DEMO</span>` : ""}
                       </div>
                     </td>
                     <td>
@@ -1061,6 +1076,22 @@ export function renderAnalytics(container, state, appRouter) {
    * Bind DOM event listeners
    */
   function bindViewListeners() {
+    // Auth / Demo Cleanup banners
+    container.querySelector("#analytics-connect-cloud")?.addEventListener("click", () => {
+      appRouter?.showQuickFirebaseConnectModal?.();
+    });
+    container.querySelector("#analytics-clear-demo-btn")?.addEventListener("click", async () => {
+      try {
+        await clearDemoAnalytics();
+        rawSessions = await getAnalyticsData(300).catch(() => rawSessions.filter(s => !s.isDemo));
+        state.analytics = rawSessions;
+        toast.success("All demo analytics records removed! Showing pure live telemetry.");
+        renderView();
+      } catch (err) {
+        toast.error("Failed to remove demo records: " + err.message);
+      }
+    });
+
     // Timeframe segmented buttons
     container.querySelectorAll(".tf-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1099,10 +1130,15 @@ export function renderAnalytics(container, state, appRouter) {
       
       try {
         const count = await seedDemoAnalytics(35);
-        rawSessions = await getAnalyticsData(300);
+        try {
+          rawSessions = await getAnalyticsData(300);
+        } catch {
+          const raw = localStorage.getItem("sx_manual_demo_analytics");
+          rawSessions = raw ? JSON.parse(raw).map(d => ({ ...d, isDemo: true, startedAt: new Date(d.startedAt), updatedAt: new Date(d.updatedAt) })) : [];
+        }
         state.analytics = rawSessions;
         renderView();
-        toast.success(`⚡ Injected ${count} realistic visitor sessions! Telemetry and charts updated.`);
+        toast.success(`⚡ Injected ${count} local demo visitor sessions! Telemetry and charts updated.`);
       } catch (err) {
         toast.error("Failed to seed: " + err.message);
       } finally {
@@ -1144,6 +1180,7 @@ export function renderAnalytics(container, state, appRouter) {
           toast.success("Analytics records purged.");
         } catch (err) {
           toast.error("Failed to clear: " + err.message);
+          if (err.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
         }
       }
     });

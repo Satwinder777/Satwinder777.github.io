@@ -6,19 +6,18 @@
 import { authService } from "./auth.js?v=20261215_v02";
 import {
   auth,
-  getPortfolioData,
   subscribeToPortfolio,
   subscribeToFeedback,
   subscribeToInbox,
   subscribeToLogs,
   subscribeToAnalytics
-} from "./firebase-admin.js?v=20261215_v02";
+} from "./firebase-admin.js?v=20261215_v03";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { modal } from "./modal.js";
 import { toast } from "./toast.js";
 
-import { renderDashboard } from "./modules/dashboard.js?v=20261215_v02";
-import { renderAnalytics } from "./modules/analytics.js?v=20261215_v02";
+import { renderDashboard } from "./modules/dashboard.js?v=20261215_v03";
+import { renderAnalytics } from "./modules/analytics.js?v=20261215_v03";
 import { renderProfile } from "./modules/profile.js?v=20261215_v02";
 import { renderProjects } from "./modules/projects.js?v=20261215_v02";
 import { renderExperience } from "./modules/experience.js?v=20261215_v02";

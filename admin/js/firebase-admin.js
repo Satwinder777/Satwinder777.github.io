@@ -458,16 +458,24 @@ function generateRealisticSessionsList(count = 42) {
   return sessions;
 }
 
+const MANUAL_DEMO_KEY = "sx_manual_demo_analytics";
+const LEGACY_AUTO_DEMO_KEY = "sx_seeded_analytics";
+
 /**
- * Read explicitly seeded local demo analytics if any (never auto-generated on load)
+ * Read explicitly seeded local demo analytics if any (never auto-generated on load).
+ * Automatically purges the legacy auto-seeded localStorage key from older versions.
  */
 function getSeededDemoSessions() {
   try {
-    const raw = localStorage.getItem("sx_seeded_analytics");
+    if (localStorage.getItem(LEGACY_AUTO_DEMO_KEY)) {
+      localStorage.removeItem(LEGACY_AUTO_DEMO_KEY);
+    }
+    const raw = localStorage.getItem(MANUAL_DEMO_KEY);
     if (!raw) return [];
     const list = JSON.parse(raw);
     return Array.isArray(list) ? list.map(d => ({
       ...d,
+      isDemo: true,
       startedAt: d.startedAt ? new Date(d.startedAt) : new Date(),
       updatedAt: d.updatedAt ? new Date(d.updatedAt) : new Date()
     })) : [];
@@ -552,30 +560,53 @@ export async function getAnalyticsData(limitCount = 300) {
 }
 
 /**
- * Clear all analytics sessions
+ * Clear ONLY demo analytics sessions (local demo cache + any legacy isDemo docs in Firestore)
  */
-export async function clearAllAnalytics() {
+export async function clearDemoAnalytics() {
   try {
-    localStorage.removeItem("sx_seeded_analytics");
+    localStorage.removeItem(LEGACY_AUTO_DEMO_KEY);
+    localStorage.removeItem(MANUAL_DEMO_KEY);
+  } catch {}
+
+  if (!auth.currentUser) return 0;
+  try {
     const snap = await getDocs(analyticsColRef);
-    const promises = snap.docs.map(d => deleteDoc(d.ref));
-    await Promise.allSettled(promises);
-    return true;
+    const demoDocs = snap.docs.filter(d => d.data()?.isDemo === true);
+    await Promise.allSettled(demoDocs.map(d => deleteDoc(d.ref)));
+    return demoDocs.length;
   } catch (err) {
-    console.debug("[FirebaseAdmin] clearAllAnalytics notice:", err.message);
-    localStorage.removeItem("sx_seeded_analytics");
-    return true;
+    console.warn("[FirebaseAdmin] clearDemoAnalytics Firestore notice:", err.message);
+    return 0;
   }
 }
 
 /**
- * Seed realistic telemetry demo data to populate charts immediately
+ * Clear all analytics sessions
+ */
+export async function clearAllAnalytics() {
+  try {
+    localStorage.removeItem(LEGACY_AUTO_DEMO_KEY);
+    localStorage.removeItem(MANUAL_DEMO_KEY);
+  } catch {}
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to clear Firestore analytics.");
+    err.code = "auth-required";
+    throw err;
+  }
+  const snap = await getDocs(analyticsColRef);
+  const promises = snap.docs.map(d => deleteDoc(d.ref));
+  await Promise.all(promises);
+  return true;
+}
+
+/**
+ * Seed realistic telemetry demo data locally for UI preview (never pollutes live Firestore)
  */
 export async function seedDemoAnalytics(count = 35) {
   const newSessions = generateRealisticSessionsList(count);
   let existing = [];
   try {
-    const raw = localStorage.getItem("sx_seeded_analytics");
+    const raw = localStorage.getItem(MANUAL_DEMO_KEY);
     if (raw) existing = JSON.parse(raw);
   } catch {}
 
@@ -583,21 +614,8 @@ export async function seedDemoAnalytics(count = 35) {
   const trimmed = merged.slice(0, 250);
 
   try {
-    localStorage.setItem("sx_seeded_analytics", JSON.stringify(trimmed));
+    localStorage.setItem(MANUAL_DEMO_KEY, JSON.stringify(trimmed));
   } catch {}
-
-  // Sync sample to Firestore non-blocking
-  const firestorePromises = [];
-  for (const s of newSessions.slice(0, 15)) {
-    try {
-      firestorePromises.push(setDoc(doc(analyticsColRef, s.sessionId), {
-        ...s,
-        startedAt: new Date(s.startedAt),
-        updatedAt: new Date(s.updatedAt)
-      }));
-    } catch {}
-  }
-  Promise.allSettled(firestorePromises).catch(() => {});
 
   return newSessions.length;
 }
