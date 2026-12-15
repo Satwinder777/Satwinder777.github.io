@@ -3,7 +3,7 @@
 //  Main Application Orchestrator, Router & Real-Time Sync
 // ============================================================
 
-import { authService } from "./auth.js?v=20261215_v01";
+import { authService } from "./auth.js?v=20261215_v02";
 import {
   auth,
   getPortfolioData,
@@ -12,24 +12,24 @@ import {
   subscribeToInbox,
   subscribeToLogs,
   subscribeToAnalytics
-} from "./firebase-admin.js?v=20261215_v01";
+} from "./firebase-admin.js?v=20261215_v02";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { modal } from "./modal.js";
 import { toast } from "./toast.js";
 
-import { renderDashboard } from "./modules/dashboard.js?v=20261215_v01";
-import { renderAnalytics } from "./modules/analytics.js?v=20261215_v01";
-import { renderProfile } from "./modules/profile.js?v=20261215_v01";
-import { renderProjects } from "./modules/projects.js?v=20261215_v01";
-import { renderExperience } from "./modules/experience.js?v=20261215_v01";
-import { renderSkills } from "./modules/skills.js?v=20261215_v01";
-import { renderFeedback } from "./modules/feedback.js?v=20261215_v01";
-import { renderInbox } from "./modules/inbox.js?v=20261215_v01";
-import { renderContributors } from "./modules/contributors.js?v=20261215_v01";
-import { renderSiteContent } from "./modules/site-content.js?v=20261215_v01";
-import { renderResume } from "./modules/resume.js?v=20261215_v01";
-import { renderLogs } from "./modules/logs.js?v=20261215_v01";
-import { renderSettings } from "./modules/settings.js?v=20261215_v01";
+import { renderDashboard } from "./modules/dashboard.js?v=20261215_v02";
+import { renderAnalytics } from "./modules/analytics.js?v=20261215_v02";
+import { renderProfile } from "./modules/profile.js?v=20261215_v02";
+import { renderProjects } from "./modules/projects.js?v=20261215_v02";
+import { renderExperience } from "./modules/experience.js?v=20261215_v02";
+import { renderSkills } from "./modules/skills.js?v=20261215_v02";
+import { renderFeedback } from "./modules/feedback.js?v=20261215_v02";
+import { renderInbox } from "./modules/inbox.js?v=20261215_v02";
+import { renderContributors } from "./modules/contributors.js?v=20261215_v02";
+import { renderSiteContent } from "./modules/site-content.js?v=20261215_v02";
+import { renderResume } from "./modules/resume.js?v=20261215_v02";
+import { renderLogs } from "./modules/logs.js?v=20261215_v02";
+import { renderSettings } from "./modules/settings.js?v=20261215_v02";
 
 class AdminApp {
   constructor() {

@@ -1631,6 +1631,7 @@ function renderResume(url, show) {
   const localCv = "/assets/Satwinder-Singh-Flutter-Developer-CV.pdf";
   const targetUrl = safeRemote || localCv;
   btn.href = targetUrl;
+  btn.dataset.resumeReachable = "unknown";
   if (safeRemote) {
     btn.removeAttribute("download");
     btn.setAttribute("target", "_blank");
@@ -1640,6 +1641,24 @@ function renderResume(url, show) {
     btn.removeAttribute("target");
   }
   btn.style.display = show === false ? "none" : "";
+
+  // Verify reachability asynchronously so visitors never hit a dead DNS/404 page
+  if (show !== false) {
+    fetch(targetUrl, { method: "HEAD" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        btn.dataset.resumeReachable = "1";
+        btn.title = "Download / View CV (PDF)";
+      })
+      .catch(() => {
+        btn.dataset.resumeReachable = "0";
+        btn.href = "#contact";
+        btn.removeAttribute("download");
+        btn.removeAttribute("target");
+        btn.title = "Request latest CV PDF via Contact";
+      });
+  }
+
   if (!btn.dataset.sigTracked) {
     btn.dataset.sigTracked = "1";
     btn.addEventListener("click", () => {

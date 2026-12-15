@@ -7,7 +7,7 @@ import { updatePortfolioField } from "../firebase-admin.js";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
-export function renderContributors(container, state) {
+export function renderContributors(container, state, appRouter) {
   const portfolio = state.portfolio || {};
   let section = portfolio.contributorsSection || {
     enabled: true,
@@ -142,7 +142,7 @@ export function renderContributors(container, state) {
                 <!-- Avatar with Glowing Halo Ring -->
                 <div class="contrib-avatar-halo" style="--halo-color: ${getHaloColor(idx)};">
                   ${c.avatarUrl ? `
-                    <img src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" class="contrib-avatar-img" onerror="this.onerror=null; this.src='../favicon.ico';">
+                    <img src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.name)}" class="contrib-avatar-img" onerror="this.onerror=null; this.src='../assets/brand-logo.png';">
                   ` : `
                     <div class="contrib-avatar-circle" style="background: ${getAvatarGradient(idx)};">
                       ${escapeHtml(getDualInitials(c.name))}
@@ -331,6 +331,7 @@ export function renderContributors(container, state) {
       renderView();
     } catch (e) {
       toast.error("Failed to save: " + e.message);
+      if (e.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
     }
   };
 

@@ -69,6 +69,22 @@ export function renderProfile(container, state, appRouter) {
   };
   socialLinks = defaultSocials;
 
+  const resolvePreviewImage = (rawUrl, kind) => {
+    const u = String(rawUrl || "").trim();
+    if (kind === "avatar") {
+      if (!u || u.includes("ieusksnnaxhdyfqbzmdf.supabase.co/storage/v1/object/public/profile-images/avatar_1780140138445.jpg")) {
+        return "../assets/profile-images/profile-avatar-256.jpg";
+      }
+      return u;
+    }
+    if (u.includes("ieusksnnaxhdyfqbzmdf.supabase.co/storage/v1/object/public/profile-images/site_logo_1783095151526.jpg")) {
+      return "../assets/profile-images/site-logo-256.jpg";
+    }
+    return u;
+  };
+  const avatarPreviewSrc = resolvePreviewImage(profile.avatarUrl, "avatar");
+  const logoPreviewSrc = resolvePreviewImage(profile.logoUrl, "logo");
+
   container.innerHTML = `
     <div class="view-header">
       <div>
@@ -193,7 +209,7 @@ export function renderProfile(container, state, appRouter) {
             <div class="media-asset-label">Profile Avatar / Memoji</div>
             <div class="avatar-hero-card">
               <div class="avatar-frame-wrap" id="avatar-frame">
-                <img id="avatar-img-preview" src="${escapeHtml(profile.avatarUrl || "../assets/avatar.png")}" alt="Profile Avatar" class="avatar-img-view" onerror="this.src='https://ui-avatars.com/api/?name=Satwinder+Singh&background=00d9ff&color=050814&bold=true'">
+                <img id="avatar-img-preview" src="${escapeHtml(avatarPreviewSrc)}" alt="Profile Avatar" class="avatar-img-view" onerror="this.onerror=null; this.src='../assets/profile-images/profile-avatar-256.jpg';">
                 <div class="avatar-upload-overlay" id="btn-trigger-avatar-upload" title="Upload new photo / Memoji">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                   <span>Upload</span>
@@ -226,8 +242,8 @@ export function renderProfile(container, state, appRouter) {
             <div class="media-asset-label">Brand Mark / Site Logo</div>
             <div class="logo-hero-card">
               <div class="logo-frame-wrap" id="logo-frame">
-                <img id="logo-img-preview" src="${escapeHtml(profile.logoUrl || "")}" alt="Brand Logo" class="logo-img-view" onerror="this.style.display='none'; document.getElementById('logo-placeholder').style.display='flex';">
-                <div class="logo-placeholder" id="logo-placeholder" style="${profile.logoUrl ? "display:none;" : "display:flex;"}">SX</div>
+                <img id="logo-img-preview" src="${escapeHtml(logoPreviewSrc)}" alt="Brand Logo" class="logo-img-view" onerror="this.onerror=null; this.src='../assets/brand-logo.png';">
+                <div class="logo-placeholder" id="logo-placeholder" style="${logoPreviewSrc ? "display:none;" : "display:flex;"}">SX</div>
               </div>
               <div class="avatar-asset-details">
                 <div class="avatar-asset-title">Nav Brand Mark</div>

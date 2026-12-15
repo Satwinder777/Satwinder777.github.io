@@ -9,7 +9,7 @@ import { PROJECT_CATEGORIES } from "../config.js";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
-export function renderProjects(container, state) {
+export function renderProjects(container, state, appRouter) {
   const portfolio = state.portfolio || {};
   let projects = Array.isArray(portfolio.projects) ? [...portfolio.projects] : [];
   let filterCategory = "all";
@@ -77,7 +77,7 @@ export function renderProjects(container, state) {
                 <!-- Thumbnail Box -->
                 <div class="project-thumb-box">
                   ${proj.thumbnailUrl ? `
-                    <img src="${escapeHtml(proj.thumbnailUrl)}" alt="${escapeHtml(proj.name)}" class="proj-thumb-img" loading="lazy" onerror="this.onerror=null; this.src='../favicon.ico';">
+                    <img src="${escapeHtml(proj.thumbnailUrl)}" alt="${escapeHtml(proj.name)}" class="proj-thumb-img" loading="lazy" onerror="this.onerror=null; this.src='../assets/brand-logo.png';">
                   ` : `
                     <div class="thumb-placeholder">
                       <span class="thumb-letter">${escapeHtml(proj.name.charAt(0) || "P")}</span>
@@ -313,6 +313,7 @@ export function renderProjects(container, state) {
       renderView();
     } catch (e) {
       toast.error("Failed to save projects: " + e.message);
+      if (e.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
     }
   };
 
@@ -518,7 +519,7 @@ export function renderProjects(container, state) {
       modalEl.querySelector("#ai-preview-desc").textContent = generatedData.shortDesc;
       modalEl.querySelector("#ai-preview-case").textContent = generatedData.longDesc;
       modalEl.querySelector("#ai-preview-thumb").innerHTML = `
-        <img src="${generatedData.thumbnailUrl}" alt="${escapeHtml(generatedData.name)}" onerror="this.src='../favicon.ico';">
+        <img src="${generatedData.thumbnailUrl}" alt="${escapeHtml(generatedData.name)}" onerror="this.src='../assets/brand-logo.png';">
       `;
       modalEl.querySelector("#ai-preview-tech").innerHTML = generatedData.technologies.map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("");
 

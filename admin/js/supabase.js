@@ -27,16 +27,22 @@ export async function uploadToSupabase(file, bucket = "profile-images", path = n
   const cleanPath = path || `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
   const uploadUrl = `${SUPABASE_CONFIG.url}/storage/v1/object/${bucket}/${cleanPath}`;
 
-  const res = await fetch(uploadUrl, {
-    method: "POST",
-    headers: {
-      "apikey": SUPABASE_CONFIG.anonKey,
-      "Authorization": `Bearer ${SUPABASE_CONFIG.anonKey}`,
-      "Content-Type": file.type || "image/jpeg",
-      "x-upsert": "true"
-    },
-    body: file
-  });
+  let res;
+  try {
+    res = await fetch(uploadUrl, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_CONFIG.anonKey,
+        "Authorization": `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        "Content-Type": file.type || "image/jpeg",
+        "x-upsert": "true"
+      },
+      body: file
+    });
+  } catch (netErr) {
+    console.error("[Supabase Storage] Network/DNS error:", netErr);
+    throw new Error(`Supabase storage host (${new URL(SUPABASE_CONFIG.url).hostname}) is unreachable or paused. Paste a public asset URL directly or update SUPABASE_CONFIG.`);
+  }
 
   if (!res.ok) {
     const errText = await res.text();

@@ -152,6 +152,11 @@ export function subscribeToFeedback(onData, onError) {
 }
 
 export async function updateFeedbackItem(id, updates = {}) {
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to moderate feedback.");
+    err.code = "auth-required";
+    throw err;
+  }
   try {
     const ref = doc(db, ADMIN_CONFIG.feedbackSubmissionsCollection, id);
     const payload = {
@@ -170,6 +175,11 @@ export async function updateFeedbackItem(id, updates = {}) {
 }
 
 export async function deleteFeedbackItem(id) {
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to delete feedback.");
+    err.code = "auth-required";
+    throw err;
+  }
   try {
     const ref = doc(db, ADMIN_CONFIG.feedbackSubmissionsCollection, id);
     await deleteDoc(ref);
@@ -212,6 +222,11 @@ export function subscribeToInbox(onData, onError) {
 }
 
 export async function updateContactStatus(id, { isRead, isArchived, isStarred }) {
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to update inquiries.");
+    err.code = "auth-required";
+    throw err;
+  }
   try {
     const ref = doc(db, ADMIN_CONFIG.contactSubmissionsCollection, id);
     const updates = {};
@@ -227,6 +242,11 @@ export async function updateContactStatus(id, { isRead, isArchived, isStarred })
 }
 
 export async function deleteContactSubmission(id) {
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to delete inquiries.");
+    err.code = "auth-required";
+    throw err;
+  }
   try {
     const ref = doc(db, ADMIN_CONFIG.contactSubmissionsCollection, id);
     await deleteDoc(ref);
@@ -269,6 +289,7 @@ export function subscribeToLogs(onData, onError) {
 }
 
 export async function markLogRead(id) {
+  if (!auth.currentUser) return false;
   try {
     const ref = doc(db, ADMIN_CONFIG.cmsLogsCollection, id);
     await updateDoc(ref, { read: true });
@@ -279,7 +300,48 @@ export async function markLogRead(id) {
   }
 }
 
+export async function deleteLogItem(id) {
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to delete logs.");
+    err.code = "auth-required";
+    throw err;
+  }
+  try {
+    const ref = doc(db, ADMIN_CONFIG.cmsLogsCollection, id);
+    await deleteDoc(ref);
+    return true;
+  } catch (err) {
+    console.error("[FirebaseAdmin] deleteLogItem error:", err);
+    throw err;
+  }
+}
+
+export async function clearErrorLogs() {
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to clear error logs.");
+    err.code = "auth-required";
+    throw err;
+  }
+  try {
+    const snap = await getDocs(cmsLogsColRef);
+    const errorDocs = snap.docs.filter(d => {
+      const lvl = (d.data().level || "").toLowerCase();
+      return lvl === "error" || lvl === "fatal";
+    });
+    await Promise.all(errorDocs.map(d => deleteDoc(d.ref)));
+    return errorDocs.length;
+  } catch (err) {
+    console.error("[FirebaseAdmin] clearErrorLogs error:", err);
+    throw err;
+  }
+}
+
 export async function clearAllLogs() {
+  if (!auth.currentUser) {
+    const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to clear logs.");
+    err.code = "auth-required";
+    throw err;
+  }
   try {
     const snap = await getDocs(cmsLogsColRef);
     const promises = snap.docs.map(d => deleteDoc(d.ref));

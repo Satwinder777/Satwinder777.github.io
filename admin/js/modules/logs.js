@@ -3,7 +3,7 @@
 //  Real-Time Telemetry & Client Error Stream Diagnostics
 // ============================================================
 
-import { clearAllLogs, markLogRead } from "../firebase-admin.js";
+import { clearAllLogs, clearErrorLogs, deleteLogItem, markLogRead } from "../firebase-admin.js";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
@@ -44,6 +44,9 @@ export function renderLogs(container, state, appRouter) {
           <button class="btn btn-secondary" id="btn-simulate-log" title="Generate test error log for verification">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
             Simulate Diagnostic Log
+          </button>
+          <button class="btn btn-secondary" id="clear-errors-btn" ${errorCount === 0 ? "disabled" : ""} title="Clear only error/fatal logs and keep recruiter & info telemetry">
+            Clear Errors (${errorCount})
           </button>
           <button class="btn btn-danger-ghost" id="clear-logs-btn" ${logs.length === 0 ? "disabled" : ""}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
@@ -150,10 +153,13 @@ export function renderLogs(container, state, appRouter) {
                         ${formatDate(item.createdAt)}
                       </span>
                     </div>
-                    <div class="log-actions">
+                    <div class="log-actions" style="display: flex; gap: 6px; align-items: center;">
                       <button class="btn btn-sm btn-secondary inspect-log-btn" data-id="${item.id}">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         Inspect Details
+                      </button>
+                      <button class="btn-icon del-log-btn" data-id="${item.id}" title="Delete Log Entry">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                       </button>
                     </div>
                   </div>
@@ -212,6 +218,51 @@ export function renderLogs(container, state, appRouter) {
         const item = logs.find(l => l.id === id);
         if (item) openLogInspector(item);
       });
+    });
+
+    // Delete individual log
+    container.querySelectorAll(".del-log-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.id;
+        try {
+          if (!String(id).startsWith("sim-")) {
+            await deleteLogItem(id);
+          }
+          logs = logs.filter(l => l.id !== id);
+          state.logs = logs;
+          appRouter?.refreshBadges?.();
+          toast.success("Log entry deleted.");
+          renderView();
+        } catch (e) {
+          toast.error("Failed to delete log: " + e.message);
+          if (e.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
+        }
+      });
+    });
+
+    // Clear Errors Only
+    container.querySelector("#clear-errors-btn")?.addEventListener("click", async () => {
+      const ok = await modal.confirm({
+        title: "Clear Error Logs Only?",
+        message: "This will delete all ERROR/FATAL entries from Firestore while keeping your INFO & Recruiter Intent telemetry intact.",
+        confirmText: "Clear Errors",
+        isDanger: true
+      });
+      if (!ok) return;
+      try {
+        await clearErrorLogs();
+        logs = logs.filter(l => {
+          const lvl = (l.level || "").toLowerCase();
+          return lvl !== "error" && lvl !== "fatal";
+        });
+        state.logs = logs;
+        appRouter?.refreshBadges?.();
+        toast.success("Error logs cleared!");
+        renderView();
+      } catch (e) {
+        toast.error("Failed to clear errors: " + e.message);
+        if (e.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
+      }
     });
 
     // Simulate Log Helper

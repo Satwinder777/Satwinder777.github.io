@@ -45,11 +45,49 @@ const TEMPLATE_METAS = {
   }
 };
 
-export function renderResume(container, state) {
+export function renderResume(container, state, appRouter) {
   const portfolio = state.portfolio || {};
   let resumeUrl = portfolio.resumeUrl || "";
   let showResume = portfolio.showResume !== false;
   let liveTemplateId = portfolio.liveResumeTemplateId || "template_minimal_dark";
+  let urlProbeStatus = resumeUrl ? "checking" : "empty"; // 'empty' | 'checking' | 'ok' | 'unreachable'
+
+  const probeResumeUrl = async (targetUrl) => {
+    if (!targetUrl || !targetUrl.startsWith("http")) {
+      urlProbeStatus = targetUrl ? "ok" : "empty";
+      return;
+    }
+    urlProbeStatus = "checking";
+    try {
+      const r = await fetch(targetUrl, { method: "HEAD" });
+      urlProbeStatus = r.ok ? "ok" : "unreachable";
+    } catch {
+      urlProbeStatus = "unreachable";
+    }
+    const dot = container.querySelector(".url-status-badge .status-pulse-dot");
+    const txt = container.querySelector("#url-status-text");
+    const pill = container.querySelector("#sync-pill-storage");
+    const sub = container.querySelector("#sync-storage-sub");
+    if (dot) dot.style.background = urlProbeStatus === "ok" ? "#10b981" : (urlProbeStatus === "unreachable" ? "#ef4444" : "#f59e0b");
+    if (txt) {
+      txt.textContent = urlProbeStatus === "ok"
+        ? "Endpoint Verified • Publicly Reachable (HTTP 200)"
+        : (urlProbeStatus === "unreachable"
+            ? "Endpoint Unreachable (DNS/404) — Upload or paste a working PDF URL"
+            : "Checking PDF endpoint...");
+    }
+    if (pill) {
+      pill.className = `sync-mini-pill ${urlProbeStatus === "ok" ? "pill-green" : (urlProbeStatus === "unreachable" ? "pill-red" : "pill-amber")}`;
+      pill.textContent = urlProbeStatus === "ok" ? "HTTP 200 OK" : (urlProbeStatus === "unreachable" ? "Unreachable" : "Checking...");
+    }
+    if (sub) {
+      sub.textContent = urlProbeStatus === "ok"
+        ? "Public PDF URL verified reachable from browser."
+        : (urlProbeStatus === "unreachable"
+            ? "Current URL failed reachability check (host unreachable or missing). Update URL and Save."
+            : "Verifying PDF endpoint reachability...");
+    }
+  };
 
   const renderView = () => {
     const activeTpl = TEMPLATE_METAS[liveTemplateId] || TEMPLATE_METAS.template_minimal_dark;
@@ -119,8 +157,8 @@ export function renderResume(container, state) {
 
                 <div class="resume-url-meta-row">
                   <div class="url-status-badge">
-                    <span class="status-pulse-dot" style="background: ${resumeUrl ? "#10b981" : "#f59e0b"};"></span>
-                    <span id="url-status-text">${resumeUrl ? "Cloud Storage Connected • Publicly Accessible" : "No PDF Linked Yet — Upload or paste a URL above"}</span>
+                    <span class="status-pulse-dot" style="background: ${resumeUrl ? "#f59e0b" : "#64748b"};"></span>
+                    <span id="url-status-text">${resumeUrl ? "Checking PDF endpoint reachability..." : "No PDF Linked Yet — Upload or paste a URL above"}</span>
                   </div>
                   <div class="quick-link-actions" id="quick-link-actions-pod">
                     ${resumeUrl ? `
@@ -283,13 +321,13 @@ export function renderResume(container, state) {
               </div>
               <div class="sync-item-info">
                 <div class="sync-item-title-row">
-                  <strong>Supabase Storage Endpoint</strong>
-                  <span class="sync-mini-pill ${resumeUrl ? "pill-green" : "pill-amber"}" id="sync-pill-storage">
-                    ${resumeUrl ? "URL Configured" : "Awaiting PDF"}
+                  <strong>PDF Storage Endpoint</strong>
+                  <span class="sync-mini-pill ${resumeUrl ? "pill-amber" : "pill-amber"}" id="sync-pill-storage">
+                    ${resumeUrl ? "Checking..." : "Awaiting PDF"}
                   </span>
                 </div>
-                <p class="sync-item-sub">
-                  ${resumeUrl ? "Public bucket `resume` URL set. Click the link to verify the file is reachable." : "Upload a resume PDF to connect storage bucket."}
+                <p class="sync-item-sub" id="sync-storage-sub">
+                  ${resumeUrl ? "Verifying configured PDF URL reachability..." : "Upload a resume PDF or paste a public URL."}
                 </p>
               </div>
             </div>
@@ -456,12 +494,17 @@ export function renderResume(container, state) {
         renderView();
       } catch (e) {
         toast.error("Failed to save resume settings: " + e.message);
+        if (e.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
         if (saveBtn) {
           saveBtn.disabled = false;
           saveBtn.innerHTML = origHtml;
         }
       }
     });
+
+    if (resumeUrl) {
+      probeResumeUrl(resumeUrl);
+    }
   };
 
   renderView();
