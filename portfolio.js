@@ -18,7 +18,7 @@ import {
   orderBy,
   limit,
 } from "./firebase.js";
-import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v03";
+import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v04";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
 
 // ------------------------------------------------------------
@@ -1542,9 +1542,11 @@ const initProjectShowcase = () => {
     if (e.key === "Tab") {
       const activeDialog = $("contact-nudge")?.classList.contains("is-open")
         ? $("contact-nudge")
-        : $("project-modal")?.classList.contains("is-open")
-          ? $("project-modal")
-          : null;
+        : $("achievement-modal")?.classList.contains("is-open")
+          ? $("achievement-modal")
+          : $("project-modal")?.classList.contains("is-open")
+            ? $("project-modal")
+            : null;
       if (!activeDialog) return;
       const focusable = Array.from(activeDialog.querySelectorAll(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -1564,6 +1566,10 @@ const initProjectShowcase = () => {
     if (e.key !== "Escape") return;
     if ($("contact-nudge")?.classList.contains("is-open")) {
       closeContactNudge("next-study");
+      return;
+    }
+    if ($("achievement-modal")?.classList.contains("is-open")) {
+      closeAchievementModal();
       return;
     }
     closeProjectModal();
@@ -2526,6 +2532,7 @@ function renderSectionVisibility(visibility = {}) {
     expertise:    { id: "expertise",    nav: '[data-section="expertise"]' },
     experience:   { id: "experience",   nav: '[data-section="experience"]' },
     projects:     { id: "projects",     nav: '[data-section="projects"]' },
+    achievements: { id: "achievements", nav: '[data-section="achievements"]' },
     contributors: { id: "contributors", nav: '[data-section="contributors"]' },
     upcoming:     { id: "upcoming",     nav: '[data-section="upcoming"]' },
     feedback:     { id: "feedback",     nav: '[data-section="feedback"]' },
@@ -2604,6 +2611,312 @@ function polishBlogExcerpt(raw = "", fallbackContent = "") {
   return ex;
 }
 
+const ACHIEVEMENT_TYPE_ICONS = {
+  Competition: "🏆",
+  Hackathon: "⚡",
+  Certificate: "🎓",
+  Award: "🥇",
+  Speaker: "🎤",
+  Recognition: "✨"
+};
+
+let _achievementsList = [];
+let _achievementsById = new Map();
+let _achActiveFilter = "all";
+let _achUiReady = false;
+let _achModalTrigger = null;
+
+function resolveAchievementAsset(raw = "") {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (s.startsWith("../assets/")) return "/" + s.slice(3);
+  if (s.startsWith("/assets/")) return s;
+  return safeHttpUrl(s) || "";
+}
+
+function openAchievementModal(id) {
+  const item = _achievementsById.get(id);
+  const modal = $("achievement-modal");
+  const body = $("achievement-modal-body");
+  if (!item || !modal || !body) return;
+
+  const activeEl = document.activeElement;
+  _achModalTrigger = activeEl?.closest?.("button, a, .ach-card__media") ? activeEl : null;
+
+  const type = item.type || "Certificate";
+  const icon = ACHIEVEMENT_TYPE_ICONS[type] || "🏆";
+  const proofUrl = resolveAchievementAsset(item.certificateImageUrl);
+  const verifyUrl = safeHttpUrl(item.credentialUrl || "");
+  const isPdf = /\.pdf(\?|#|$)/i.test(proofUrl);
+  const storyParagraphs = String(item.story || item.summary || "")
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  body.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:1.1rem;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;">
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-gray-200 border border-white/15">${esc(icon)} ${esc(type)}</span>
+        ${item.position ? `<span class="ach-rank-badge">${esc(item.position)}</span>` : ""}
+        ${item.category ? `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/25">${esc(item.category)}</span>` : ""}
+      </div>
+
+      <div>
+        <h2 id="achievement-modal-title" class="text-2xl md:text-3xl font-display font-bold text-white leading-tight mb-2">${esc(item.title)}</h2>
+        <p class="text-sm text-gray-400">
+          <strong class="text-gray-200">${esc(item.issuer || "Organization")}</strong>
+          ${item.date ? ` &bull; ${esc(item.date)}` : ""}
+          ${item.credentialId ? ` &bull; <span class="font-mono text-xs text-accent-cyan">ID: ${esc(item.credentialId)}</span>` : ""}
+        </p>
+      </div>
+
+      ${proofUrl ? (isPdf ? `
+        <div class="p-5 rounded-2xl border border-accent-cyan/30 bg-accent-cyan/10 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="font-semibold text-white">📄 PDF Certificate / Official Document</p>
+            <p class="text-xs text-gray-300 mt-1">Open the original uploaded PDF certificate in full screen.</p>
+          </div>
+          <a href="${esc(proofUrl)}" target="_blank" rel="noopener noreferrer" class="site-nav__cta interactive">Open PDF Certificate &rarr;</a>
+        </div>
+      ` : `
+        <div class="ach-modal__proof">
+          <a href="${esc(proofUrl)}" target="_blank" rel="noopener noreferrer" title="Click to open full-resolution certificate">
+            <img src="${esc(proofUrl)}" alt="${esc(item.title)} Certificate Proof" loading="lazy">
+          </a>
+        </div>
+      `) : ""}
+
+      ${item.summary ? `
+        <div class="p-4 rounded-xl border border-white/10 bg-white/5 text-sm text-gray-200 leading-relaxed">
+          ${esc(item.summary)}
+        </div>
+      ` : ""}
+
+      ${storyParagraphs.length ? `
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-accent-cyan">Competition / Achievement Walkthrough</h3>
+          ${storyParagraphs.map((para) => `<p class="text-sm md:text-base text-gray-300 leading-relaxed" style="white-space:pre-line;">${esc(para)}</p>`).join("")}
+        </div>
+      ` : ""}
+
+      ${(item.skills || []).length ? `
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2.5">Tech &amp; Skills Demonstrated</h3>
+          <div class="flex flex-wrap gap-2">
+            ${item.skills.map((sk) => `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-gray-200 border border-white/10">${esc(sk)}</span>`).join("")}
+          </div>
+        </div>
+      ` : ""}
+
+      <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
+        ${verifyUrl ? `
+          <a href="${esc(verifyUrl)}" target="_blank" rel="noopener noreferrer" class="site-nav__cta interactive">
+            <span>Verify Official Credential</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        ` : ""}
+        ${proofUrl ? `
+          <a href="${esc(proofUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full border border-white/20 text-sm font-semibold text-gray-200 hover:bg-white/10 transition-all interactive">
+            Open Proof in New Tab &rarr;
+          </a>
+        ` : ""}
+      </div>
+    </div>
+  `;
+
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden", "false");
+  modal.querySelector("button[data-ach-close]")?.focus();
+  document.body.style.overflow = "hidden";
+  refreshUi();
+
+  trackRecruiterSignal("achievement_opened", {
+    target: item.title || id,
+    category: item.type || "Achievement",
+    intentScore: 82
+  });
+}
+
+function closeAchievementModal() {
+  const modal = $("achievement-modal");
+  if (!modal) return;
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  if (_achModalTrigger?.isConnected) _achModalTrigger.focus();
+  _achModalTrigger = null;
+}
+
+function initAchievementsUi() {
+  if (_achUiReady) return;
+  _achUiReady = true;
+
+  const container = $("achievements-container");
+  container?.addEventListener("click", (e) => {
+    const trigger = e.target.closest?.("[data-ach-open]");
+    if (trigger?.dataset?.achOpen) {
+      e.preventDefault();
+      openAchievementModal(trigger.dataset.achOpen);
+    }
+  });
+
+  container?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const trigger = e.target.closest?.(".ach-card__media[data-ach-open]");
+    if (trigger?.dataset?.achOpen) {
+      e.preventDefault();
+      openAchievementModal(trigger.dataset.achOpen);
+    }
+  });
+
+  $("achievements-filters")?.addEventListener("click", (e) => {
+    const pill = e.target.closest?.("[data-ach-filter]");
+    if (!pill) return;
+    _achActiveFilter = pill.dataset.achFilter || "all";
+    drawAchievementsGrid();
+  });
+
+  const modal = $("achievement-modal");
+  modal?.querySelectorAll("[data-ach-close]").forEach((btn) => {
+    btn.addEventListener("click", closeAchievementModal);
+  });
+}
+
+function drawAchievementsGrid() {
+  const wrap = $("achievements-container");
+  const filterWrap = $("achievements-filters");
+  if (!wrap) return;
+
+  if (filterWrap && filterWrap.style.display !== "none") {
+    const types = Array.from(new Set(_achievementsList.map((a) => a.type || "Certificate")));
+    if (types.length > 1) {
+      const counts = _achievementsList.reduce((acc, a) => {
+        const t = a.type || "Certificate";
+        acc[t] = (acc[t] || 0) + 1;
+        return acc;
+      }, {});
+      filterWrap.innerHTML = [
+        `<button type="button" class="ach-filter-pill interactive ${_achActiveFilter === "all" ? "is-active" : ""}" data-ach-filter="all">All (${_achievementsList.length})</button>`,
+        ...types.map((t) => `<button type="button" class="ach-filter-pill interactive ${_achActiveFilter === t ? "is-active" : ""}" data-ach-filter="${esc(t)}">${esc(ACHIEVEMENT_TYPE_ICONS[t] || "🏅")} ${esc(t)} (${counts[t] || 0})</button>`)
+      ].join("");
+    } else {
+      filterWrap.innerHTML = "";
+    }
+  }
+
+  const visibleList = _achActiveFilter === "all"
+    ? _achievementsList
+    : _achievementsList.filter((a) => (a.type || "Certificate") === _achActiveFilter);
+
+  wrap.innerHTML = visibleList.map((item) => {
+    const type = item.type || "Certificate";
+    const icon = ACHIEVEMENT_TYPE_ICONS[type] || "🏆";
+    const proofUrl = resolveAchievementAsset(item.certificateImageUrl);
+    const verifyUrl = safeHttpUrl(item.credentialUrl || "");
+    const isPdf = /\.pdf(\?|#|$)/i.test(proofUrl);
+
+    return `
+      <article class="ach-card ${item.featured ? "ach-card--featured" : ""}">
+        <div class="ach-card__media interactive" data-ach-open="${esc(item.id)}" role="button" tabindex="0" aria-label="View details for ${esc(item.title)}">
+          ${proofUrl && !isPdf ? `
+            <img src="${esc(proofUrl)}" alt="${esc(item.title)}" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+            <div class="ach-card__crest" style="display:none;">
+              <span class="ach-card__crest-emoji">${esc(icon)}</span>
+              <span class="ach-card__crest-label">${esc(item.position || type)}</span>
+            </div>
+          ` : `
+            <div class="ach-card__crest">
+              <span class="ach-card__crest-emoji">${isPdf ? "📄" : esc(icon)}</span>
+              <span class="ach-card__crest-label">${esc(item.position || (isPdf ? "Verified PDF Certificate" : type))}</span>
+            </div>
+          `}
+          <span class="ach-card__type-chip">${esc(icon)} ${esc(type)}</span>
+          ${item.featured ? `<span class="ach-card__star-chip">★ Highlight</span>` : ""}
+        </div>
+
+        <div class="p-6 flex flex-col gap-3 flex-1">
+          ${item.position ? `<span class="ach-rank-badge">${esc(item.position)}</span>` : ""}
+          <div class="text-xs font-semibold text-gray-400">
+            <span class="text-accent-cyan">${esc(item.issuer || "Organization")}</span>
+            ${item.date ? ` &bull; <span>${esc(item.date)}</span>` : ""}
+          </div>
+          <h3 class="text-lg font-display font-bold text-white leading-snug">
+            <button type="button" class="text-left hover:text-accent-cyan transition-colors interactive" data-ach-open="${esc(item.id)}">${esc(item.title)}</button>
+          </h3>
+          <p class="text-sm text-gray-300 leading-relaxed line-clamp-3">${esc(item.summary || item.story || "")}</p>
+          ${(item.skills || []).length ? `
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${item.skills.slice(0, 4).map((sk) => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10">${esc(sk)}</span>`).join("")}
+            </div>
+          ` : ""}
+          <div class="flex items-center justify-between gap-2 pt-3 mt-auto border-t border-white/10">
+            <button type="button" class="text-sm font-semibold text-accent-cyan hover:text-white transition-colors interactive" data-ach-open="${esc(item.id)}">
+              View Proof &amp; Story &rarr;
+            </button>
+            ${verifyUrl ? `
+              <a href="${esc(verifyUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-gray-400 hover:text-white transition-colors interactive">Verify &nearr;</a>
+            ` : ""}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  refreshUi();
+}
+
+function renderAchievementsSection(items = [], sectionCfg = {}, visibility = {}) {
+  const sec = $("achievements");
+  const wrap = $("achievements-container");
+  const filterWrap = $("achievements-filters");
+  if (!sec || !wrap) return;
+
+  initAchievementsUi();
+
+  const active = (Array.isArray(items) ? items : [])
+    .filter((a) => a && a.title && a.visible !== false)
+    .slice()
+    .sort((a, b) => {
+      const fa = a.featured ? 0 : 1;
+      const fb = b.featured ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return (a.order ?? 0) - (b.order ?? 0);
+    });
+
+  const isEnabled = visibility?.achievements !== false && active.length > 0;
+  document.querySelectorAll('[data-section="achievements"]').forEach((n) => {
+    n.style.display = isEnabled ? "" : "none";
+  });
+
+  if (!isEnabled) {
+    sec.classList.add("cms-section--hidden");
+    sec.setAttribute("aria-hidden", "true");
+    wrap.innerHTML = "";
+    if (filterWrap) filterWrap.innerHTML = "";
+    return;
+  }
+
+  const badgeEl = $("achievements-badge-text");
+  const titleEl = $("achievements-title");
+  const subEl = $("achievements-subtitle");
+  if (badgeEl && sectionCfg?.badgeText) badgeEl.textContent = sectionCfg.badgeText;
+  if (titleEl && sectionCfg?.title) titleEl.textContent = sectionCfg.title;
+  if (subEl && sectionCfg?.subtitle) subEl.textContent = sectionCfg.subtitle;
+  if (filterWrap) {
+    filterWrap.style.display = sectionCfg?.showFilters === false ? "none" : "";
+  }
+
+  _achievementsList = active;
+  _achievementsById = new Map(active.map((a) => [a.id, a]));
+  if (_achActiveFilter !== "all" && !active.some((a) => (a.type || "Certificate") === _achActiveFilter)) {
+    _achActiveFilter = "all";
+  }
+
+  sec.classList.remove("cms-section--hidden");
+  sec.setAttribute("aria-hidden", "false");
+  drawAchievementsGrid();
+}
+
 function renderBlogsSection(blogs, catalogSeeded = false) {
   const sec = $("blogs");
   const wrap = $("blogs-container");
@@ -2675,6 +2988,7 @@ function renderAll(data) {
   try { renderExpertise(data.expertise);                          } catch (e) { console.error("renderExpertise", e); }
   try { renderExperience(data.experience);                        } catch (e) { console.error("renderExperience",e); }
   try { renderProjects(data.projects);                            } catch (e) { console.error("renderProjects",  e); }
+  try { renderAchievementsSection(data.achievements, data.achievementsSection, data.sectionVisibility); } catch (e) { console.error("renderAchievementsSection", e); }
   try { renderBlogsSection(data.blogs, data.blogsCatalogSeeded);  } catch (e) { console.error("renderBlogsSection", e); }
   try { renderContributorsSection(data.contributorsSection);       } catch (e) { console.error("renderContributors",e); }
   try { renderUpcomingFeatures(data.upcomingFeatures);            } catch (e) { console.error("renderUpcoming",  e); }
@@ -2685,6 +2999,9 @@ function renderAll(data) {
   try { renderContactGate(data.contactEnabled);                   } catch (e) { console.error("renderContactGate",e); }
   try { if (typeof window.updateAiPortfolioKnowledge === "function") window.updateAiPortfolioKnowledge(data); } catch (e) { console.warn("updateAiPortfolioKnowledge", e); }
   try { renderSectionVisibility(data.sectionVisibility || {});               } catch (e) { console.error("renderSectionVisibility", e); }
+  if (!Array.isArray(data.achievements) || data.achievements.filter((a) => a && a.title && a.visible !== false).length === 0) {
+    document.querySelectorAll('[data-section="achievements"]').forEach((n) => { n.style.display = "none"; });
+  }
   refreshUi();
 }
 

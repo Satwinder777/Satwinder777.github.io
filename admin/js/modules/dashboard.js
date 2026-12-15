@@ -10,6 +10,7 @@ export function renderDashboard(container, state, appRouter) {
   const portfolio = state.portfolio || {};
   const profile = portfolio.profile || {};
   const projects = portfolio.projects || [];
+  const achievements = portfolio.achievements || [];
   const experience = portfolio.experience || [];
   const skills = portfolio.technicalArsenal || [];
   const siteBanner = portfolio.siteBanner || {};
@@ -21,6 +22,7 @@ export function renderDashboard(container, state, appRouter) {
   const unreadInbox = inbox.filter(i => !i.isRead && !i.isArchived).length;
   const errorLogs = logs.filter(l => (l.level || "").toLowerCase() === "error" || (l.level || "").toLowerCase() === "fatal").length;
   const featuredProjects = projects.filter(p => p.featured).length;
+  const activeAchievements = achievements.filter(a => a.visible !== false).length;
 
   const analytics = Array.isArray(state.analytics) ? state.analytics : [];
   const syncErrors = state.syncErrors || {};
@@ -199,6 +201,16 @@ export function renderDashboard(container, state, appRouter) {
         <div class="kpi-info">
           <span class="kpi-label">Showcase Projects</span>
           <div class="kpi-value">${projects.length} <span class="kpi-sub">(${featuredProjects} featured)</span></div>
+        </div>
+      </div>
+
+      <div class="kpi-card" data-route="achievements">
+        <div class="kpi-icon icon-amber">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Certificates &amp; Awards</span>
+          <div class="kpi-value">${achievements.length} <span class="kpi-sub">(${activeAchievements} active)</span></div>
         </div>
       </div>
 

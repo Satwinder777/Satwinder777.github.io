@@ -21,6 +21,7 @@ const SECTION_IDS = [
   "expertise",
   "experience",
   "projects",
+  "achievements",
   "contributors",
   "upcoming",
   "feedback",

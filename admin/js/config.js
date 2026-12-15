@@ -26,6 +26,8 @@ export const ADMIN_CONFIG = {
     expertise: "expertise",
     experience: "experience",
     projects: "projects",
+    achievements: "achievements",
+    achievementsSection: "achievementsSection",
     blogs: "blogs",
     resumeUrl: "resumeUrl",
     showResume: "showResume",
@@ -66,6 +68,24 @@ export const BLOG_CATEGORIES = [
   "Android Native",
   "Career & Insights",
   "General"
+];
+
+export const ACHIEVEMENT_TYPES = [
+  "Competition",
+  "Hackathon",
+  "Certificate",
+  "Award",
+  "Speaker",
+  "Recognition"
+];
+
+export const ACHIEVEMENT_CATEGORIES = [
+  "Flutter",
+  "Android & Kotlin",
+  "Architecture & Cloud",
+  "Hackathons",
+  "Leadership",
+  "Other"
 ];
 
 export const SKILL_CATEGORIES = [
