@@ -1627,16 +1627,25 @@ function renderSocialLinks(links = {}) {
 function renderResume(url, show) {
   const btn = $("resume-download-btn");
   if (!btn) return;
+  const safeRemote = safeHttpUrl(url);
   const localCv = "/assets/Satwinder-Singh-Flutter-Developer-CV.pdf";
-  btn.href = localCv;
-  btn.setAttribute("download", "");
+  const targetUrl = safeRemote || localCv;
+  btn.href = targetUrl;
+  if (safeRemote) {
+    btn.removeAttribute("download");
+    btn.setAttribute("target", "_blank");
+    btn.setAttribute("rel", "noopener noreferrer");
+  } else {
+    btn.setAttribute("download", "");
+    btn.removeAttribute("target");
+  }
   btn.style.display = show === false ? "none" : "";
   if (!btn.dataset.sigTracked) {
     btn.dataset.sigTracked = "1";
     btn.addEventListener("click", () => {
       trackRecruiterSignal("resume_download", {
         target: "Senior Flutter Developer CV",
-        url: localCv,
+        url: btn.href || targetUrl,
         intentScore: 96
       });
     });
@@ -2463,7 +2472,7 @@ function renderSectionVisibility(visibility = {}) {
         document.querySelectorAll(conf.nav).forEach((n) => { n.style.display = "none"; });
       }
     } else {
-      if (key === "about" && sec) {
+      if (sec && (key === "about" || key === "expertise" || key === "experience" || key === "feedback" || key === "contact")) {
         sec.classList.remove("cms-section--hidden");
         sec.setAttribute("aria-hidden", "false");
       }
@@ -2474,10 +2483,10 @@ function renderSectionVisibility(visibility = {}) {
   }
 
   // Highlight metrics row
-  if (visibility.stats === false) {
-    const statsEl = $("stats-container");
-    const parent = statsEl?.closest(".reveal") || statsEl?.parentElement;
-    if (parent) parent.classList.add("cms-section--hidden");
+  const statsEl = $("stats-container");
+  const statsParent = statsEl?.closest(".reveal") || statsEl?.parentElement;
+  if (statsParent) {
+    statsParent.classList.toggle("cms-section--hidden", visibility.stats === false);
   }
 
   // Resume download button
@@ -2488,8 +2497,11 @@ function renderSectionVisibility(visibility = {}) {
 
   // Live Announcement Banner
   if (visibility.banner === false) {
-    const bannerEl = $("site-announcement-banner");
+    const bannerEl = $("site-dev-banner") || $("site-announcement-banner");
     if (bannerEl) bannerEl.style.display = "none";
+  } else {
+    const bannerEl = $("site-dev-banner") || $("site-announcement-banner");
+    if (bannerEl) bannerEl.style.display = "";
   }
 }
 

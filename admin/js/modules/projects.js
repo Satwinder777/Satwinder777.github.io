@@ -4,6 +4,7 @@
 // ============================================================
 
 import { updatePortfolioField } from "../firebase-admin.js";
+import { uploadToSupabase } from "../supabase.js";
 import { PROJECT_CATEGORIES } from "../config.js";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
@@ -706,8 +707,14 @@ ${name} is a high-performance cross-platform mobile experience architected from 
           </div>
 
           <div class="form-group full-width">
-            <label for="f-pthumb">Thumbnail Image URL</label>
-            <input type="text" id="f-pthumb" class="form-input" value="${escapeHtml(p.thumbnailUrl || "")}" placeholder="https://...">
+            <label for="f-pthumb">Thumbnail Image URL (or Upload to Cloud)</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="text" id="f-pthumb" class="form-input" style="flex: 1;" value="${escapeHtml(p.thumbnailUrl || "")}" placeholder="https://...">
+              <label class="btn btn-secondary" style="cursor: pointer; white-space: nowrap;" title="Upload thumbnail image to Supabase">
+                <span id="proj-thumb-upload-label">Upload Image</span>
+                <input type="file" id="f-pthumb-file" accept="image/*" style="display: none;">
+              </label>
+            </div>
           </div>
 
           <div class="form-group">
@@ -752,6 +759,26 @@ ${name} is a high-performance cross-platform mobile experience architected from 
 
     modalEl.querySelector("#modal-cancel-btn").addEventListener("click", () => modal.close());
 
+    const thumbFileInput = modalEl.querySelector("#f-pthumb-file");
+    const thumbUrlInput = modalEl.querySelector("#f-pthumb");
+    const thumbUploadLabel = modalEl.querySelector("#proj-thumb-upload-label");
+    thumbFileInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (thumbUploadLabel) thumbUploadLabel.textContent = "Uploading...";
+      try {
+        toast.info("Uploading project thumbnail to Supabase...");
+        const publicUrl = await uploadToSupabase(file, "project-images", `proj_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "")}`);
+        if (thumbUrlInput) thumbUrlInput.value = publicUrl;
+        toast.success("Thumbnail uploaded!");
+      } catch (err) {
+        toast.error("Thumbnail upload failed: " + err.message);
+      } finally {
+        if (thumbUploadLabel) thumbUploadLabel.textContent = "Upload Image";
+        thumbFileInput.value = "";
+      }
+    });
+
     modalEl.querySelector("#modal-save-proj-btn").addEventListener("click", async () => {
       const nameVal = modalEl.querySelector("#f-pname").value.trim();
       if (!nameVal) {
@@ -793,8 +820,12 @@ ${name} is a high-performance cross-platform mobile experience architected from 
     });
   };
 
-  // Listen for global custom event from dashboard quick actions
-  window.addEventListener("admin:open-new-project", () => openProjectEditor(null));
+  // Listen for global custom event from dashboard quick actions (single handler, no leak)
+  if (window.__adminOpenNewProjHandler) {
+    window.removeEventListener("admin:open-new-project", window.__adminOpenNewProjHandler);
+  }
+  window.__adminOpenNewProjHandler = () => openProjectEditor(null);
+  window.addEventListener("admin:open-new-project", window.__adminOpenNewProjHandler);
 
   renderView();
 }

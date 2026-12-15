@@ -15,12 +15,11 @@ import { modal } from "../modal.js";
 // Chart instances tracker for clean destruction on view re-render
 const chartInstances = {};
 
-export function renderAnalytics(container, state) {
+export function renderAnalytics(container, state, appRouter) {
   let currentTimeframe = "week"; // "today" | "week" | "month" | "year" | "all"
   let currentSort = "dwell"; // "dwell" | "interactions" | "visitors"
-  let rawSessions = [];
+  let rawSessions = Array.isArray(state.analytics) ? [...state.analytics] : [];
   let isSeeding = false;
-  let autoRefresh = true;
   let unsubAnalytics = null;
 
   const SECTION_NAMES = {
@@ -124,6 +123,11 @@ export function renderAnalytics(container, state) {
           else if (feat.includes("contact")) sectionInteractionTotals.contact++;
           else if (feat.includes("feedback")) sectionInteractionTotals.feedback++;
           else if (feat.includes("social")) sectionInteractionTotals.about++;
+          else if (feat === "nav_dock_click" && ev.label && sectionInteractionTotals[ev.label] !== undefined) {
+            sectionInteractionTotals[ev.label]++;
+          } else if (ev.section && sectionInteractionTotals[ev.section] !== undefined) {
+            sectionInteractionTotals[ev.section]++;
+          }
         });
       }
 
@@ -904,8 +908,8 @@ export function renderAnalytics(container, state) {
         const featLabels = Object.keys(stats.actionCounts);
         const featValues = Object.values(stats.actionCounts);
 
-        const displayLabels = featLabels.length ? featLabels.map(l => l.replace(/_/g, " ").toUpperCase()) : ["PROJECT DEMOS", "SKILL EXPLORE", "RESUME CLICKS", "THEME SWITCH", "CONTACT"];
-        const displayValues = featValues.length ? featValues : [18, 14, 9, 6, 4];
+        const displayLabels = featLabels.length ? featLabels.map(l => l.replace(/_/g, " ").toUpperCase()) : ["NO INTERACTIONS YET"];
+        const displayValues = featValues.length ? featValues : [0];
 
         chartInstances.interactions = new window.Chart(ctxInteractions, {
           type: "doughnut",
@@ -957,8 +961,8 @@ export function renderAnalytics(container, state) {
         const srcLabels = Object.keys(stats.referrerCounts);
         const srcValues = Object.values(stats.referrerCounts);
 
-        const dLabels = srcLabels.length ? srcLabels : ["Direct / Bookmark", "github.com", "linkedin.com", "google.com", "twitter.com"];
-        const dValues = srcValues.length ? srcValues : [16, 12, 8, 5, 3];
+        const dLabels = srcLabels.length ? srcLabels : ["No Traffic Recorded"];
+        const dValues = srcValues.length ? srcValues : [0];
 
         chartInstances.sources = new window.Chart(ctxSources, {
           type: "polarArea",
@@ -1078,6 +1082,7 @@ export function renderAnalytics(container, state) {
       try {
         const fresh = await getAnalyticsData(300);
         rawSessions = fresh;
+        state.analytics = fresh;
         renderView();
         toast.success("Analytics refreshed successfully.");
       } catch (err) {
@@ -1095,6 +1100,7 @@ export function renderAnalytics(container, state) {
       try {
         const count = await seedDemoAnalytics(35);
         rawSessions = await getAnalyticsData(300);
+        state.analytics = rawSessions;
         renderView();
         toast.success(`⚡ Injected ${count} realistic visitor sessions! Telemetry and charts updated.`);
       } catch (err) {
@@ -1133,6 +1139,7 @@ export function renderAnalytics(container, state) {
         try {
           await clearAllAnalytics();
           rawSessions = [];
+          state.analytics = [];
           renderView();
           toast.success("Analytics records purged.");
         } catch (err) {
@@ -1142,22 +1149,30 @@ export function renderAnalytics(container, state) {
     });
   }
 
-  // Subscribe to live Firestore stream
-  unsubAnalytics = subscribeToAnalytics(
-    (sessions) => {
-      rawSessions = sessions;
+  // Subscribe to live Firestore stream via shared appRouter when available
+  if (appRouter) {
+    renderView();
+    appRouter.onAnalyticsData = (sessions) => {
+      rawSessions = Array.isArray(sessions) ? sessions : [];
       renderView();
-    },
-    (err) => {
-      console.warn("[Analytics] Real-time subscription error:", err);
-      // Fallback: render view with whatever data is loaded
-      renderView();
-    }
-  );
+    };
+  } else {
+    unsubAnalytics = subscribeToAnalytics(
+      (sessions) => {
+        rawSessions = sessions;
+        renderView();
+      },
+      (err) => {
+        console.warn("[Analytics] Real-time subscription error:", err);
+        renderView();
+      }
+    );
+  }
 
-  // Return cleanup hook if needed
+  // Return cleanup hook when navigating away
   return () => {
     destroyCharts();
+    if (appRouter) appRouter.onAnalyticsData = null;
     if (typeof unsubAnalytics === "function") unsubAnalytics();
   };
 }

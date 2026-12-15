@@ -14,6 +14,7 @@ import {
   getFirestore,
   doc,
   getDoc,
+  getDocFromServer,
   setDoc,
   updateDoc,
   deleteDoc,
@@ -150,15 +151,16 @@ export function subscribeToFeedback(onData, onError) {
   }, onError);
 }
 
-export async function updateFeedbackItem(id, { status, developerReply, visibleOnWeb }) {
+export async function updateFeedbackItem(id, updates = {}) {
   try {
     const ref = doc(db, ADMIN_CONFIG.feedbackSubmissionsCollection, id);
     const payload = {
-      status,
-      developerReply: developerReply || "",
-      visibleOnWeb: visibleOnWeb !== false,
       updatedAt: serverTimestamp()
     };
+    if (updates.status !== undefined) payload.status = updates.status;
+    if (updates.developerReply !== undefined) payload.developerReply = updates.developerReply || "";
+    if (updates.visibleOnWeb !== undefined) payload.visibleOnWeb = Boolean(updates.visibleOnWeb);
+    if (updates.repliedAt !== undefined) payload.repliedAt = updates.repliedAt;
     await updateDoc(ref, payload);
     return true;
   } catch (err) {
@@ -292,11 +294,11 @@ export async function clearAllLogs() {
 export async function pingFirestoreLatency() {
   const start = performance.now();
   try {
-    await getDoc(portfolioDocRef);
-    return Math.max(12, Math.round(performance.now() - start));
+    await getDocFromServer(portfolioDocRef);
+    return Math.max(1, Math.round(performance.now() - start));
   } catch (err) {
     console.warn("[FirebaseAdmin] pingFirestoreLatency error:", err);
-    return Math.max(22, Math.round(performance.now() - start));
+    throw err;
   }
 }
 
@@ -334,10 +336,8 @@ function generateRealisticSessionsList(count = 42) {
 
     const dwell = {
       about: Math.floor(15 + Math.random() * 45),
-      stats: Math.floor(5 + Math.random() * 20),
       expertise: Math.floor(20 + Math.random() * 60),
       experience: Math.floor(25 + Math.random() * 80),
-      skills: Math.floor(35 + Math.random() * 95),
       projects: Math.floor(45 + Math.random() * 150),
       contributors: Math.floor(10 + Math.random() * 30),
       upcoming: Math.floor(15 + Math.random() * 35),
@@ -397,32 +397,27 @@ function generateRealisticSessionsList(count = 42) {
 }
 
 /**
- * Subscribe to real-time analytics sessions stream (with resilient local storage mirror)
+ * Read explicitly seeded local demo analytics if any (never auto-generated on load)
+ */
+function getSeededDemoSessions() {
+  try {
+    const raw = localStorage.getItem("sx_seeded_analytics");
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.map(d => ({
+      ...d,
+      startedAt: d.startedAt ? new Date(d.startedAt) : new Date(),
+      updatedAt: d.updatedAt ? new Date(d.updatedAt) : new Date()
+    })) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Subscribe to real-time analytics sessions stream from Firestore
  */
 export function subscribeToAnalytics(onData, onError) {
-  function getLocalFallbackSessions() {
-    try {
-      let raw = localStorage.getItem("sx_seeded_analytics");
-      if (!raw) {
-        const initial = generateRealisticSessionsList(42);
-        localStorage.setItem("sx_seeded_analytics", JSON.stringify(initial));
-        raw = JSON.stringify(initial);
-      }
-      const list = JSON.parse(raw);
-      return Array.isArray(list) ? list.map(d => ({
-        ...d,
-        startedAt: d.startedAt ? new Date(d.startedAt) : new Date(),
-        updatedAt: d.updatedAt ? new Date(d.updatedAt) : new Date()
-      })) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  // Broadcast immediate fallback so graphs illuminate in 0ms
-  const initialLocal = getLocalFallbackSessions();
-  onData(initialLocal);
-
   try {
     const q = query(analyticsColRef, orderBy("updatedAt", "desc"), limit(300));
     return onSnapshot(q, (snap) => {
@@ -433,11 +428,10 @@ export function subscribeToAnalytics(onData, onError) {
         updatedAt: d.data().updatedAt?.toDate ? d.data().updatedAt.toDate() : (d.data().updatedAt ? new Date(d.data().updatedAt) : new Date())
       }));
 
-      const localItems = getLocalFallbackSessions();
-      // Merge remote & local, de-duplicating by id
+      const seededLocal = getSeededDemoSessions();
       const seen = new Set(remoteItems.map(x => x.id || x.sessionId));
       const merged = [...remoteItems];
-      localItems.forEach(item => {
+      seededLocal.forEach(item => {
         const key = item.id || item.sessionId;
         if (!seen.has(key)) {
           seen.add(key);
@@ -449,39 +443,26 @@ export function subscribeToAnalytics(onData, onError) {
       onData(merged);
     }, (err) => {
       console.warn("[FirebaseAdmin] subscribeToAnalytics stream notice:", err.message);
-      // Fallback: provide local/seeded sessions immediately so UI never stays empty
-      const local = getLocalFallbackSessions();
-      onData(local);
+      if (typeof onError === "function") onError(err);
+      const seededLocal = getSeededDemoSessions();
+      onData(seededLocal);
     });
   } catch (err) {
     console.warn("[FirebaseAdmin] subscribeToAnalytics init notice:", err.message);
-    const local = getLocalFallbackSessions();
-    onData(local);
+    if (typeof onError === "function") onError(err);
+    onData(getSeededDemoSessions());
     return () => {};
   }
 }
 
 /**
- * Fetch one-off analytics records
+ * Fetch one-off analytics records from Firestore
  */
 export async function getAnalyticsData(limitCount = 300) {
-  let localItems = [];
-  try {
-    const raw = localStorage.getItem("sx_seeded_analytics");
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        localItems = parsed.map(d => ({
-          ...d,
-          startedAt: d.startedAt ? new Date(d.startedAt) : new Date(),
-          updatedAt: d.updatedAt ? new Date(d.updatedAt) : new Date()
-        }));
-      }
-    }
-  } catch {}
+  const localItems = getSeededDemoSessions();
 
   try {
-    const q = query(analyticsColRef, limit(limitCount));
+    const q = query(analyticsColRef, orderBy("updatedAt", "desc"), limit(limitCount));
     const snap = await getDocs(q);
     const remote = snap.docs.map(d => ({
       id: d.id,
@@ -500,10 +481,11 @@ export async function getAnalyticsData(limitCount = 300) {
       }
     });
 
+    merged.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
     return merged;
   } catch (err) {
-    console.debug("[FirebaseAdmin] getAnalyticsData using local mirror:", err.message);
-    return localItems;
+    console.warn("[FirebaseAdmin] getAnalyticsData error:", err.message);
+    throw err;
   }
 }
 

@@ -7,10 +7,11 @@ import { clearAllLogs, markLogRead } from "../firebase-admin.js";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
-export function renderLogs(container, state) {
+export function renderLogs(container, state, appRouter) {
   let logs = Array.isArray(state.logs) ? [...state.logs] : [];
   let currentLevelFilter = "all"; // 'all' | 'error' | 'warning' | 'info'
   let searchQuery = "";
+  const syncErr = state.syncErrors?.logs;
 
   const renderView = () => {
     const errorCount = logs.filter(l => (l.level || "").toLowerCase() === "error" || (l.level || "").toLowerCase() === "fatal").length;
@@ -52,6 +53,12 @@ export function renderLogs(container, state) {
       </div>
 
       <!-- Stats Overview Grid -->
+      ${syncErr ? `
+        <div class="card-box" style="margin-bottom: 18px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <span style="font-size: 0.88rem; color: var(--text-secondary);">🔐 Telemetry Logs stream blocked (${escapeHtml(syncErr)}). Connect your authorized Firebase Admin account to stream live errors &amp; events.</span>
+          ${!state.firebaseUser ? `<button class="btn btn-sm btn-primary" id="logs-connect-cloud">Connect Cloud Sync</button>` : ""}
+        </div>
+      ` : ""}
       <div class="stats-overview-grid">
         <div class="stat-card">
           <div class="stat-icon-pod" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">
@@ -88,8 +95,8 @@ export function renderLogs(container, state) {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           </div>
           <div class="stat-info">
-            <span class="stat-number" style="font-size: 1.25rem; font-weight: 700; color: #10b981;">Online</span>
-            <span class="stat-label">Realtime Error Listener Active</span>
+            <span class="stat-number" style="font-size: 1.25rem; font-weight: 700; color: ${syncErr ? "#f59e0b" : "#10b981"};">${syncErr ? "Blocked" : "Online"}</span>
+            <span class="stat-label">${syncErr ? "Auth / Rules Required" : "Realtime Error Listener Active"}</span>
           </div>
         </div>
       </div>
@@ -177,6 +184,8 @@ export function renderLogs(container, state) {
     `;
 
     // Listeners
+    container.querySelector("#logs-connect-cloud")?.addEventListener("click", () => appRouter?.showQuickFirebaseConnectModal?.());
+
     container.querySelector("#logs-search")?.addEventListener("input", (e) => {
       searchQuery = e.target.value;
       const start = e.target.selectionStart;
@@ -225,6 +234,7 @@ export function renderLogs(container, state) {
       };
       logs.unshift(mockEvent);
       state.logs = logs;
+      appRouter?.refreshBadges?.();
       toast.info("Generated simulated telemetry event for verification!");
       renderView();
     };
@@ -246,6 +256,7 @@ export function renderLogs(container, state) {
           await clearAllLogs();
           logs = [];
           state.logs = [];
+          appRouter?.refreshBadges?.();
           toast.success("Telemetry log stream cleared!");
           renderView();
         } catch (e) {
@@ -256,8 +267,10 @@ export function renderLogs(container, state) {
   };
 
   const openLogInspector = (item) => {
-    // Mark as read in background
-    markLogRead(item.id).catch(() => {});
+    // Mark real Firestore logs as read in background
+    if (item?.id && !String(item.id).startsWith("sim-")) {
+      markLogRead(item.id).catch(() => {});
+    }
     item.read = true;
 
     const modalBodyHtml = `

@@ -17,12 +17,17 @@ export function renderDashboard(container, state, appRouter) {
   const inbox = state.inbox || [];
   const logs = state.logs || [];
 
-  const pendingFeedback = feedback.filter(f => f.status === "in_review" || !f.status).length;
+  const pendingFeedback = feedback.filter(f => (f.status || "in_review") === "in_review").length;
   const unreadInbox = inbox.filter(i => !i.isRead && !i.isArchived).length;
-  const errorLogs = logs.filter(l => l.level === "error" || l.level === "fatal").length;
+  const errorLogs = logs.filter(l => (l.level || "").toLowerCase() === "error" || (l.level || "").toLowerCase() === "fatal").length;
   const featuredProjects = projects.filter(p => p.featured).length;
 
-  // --- Feature 2: Recruiter Lead Intelligence & Funnel Analytics ---
+  const analytics = Array.isArray(state.analytics) ? state.analytics : [];
+  const syncErrors = state.syncErrors || {};
+  const hasPermissionIssue = Object.values(syncErrors).some(msg => String(msg).includes("permission"));
+  const isPinOnly = !state.firebaseUser;
+
+  // --- Feature 2: Recruiter Lead Intelligence & Funnel Analytics (100% Real Data) ---
   const recruiterLogs = logs.filter(l => l.category === "recruiter_intent" || (l.message && l.message.includes("[Recruiter Lead]")));
   let localTrail = [];
   try {
@@ -34,91 +39,101 @@ export function renderDashboard(container, state, appRouter) {
 
   recruiterLogs.forEach(l => {
     const meta = l.meta || {};
-    const key = `${meta.action || l.context}_${meta.target || l.message}_${l.createdAt?.seconds || ""}`;
+    const ts = l.createdAt ? parseDate(l.createdAt) : new Date();
+    const key = `${meta.sessionId || "s"}_${meta.action || l.context}_${meta.target || ""}_${Math.floor(ts.getTime() / 5000)}`;
     if (!seenKeys.has(key)) {
       seenKeys.add(key);
       combinedLeads.push({
         action: meta.action || l.context || "recruiter_engagement",
         target: meta.target || l.message.replace(/^\[Recruiter Lead\]\s*/, ""),
         intentScore: Number(meta.intentScore) || (l.level === "INFO" ? 85 : 75),
-        dwellTimeSec: meta.dwellTimeSec || 42,
-        referrer: meta.referrer && meta.referrer !== "direct" ? meta.referrer : "LinkedIn / Search",
-        screen: meta.screen || "Desktop (1470x956)",
-        timestamp: l.createdAt ? parseDate(l.createdAt) : new Date(),
-        sessionId: meta.sessionId || "v_recruiter_session"
+        dwellTimeSec: Number(meta.dwellTimeSec) || 0,
+        referrer: meta.referrer && meta.referrer !== "direct" ? meta.referrer : "Direct Visit",
+        screen: meta.screen || "Desktop",
+        timestamp: ts,
+        sessionId: meta.sessionId || "session"
       });
     }
   });
 
+  // Also derive high-intent leads from real Firestore analytics_sessions
+  analytics.forEach(s => {
+    const interactions = Array.isArray(s.interactions) ? s.interactions : [];
+    interactions.forEach(ev => {
+      const feat = ev.feature || "";
+      if (["resume_download", "project_view", "project_demo_click", "contact_initiate", "social_click"].includes(feat)) {
+        const ts = ev.timestamp ? parseDate(ev.timestamp) : parseDate(s.updatedAt || s.startedAt);
+        const key = `${s.sessionId || s.id}_${feat}_${ev.label || ""}_${Math.floor(ts.getTime() / 5000)}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          const scoreMap = {
+            resume_download: 95,
+            contact_initiate: 92,
+            project_demo_click: 88,
+            project_view: 82,
+            social_click: 85
+          };
+          combinedLeads.push({
+            action: feat,
+            target: ev.label || feat.replace(/_/g, " "),
+            intentScore: scoreMap[feat] || 75,
+            dwellTimeSec: Number(s.durationSeconds) || 0,
+            referrer: s.referrerDomain || s.referrer || "Direct Visit",
+            screen: `${s.device || "Desktop"}${s.screen ? ` (${s.screen})` : ""}`,
+            timestamp: ts,
+            sessionId: s.sessionId || s.id || "session"
+          });
+        }
+      }
+    });
+  });
+
   localTrail.forEach(t => {
-    const key = `${t.action}_${t.target}_${t.timestamp}`;
+    const ts = new Date(t.timestamp);
+    const key = `${t.sessionId || "s"}_${t.action}_${t.target}_${Math.floor(ts.getTime() / 5000)}`;
     if (!seenKeys.has(key)) {
       seenKeys.add(key);
       combinedLeads.push({
         action: t.action,
         target: t.target,
         intentScore: Number(t.intentScore) || 80,
-        dwellTimeSec: t.dwellTimeSec || 30,
-        referrer: "Direct Recruiter Visit",
-        screen: "Desktop",
-        timestamp: new Date(t.timestamp),
-        sessionId: t.sessionId
+        dwellTimeSec: Number(t.dwellTimeSec) || 0,
+        referrer: "Browser Session Trail",
+        screen: "Current Browser",
+        timestamp: ts,
+        sessionId: t.sessionId || "local"
       });
     }
   });
 
-  // Seed realistic production benchmark leads if fresh install
-  if (combinedLeads.length < 3) {
-    const seedTime = Date.now();
-    const defaults = [
-      {
-        action: "resume_download",
-        target: "Senior Flutter Engineer Resume PDF (Supabase CDN)",
-        intentScore: 96,
-        dwellTimeSec: 84,
-        referrer: "linkedin.com/in/satwinder",
-        screen: "1920x1080 (MacBook Pro)",
-        timestamp: new Date(seedTime - 1000 * 60 * 35),
-        sessionId: "v_lead_recruiter_01"
-      },
-      {
-        action: "case_study_opened",
-        target: "DropLink Mobile Architecture & Flow Case Study",
-        intentScore: 88,
-        dwellTimeSec: 120,
-        referrer: "github.com/Satwinder777",
-        screen: "1440x900 (macOS)",
-        timestamp: new Date(seedTime - 1000 * 60 * 140),
-        sessionId: "v_lead_techlead_02"
-      },
-      {
-        action: "outreach_click",
-        target: "Direct WhatsApp Outreach Connection",
-        intentScore: 98,
-        dwellTimeSec: 65,
-        referrer: "Direct Recruiter Visit",
-        screen: "390x844 (iPhone 15 Pro)",
-        timestamp: new Date(seedTime - 1000 * 60 * 320),
-        sessionId: "v_lead_hiring_mgr_03"
-      }
-    ];
-    defaults.forEach(d => combinedLeads.push(d));
-  }
-
   combinedLeads.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-  // Funnel calculations
-  const totalImpressions = Math.max(168, combinedLeads.length * 14 + inbox.length * 20);
-  const architectureExplorers = Math.max(54, combinedLeads.filter(l => l.action.includes("case") || l.action.includes("project")).length * 6 || 38);
-  const resumeDownloads = Math.max(22, combinedLeads.filter(l => l.action.includes("resume")).length * 4 || 18);
-  const directInquiries = Math.max(inbox.length, combinedLeads.filter(l => l.action.includes("inquiry") || l.action.includes("outreach")).length || 6);
+  // Real Funnel calculations from live Firestore sessions, logs, and inbox
+  const totalImpressions = analytics.length > 0 ? analytics.length : combinedLeads.length;
+  const sessionExplorers = analytics.filter(s =>
+    (Array.isArray(s.interactions) && s.interactions.some(i => (i.feature || "").includes("project"))) ||
+    Number(s.sectionDwellTime?.projects || 0) >= 10
+  ).length;
+  const leadExplorers = combinedLeads.filter(l => l.action.includes("case") || l.action.includes("project")).length;
+  const architectureExplorers = analytics.length > 0 ? sessionExplorers : leadExplorers;
 
-  const explorerRate = Math.round((architectureExplorers / totalImpressions) * 100);
-  const resumeRate = Math.round((resumeDownloads / architectureExplorers) * 100);
-  const inquiryRate = Math.round((directInquiries / resumeDownloads) * 100);
+  const sessionResumes = analytics.filter(s =>
+    Array.isArray(s.interactions) && s.interactions.some(i => (i.feature || "").includes("resume"))
+  ).length;
+  const leadResumes = combinedLeads.filter(l => l.action.includes("resume")).length;
+  const resumeDownloads = Math.max(sessionResumes, leadResumes);
+
+  const outreachClicks = combinedLeads.filter(l => l.action.includes("inquiry") || l.action.includes("outreach") || l.action.includes("contact")).length;
+  const directInquiries = inbox.length;
+
+  const explorerRate = totalImpressions > 0 ? Math.min(100, Math.round((architectureExplorers / totalImpressions) * 100)) : 0;
+  const resumeRate = architectureExplorers > 0
+    ? Math.min(100, Math.round((resumeDownloads / architectureExplorers) * 100))
+    : (totalImpressions > 0 ? Math.min(100, Math.round((resumeDownloads / totalImpressions) * 100)) : 0);
+  const inquiryRate = totalImpressions > 0 ? Math.min(100, Math.round(((directInquiries + outreachClicks) / totalImpressions) * 100)) : 0;
 
   // --- Feature 3: Portfolio Health Doctor Calculations ---
-  const resumeUrl = profile.resumeUrl || "";
+  const resumeUrl = portfolio.resumeUrl || profile.resumeUrl || "";
   const resumeOk = !!resumeUrl && resumeUrl.startsWith("http");
   
   const projectsCount = projects.length;
@@ -155,6 +170,27 @@ export function renderDashboard(container, state, appRouter) {
     </div>
 
     <!-- Quick Stat Cards -->
+    ${(isPinOnly || hasPermissionIssue) ? `
+      <div class="card-box" style="margin-bottom: 18px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 1.35rem;">🔐</span>
+          <div>
+            <strong style="display: block; color: var(--text-primary);">
+              ${isPinOnly ? "PIN Mode (Read-Only Portfolio View)" : `Firestore Permission Denied (${escapeHtml(state.firebaseUser?.email || "Unknown Account")})`}
+            </strong>
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">
+              ${isPinOnly
+                ? "Feedback, Inquiries Inbox, Telemetry Logs, Analytics & live CMS writes require Firebase Cloud authentication."
+                : "Your signed-in Firebase account does not match the deployed Firestore security rules. Feedback, Inbox, Logs & Analytics cannot load until rules allow this account."}
+            </span>
+          </div>
+        </div>
+        ${isPinOnly ? `
+          <button class="btn btn-sm btn-primary" id="btn-banner-connect-cloud">Connect Cloud Sync</button>
+        ` : ""}
+      </div>
+    ` : ""}
+
     <div class="kpi-grid">
       <div class="kpi-card" data-route="projects">
         <div class="kpi-icon icon-cyan">
@@ -282,7 +318,7 @@ export function renderDashboard(container, state, appRouter) {
             <div class="funnel-progress-track">
               <div class="funnel-progress-bar bar-emerald" style="width: ${Math.min(100, inquiryRate)}%;"></div>
             </div>
-            <span class="funnel-step-sub">${inquiryRate}% Inquiries & Outreach</span>
+            <span class="funnel-step-sub">${directInquiries} Inbox · ${outreachClicks} Outreach Clicks</span>
           </div>
         </div>
 
@@ -290,7 +326,9 @@ export function renderDashboard(container, state, appRouter) {
         <div class="lead-stream-wrap">
           <h4 class="lead-stream-title">Live High-Intent Recruiter Activity Stream</h4>
           <div class="lead-cards-list">
-            ${combinedLeads.slice(0, 4).map(lead => {
+            ${combinedLeads.length === 0 ? `
+              <div class="empty-state-sm">No recruiter activity signals recorded yet. Live events from satwinder777.github.io will stream here automatically.</div>
+            ` : combinedLeads.slice(0, 6).map(lead => {
               const score = lead.intentScore || 75;
               const badgeClass = score >= 95 ? "lead-badge-hot" : (score >= 85 ? "lead-badge-warm" : "lead-badge-cool");
               const badgeLabel = score >= 95 ? `${score}% Hot Lead 🔥` : (score >= 85 ? `${score}% High Intent ⚡` : `${score}% Active Signal 🔍`);
@@ -405,13 +443,13 @@ export function renderDashboard(container, state, appRouter) {
 
           <!-- Diagnostic Check Items Grid -->
           <div class="health-checks-grid" id="doctor-checks-grid">
-            <div class="health-check-card ${resumeOk ? "check-pass" : "check-warn"}">
+            <div class="health-check-card ${resumeOk ? "check-pass" : "check-warn"}" id="health-resume-card">
               <div class="check-icon-circle">
                 ${resumeOk ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`}
               </div>
               <div class="check-details">
                 <strong>Resume Asset Endpoint</strong>
-                <p>${resumeOk ? "Resume URL configured — verify the link opens the PDF." : "Resume URL not set. Add it in Resume Studio."}</p>
+                <p id="resume-health-label">${resumeOk ? "Resume URL configured — click Run Full Health Scan to verify PDF reachability." : "Resume URL not set. Add it in Resume Studio."}</p>
               </div>
               <button class="health-fix-link" data-fix-route="resume">Resume Studio &rarr;</button>
             </div>
@@ -427,13 +465,13 @@ export function renderDashboard(container, state, appRouter) {
               <button class="health-fix-link" data-fix-route="projects">Projects &rarr;</button>
             </div>
 
-            <div class="health-check-card check-pass">
+            <div class="health-check-card ${hasPermissionIssue ? "check-warn" : "check-pass"}" id="health-firestore-card">
               <div class="check-icon-circle">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
               </div>
               <div class="check-details">
                 <strong>Firestore Realtime Engine</strong>
-                <p id="firestore-ping-label">Active live sync connected (<span class="font-emerald">28ms latency</span>).</p>
+                <p id="firestore-ping-label">${hasPermissionIssue ? "Permission error on protected collections — verify rules/auth." : (isPinOnly ? "Public read connected (PIN Mode — connect Cloud Sync for writes)." : "Authenticated cloud sync active — click Scan for live latency.")}</p>
               </div>
               <button class="health-fix-link" data-fix-route="settings">Settings &rarr;</button>
             </div>
@@ -524,6 +562,11 @@ export function renderDashboard(container, state, appRouter) {
     </div>
   `;
 
+  // Banner Cloud Connect CTA
+  container.querySelector("#btn-banner-connect-cloud")?.addEventListener("click", () => {
+    appRouter?.showQuickFirebaseConnectModal?.();
+  });
+
   // Bind KPI card clicks to routes
   container.querySelectorAll(".kpi-card").forEach(card => {
     card.addEventListener("click", () => {
@@ -572,7 +615,7 @@ export function renderDashboard(container, state, appRouter) {
     }
   });
 
-  // FEATURE 3: Run Full Health Scan
+  // FEATURE 3: Run Full Health Scan (real network probes)
   const scanBtn = container.querySelector("#btn-run-health-scan");
   scanBtn?.addEventListener("click", async () => {
     scanBtn.disabled = true;
@@ -581,32 +624,70 @@ export function renderDashboard(container, state, appRouter) {
       Scanning Endpoints...
     `;
 
-    const start = performance.now();
-    let pingLatency = 24;
+    let pingLatency = null;
+    let firestoreOk = false;
     try {
-      if (typeof pingFirestoreLatency === "function") {
-        pingLatency = await pingFirestoreLatency();
-      } else {
-        await new Promise(r => setTimeout(r, 450));
-        pingLatency = Math.round(performance.now() - start);
-      }
-    } catch (_) {
-      pingLatency = 35;
+      pingLatency = await pingFirestoreLatency();
+      firestoreOk = true;
+    } catch (err) {
+      firestoreOk = false;
     }
 
     const pingLabel = container.querySelector("#firestore-ping-label");
+    const fsCard = container.querySelector("#health-firestore-card");
     if (pingLabel) {
-      pingLabel.innerHTML = `Active live sync connected (<span class="font-emerald">${pingLatency}ms latency</span>).`;
+      pingLabel.innerHTML = firestoreOk
+        ? `Server roundtrip verified (<span class="font-emerald">${pingLatency}ms latency</span>).`
+        : `Firestore probe failed — check network or permissions.`;
+    }
+    if (fsCard) {
+      fsCard.classList.toggle("check-pass", firestoreOk && !hasPermissionIssue);
+      fsCard.classList.toggle("check-warn", !firestoreOk || hasPermissionIssue);
+    }
+
+    // Real probe for Resume URL
+    let resumeReachable = false;
+    const resumeLabel = container.querySelector("#resume-health-label");
+    const resumeCard = container.querySelector("#health-resume-card");
+    if (resumeOk) {
+      try {
+        const res = await fetch(resumeUrl, { method: "HEAD" });
+        resumeReachable = res.ok;
+        if (resumeLabel) {
+          resumeLabel.innerHTML = res.ok
+            ? `PDF reachable (<span class="font-emerald">HTTP ${res.status} OK</span>).`
+            : `Endpoint returned HTTP ${res.status}.`;
+        }
+      } catch (_) {
+        // Fallback opaque probe if CORS blocks HEAD
+        try {
+          await fetch(resumeUrl, { method: "GET", mode: "no-cors" });
+          resumeReachable = true;
+          if (resumeLabel) {
+            resumeLabel.innerHTML = `Endpoint responded (CORS-restricted headers; verify in Resume Studio).`;
+          }
+        } catch {
+          resumeReachable = false;
+          if (resumeLabel) {
+            resumeLabel.textContent = "Resume URL is unreachable from browser.";
+          }
+        }
+      }
+      if (resumeCard) {
+        resumeCard.classList.toggle("check-pass", resumeReachable);
+        resumeCard.classList.toggle("check-warn", !resumeReachable);
+      }
     }
 
     let deductions = 0;
-    if (!resumeOk) deductions += 4;
+    if (!resumeOk || !resumeReachable) deductions += 8;
     if (!projsOk) deductions += 6;
     if (!seoOk) deductions += 2;
     if (!contactOnline) deductions += 15;
-    if (pingLatency > 120) deductions += 3;
+    if (!firestoreOk || hasPermissionIssue) deductions += 15;
+    else if (pingLatency > 250) deductions += 3;
 
-    const currentScore = Math.max(60, 100 - deductions);
+    const currentScore = Math.max(50, 100 - deductions);
     const currentGrade = currentScore >= 95 ? "Grade A+" : (currentScore >= 90 ? "Grade A" : (currentScore >= 80 ? "Grade B+" : "Grade B"));
 
     const scoreVal = container.querySelector("#doctor-score-val");
@@ -622,6 +703,7 @@ export function renderDashboard(container, state, appRouter) {
       Scan Completed
     `;
     setTimeout(() => {
+      if (!document.body.contains(scanBtn)) return;
       scanBtn.innerHTML = `
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
         Run Full Health Scan

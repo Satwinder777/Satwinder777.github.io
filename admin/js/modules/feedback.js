@@ -8,7 +8,7 @@ import { FEEDBACK_STATUSES } from "../config.js";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
-export function renderFeedback(container, state) {
+export function renderFeedback(container, state, appRouter) {
   let feedback = Array.isArray(state.feedback) ? [...state.feedback] : [];
   let currentFilter = "all";
   let searchQuery = "";
@@ -31,7 +31,8 @@ export function renderFeedback(container, state) {
     const reviewedCount = feedback.filter(f => f.status === "reviewed").length;
     const resolvedCount = feedback.filter(f => f.status === "resolved").length;
     const declinedCount = feedback.filter(f => f.status === "declined").length;
-    const publicCount = feedback.filter(f => f.visibleOnWeb !== false && Boolean(f.developerReply)).length;
+    const publicCount = feedback.filter(f => f.visibleOnWeb !== false && (f.status === "reviewed" || f.status === "resolved")).length;
+    const syncErr = state.syncErrors?.feedback;
 
     container.innerHTML = `
       <div class="view-header">
@@ -52,6 +53,12 @@ export function renderFeedback(container, state) {
       </div>
 
       <!-- Quick Metrics Overview -->
+      ${syncErr ? `
+        <div class="card-box" style="margin-bottom: 18px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <span style="font-size: 0.88rem; color: var(--text-secondary);">🔐 Feedback stream blocked (${escapeHtml(syncErr)}). Connect your authorized Firebase Admin account to load and moderate submissions.</span>
+          ${!state.firebaseUser ? `<button class="btn btn-sm btn-primary" id="feedback-connect-cloud">Connect Cloud Sync</button>` : ""}
+        </div>
+      ` : ""}
       <div class="stats-overview-grid" style="margin-bottom: 22px;">
         <div class="stat-card">
           <div class="stat-icon-pod" style="background: rgba(0, 217, 255, 0.15); color: var(--accent-cyan);">
@@ -85,7 +92,7 @@ export function renderFeedback(container, state) {
 
         <div class="stat-card">
           <div class="stat-icon-pod" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           </div>
           <div class="stat-info">
             <div class="stat-number">${publicCount}</div>
@@ -237,14 +244,20 @@ export function renderFeedback(container, state) {
     `;
 
     // Bind listeners
+    container.querySelector("#feedback-connect-cloud")?.addEventListener("click", () => {
+      appRouter?.showQuickFirebaseConnectModal?.();
+    });
+
     const searchInput = container.querySelector("#feedback-search-input");
     searchInput?.addEventListener("input", (e) => {
-      searchQuery = e.target.value.trim();
+      searchQuery = e.target.value;
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
       renderView();
       const re = container.querySelector("#feedback-search-input");
       if (re) {
         re.focus();
-        re.setSelectionRange(re.value.length, re.value.length);
+        try { re.setSelectionRange(start, end); } catch (_) {}
       }
     });
 
@@ -317,6 +330,8 @@ export function renderFeedback(container, state) {
             item.visibleOnWeb = shouldPublish;
             item.status = nextStatus;
           }
+          state.feedback = feedback;
+          appRouter?.refreshBadges?.();
 
           openComposerIds.delete(id);
           toast.success(shouldPublish ? "Feedback approved and visibility saved." : "Feedback kept private and changes saved.");
@@ -338,6 +353,8 @@ export function renderFeedback(container, state) {
           }
           const item = feedback.find(f => f.id === id);
           if (item) item.status = newStatus;
+          state.feedback = feedback;
+          appRouter?.refreshBadges?.();
           toast.success(`Signal status changed to ${newStatus}.`);
           renderView();
         } catch (err) {
@@ -364,6 +381,7 @@ export function renderFeedback(container, state) {
             }
             feedback = feedback.filter(f => f.id !== id);
             state.feedback = feedback;
+            appRouter?.refreshBadges?.();
             toast.success("Feedback signal deleted.");
             renderView();
           } catch (e) {

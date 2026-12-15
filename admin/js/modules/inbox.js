@@ -7,11 +7,12 @@ import { updateContactStatus, deleteContactSubmission } from "../firebase-admin.
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
-export function renderInbox(container, state) {
+export function renderInbox(container, state, appRouter) {
   let inbox = Array.isArray(state.inbox) ? [...state.inbox] : [];
   let currentFilter = "all"; // 'all' | 'unread' | 'starred' | 'archived'
   let searchQuery = "";
   const openDrawers = new Set(); // tracks open quick response drawers
+  const syncErr = state.syncErrors?.inbox;
 
   const renderView = () => {
     const unreadCount = inbox.filter(i => !i.isRead && !i.isArchived).length;
@@ -64,6 +65,12 @@ export function renderInbox(container, state) {
       </div>
 
       <!-- Quick Metrics Overview -->
+      ${syncErr ? `
+        <div class="card-box" style="margin-bottom: 18px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <span style="font-size: 0.88rem; color: var(--text-secondary);">🔐 Inquiries Inbox stream blocked (${escapeHtml(syncErr)}). Connect your authorized Firebase Admin account to load contact inquiries.</span>
+          ${!state.firebaseUser ? `<button class="btn btn-sm btn-primary" id="inbox-connect-cloud">Connect Cloud Sync</button>` : ""}
+        </div>
+      ` : ""}
       <div class="stats-overview-grid" style="margin-bottom: 22px;">
         <div class="stat-card" style="border-top: 3px solid var(--accent-cyan);">
           <div class="stat-icon-pod" style="background: rgba(0, 217, 255, 0.12); color: var(--accent-cyan);">
@@ -286,6 +293,7 @@ export function renderInbox(container, state) {
 
   const attachEventListeners = () => {
     // Header Actions
+    container.querySelector("#inbox-connect-cloud")?.addEventListener("click", () => appRouter?.showQuickFirebaseConnectModal?.());
     container.querySelector("#simulate-inquiry-btn")?.addEventListener("click", () => simulateDemoInquiry());
     container.querySelector("#empty-inquiry-btn")?.addEventListener("click", () => simulateDemoInquiry());
 
@@ -316,6 +324,8 @@ export function renderInbox(container, state) {
             .map(item => updateContactStatus(item.id, { isRead: true }))
         );
         unreadItems.forEach(item => { item.isRead = true; });
+        state.inbox = inbox;
+        appRouter?.refreshBadges?.();
         toast.success(`Marked ${unreadItems.length} inquiries as read.`);
         renderView();
       } catch (e) {
@@ -369,6 +379,7 @@ export function renderInbox(container, state) {
             await updateContactStatus(id, { isStarred: nextStarred });
           }
           item.isStarred = nextStarred;
+          state.inbox = inbox;
           toast.success(nextStarred ? "⭐ Lead starred as priority!" : "Removed from starred.");
           renderView();
         } catch (e) {
@@ -427,18 +438,28 @@ export function renderInbox(container, state) {
 
     // Launch Email App
     container.querySelectorAll(".launch-email-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const id = btn.dataset.id;
         const email = btn.dataset.email;
-        const name = btn.dataset.name;
         const type = btn.dataset.type;
         const textarea = container.querySelector(`#reply-text-${id}`);
         const body = textarea ? textarea.value : "";
         const subject = `Re: ${type} inquiry — Satwinder Singh (Lead Mobile Engineer)`;
 
+        const item = inbox.find(i => i.id === id);
+        if (item && !item.isRead) {
+          item.isRead = true;
+          state.inbox = inbox;
+          appRouter?.refreshBadges?.();
+          if (!String(id).startsWith("inq_demo_")) {
+            updateContactStatus(id, { isRead: true }).catch(() => {});
+          }
+        }
+
         const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         window.location.href = mailtoUrl;
         toast.success("Opening in default mail client...");
+        renderView();
       });
     });
 
@@ -455,6 +476,8 @@ export function renderInbox(container, state) {
             await updateContactStatus(id, { isRead: nextRead });
           }
           item.isRead = nextRead;
+          state.inbox = inbox;
+          appRouter?.refreshBadges?.();
           toast.success(nextRead ? "Marked as read." : "Marked as unread.");
           renderView();
         } catch (e) {
@@ -476,6 +499,8 @@ export function renderInbox(container, state) {
             await updateContactStatus(id, { isArchived: nextArchived });
           }
           item.isArchived = nextArchived;
+          state.inbox = inbox;
+          appRouter?.refreshBadges?.();
           toast.success(nextArchived ? "Moved to archive." : "Restored to active inbox.");
           renderView();
         } catch (e) {
@@ -505,6 +530,7 @@ export function renderInbox(container, state) {
             }
             inbox = inbox.filter(i => i.id !== id);
             state.inbox = inbox;
+            appRouter?.refreshBadges?.();
             openDrawers.delete(id);
             toast.success("Inquiry deleted.");
             renderView();

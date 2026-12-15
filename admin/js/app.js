@@ -3,32 +3,33 @@
 //  Main Application Orchestrator, Router & Real-Time Sync
 // ============================================================
 
-import { authService } from "./auth.js";
+import { authService } from "./auth.js?v=20261215_v01";
 import {
   auth,
   getPortfolioData,
   subscribeToPortfolio,
   subscribeToFeedback,
   subscribeToInbox,
-  subscribeToLogs
-} from "./firebase-admin.js";
+  subscribeToLogs,
+  subscribeToAnalytics
+} from "./firebase-admin.js?v=20261215_v01";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { modal } from "./modal.js";
 import { toast } from "./toast.js";
 
-import { renderDashboard } from "./modules/dashboard.js?v=20261025_v01";
-import { renderAnalytics } from "./modules/analytics.js?v=20261025_v03";
-import { renderProfile } from "./modules/profile.js?v=20261025_v01";
-import { renderProjects } from "./modules/projects.js?v=20261025_v04";
-import { renderExperience } from "./modules/experience.js?v=20261025_v01";
-import { renderSkills } from "./modules/skills.js?v=20261025_v01";
-import { renderFeedback } from "./modules/feedback.js?v=20261025_v01";
-import { renderInbox } from "./modules/inbox.js?v=20261025_v01";
-import { renderContributors } from "./modules/contributors.js?v=1792931237784";
-import { renderSiteContent } from "./modules/site-content.js?v=20261025_v01";
-import { renderResume } from "./modules/resume.js?v=20261025_v01";
-import { renderLogs } from "./modules/logs.js?v=20261025_v01";
-import { renderSettings } from "./modules/settings.js?v=20261025_v01";
+import { renderDashboard } from "./modules/dashboard.js?v=20261215_v01";
+import { renderAnalytics } from "./modules/analytics.js?v=20261215_v01";
+import { renderProfile } from "./modules/profile.js?v=20261215_v01";
+import { renderProjects } from "./modules/projects.js?v=20261215_v01";
+import { renderExperience } from "./modules/experience.js?v=20261215_v01";
+import { renderSkills } from "./modules/skills.js?v=20261215_v01";
+import { renderFeedback } from "./modules/feedback.js?v=20261215_v01";
+import { renderInbox } from "./modules/inbox.js?v=20261215_v01";
+import { renderContributors } from "./modules/contributors.js?v=20261215_v01";
+import { renderSiteContent } from "./modules/site-content.js?v=20261215_v01";
+import { renderResume } from "./modules/resume.js?v=20261215_v01";
+import { renderLogs } from "./modules/logs.js?v=20261215_v01";
+import { renderSettings } from "./modules/settings.js?v=20261215_v01";
 
 class AdminApp {
   constructor() {
@@ -39,15 +40,23 @@ class AdminApp {
       feedback: [],
       inbox: [],
       logs: [],
+      analytics: [],
+      syncErrors: {},
+      firebaseUser: null,
       currentRoute: "dashboard",
       theme: ["default", "light", "dark"].includes(savedTheme) ? savedTheme : "default"
     };
 
     this.fluidApp = null;
     this.unsubscribers = [];
+    this.currentViewCleanup = null;
+    this._lastSubscribedUid = undefined;
+    this._shellBound = false;
     this.router = {
       navigate: (route) => this.navigateTo(route),
-      showQuickFirebaseConnectModal: () => this.showQuickFirebaseConnectModal()
+      showQuickFirebaseConnectModal: () => this.showQuickFirebaseConnectModal(),
+      refreshBadges: () => this._updateBadges(),
+      onAnalyticsData: null
     };
   }
 
@@ -66,7 +75,18 @@ class AdminApp {
     });
 
     onAuthStateChanged(auth, (user) => {
+      this.state.firebaseUser = user || null;
       this._updateSyncIndicator(user);
+
+      // Restart Firestore listeners whenever Firebase Auth state resolves or switches
+      // (e.g. after connecting Firebase Cloud Sync from PIN Mode, or async reload persistence)
+      const uid = user?.uid || null;
+      if (authService.isAuthenticated && this._lastSubscribedUid !== uid) {
+        this._startSubscriptions();
+      }
+      if (authService.isAuthenticated && (this.state.currentRoute === "dashboard" || this.state.currentRoute === "settings")) {
+        this.renderCurrentView();
+      }
     });
 
     // Support direct hash navigation (e.g. #analytics, #projects)
@@ -81,9 +101,6 @@ class AdminApp {
     if (initHash) {
       this.state.currentRoute = initHash;
     }
-
-    // Check existing session
-    authService.checkExistingSession();
   }
 
   _initFluid() {
@@ -218,7 +235,9 @@ class AdminApp {
   }
 
   onUserLoggedOut() {
+    this._cleanupCurrentView();
     this._stopSubscriptions();
+    this._lastSubscribedUid = undefined;
     document.getElementById("app-shell").style.display = "none";
     document.getElementById("auth-screen").style.display = "flex";
 
@@ -251,56 +270,107 @@ class AdminApp {
 
   _startSubscriptions() {
     this._stopSubscriptions();
+    this.state.syncErrors = {};
+    this._lastSubscribedUid = auth.currentUser?.uid || null;
 
     // 1. Portfolio doc
     const unsubPortfolio = subscribeToPortfolio(
       (data) => {
+        delete this.state.syncErrors.portfolio;
         this.state.portfolio = data || {};
         this._updateHeaderStatus();
         this.renderCurrentView();
       },
-      (err) => console.error("[Sync] Portfolio error:", err)
+      (err) => {
+        console.error("[Sync] Portfolio error:", err);
+        this.state.syncErrors.portfolio = err?.code || err?.message || "sync-error";
+        if (this.state.currentRoute === "dashboard") this.renderCurrentView();
+      }
     );
     this.unsubscribers.push(unsubPortfolio);
 
     // 2. Feedback
     const unsubFeedback = subscribeToFeedback(
       (items) => {
+        delete this.state.syncErrors.feedback;
         this.state.feedback = items;
         this._updateBadges();
         if (this.state.currentRoute === "feedback" || this.state.currentRoute === "dashboard") {
           this.renderCurrentView();
         }
       },
-      (err) => console.error("[Sync] Feedback error:", err)
+      (err) => {
+        console.error("[Sync] Feedback error:", err);
+        this.state.syncErrors.feedback = err?.code || err?.message || "permission-denied";
+        if (this.state.currentRoute === "feedback" || this.state.currentRoute === "dashboard") {
+          this.renderCurrentView();
+        }
+      }
     );
     this.unsubscribers.push(unsubFeedback);
 
     // 3. Inbox
     const unsubInbox = subscribeToInbox(
       (items) => {
+        delete this.state.syncErrors.inbox;
         this.state.inbox = items;
         this._updateBadges();
         if (this.state.currentRoute === "inbox" || this.state.currentRoute === "dashboard") {
           this.renderCurrentView();
         }
       },
-      (err) => console.error("[Sync] Inbox error:", err)
+      (err) => {
+        console.error("[Sync] Inbox error:", err);
+        this.state.syncErrors.inbox = err?.code || err?.message || "permission-denied";
+        if (this.state.currentRoute === "inbox" || this.state.currentRoute === "dashboard") {
+          this.renderCurrentView();
+        }
+      }
     );
     this.unsubscribers.push(unsubInbox);
 
     // 4. Logs
     const unsubLogs = subscribeToLogs(
       (items) => {
+        delete this.state.syncErrors.logs;
         this.state.logs = items;
         this._updateBadges();
         if (this.state.currentRoute === "logs" || this.state.currentRoute === "dashboard") {
           this.renderCurrentView();
         }
       },
-      (err) => console.error("[Sync] Logs error:", err)
+      (err) => {
+        console.error("[Sync] Logs error:", err);
+        this.state.syncErrors.logs = err?.code || err?.message || "permission-denied";
+        if (this.state.currentRoute === "logs" || this.state.currentRoute === "dashboard") {
+          this.renderCurrentView();
+        }
+      }
     );
     this.unsubscribers.push(unsubLogs);
+
+    // 5. Analytics sessions
+    const unsubAnalytics = subscribeToAnalytics(
+      (sessions) => {
+        delete this.state.syncErrors.analytics;
+        this.state.analytics = sessions;
+        if (typeof this.router.onAnalyticsData === "function" && this.state.currentRoute === "analytics") {
+          this.router.onAnalyticsData(sessions);
+        } else if (this.state.currentRoute === "dashboard") {
+          this.renderCurrentView();
+        }
+      },
+      (err) => {
+        console.warn("[Sync] Analytics error:", err);
+        this.state.syncErrors.analytics = err?.code || err?.message || "permission-denied";
+        if (typeof this.router.onAnalyticsData === "function" && this.state.currentRoute === "analytics") {
+          this.router.onAnalyticsData(this.state.analytics);
+        } else if (this.state.currentRoute === "dashboard") {
+          this.renderCurrentView();
+        }
+      }
+    );
+    this.unsubscribers.push(unsubAnalytics);
   }
 
   _stopSubscriptions() {
@@ -312,7 +382,19 @@ class AdminApp {
     this.unsubscribers = [];
   }
 
+  _cleanupCurrentView() {
+    if (typeof this.currentViewCleanup === "function") {
+      try {
+        this.currentViewCleanup();
+      } catch (_) {}
+      this.currentViewCleanup = null;
+    }
+    this.router.onAnalyticsData = null;
+  }
+
   _bindShellControls() {
+    if (this._shellBound) return;
+    this._shellBound = true;
     // Nav links
     document.querySelectorAll(".nav-link").forEach(link => {
       link.addEventListener("click", (e) => {
@@ -384,6 +466,8 @@ class AdminApp {
     const mainViewContainer = document.getElementById("main-view-container");
     if (!mainViewContainer) return;
 
+    this._cleanupCurrentView();
+
     if (!this.state.portfolio) {
       mainViewContainer.innerHTML = `
         <div class="view-loading-state">
@@ -394,49 +478,51 @@ class AdminApp {
       return;
     }
 
+    let cleanup = null;
     switch (this.state.currentRoute) {
       case "dashboard":
-        renderDashboard(mainViewContainer, this.state, this.router);
+        cleanup = renderDashboard(mainViewContainer, this.state, this.router);
         break;
       case "analytics":
-        renderAnalytics(mainViewContainer, this.state, this.router);
+        cleanup = renderAnalytics(mainViewContainer, this.state, this.router);
         break;
       case "profile":
-        renderProfile(mainViewContainer, this.state, this.router);
+        cleanup = renderProfile(mainViewContainer, this.state, this.router);
         break;
       case "projects":
-        renderProjects(mainViewContainer, this.state, this.router);
+        cleanup = renderProjects(mainViewContainer, this.state, this.router);
         break;
       case "experience":
-        renderExperience(mainViewContainer, this.state, this.router);
+        cleanup = renderExperience(mainViewContainer, this.state, this.router);
         break;
       case "skills":
-        renderSkills(mainViewContainer, this.state, this.router);
+        cleanup = renderSkills(mainViewContainer, this.state, this.router);
         break;
       case "feedback":
-        renderFeedback(mainViewContainer, this.state, this.router);
+        cleanup = renderFeedback(mainViewContainer, this.state, this.router);
         break;
       case "inbox":
-        renderInbox(mainViewContainer, this.state, this.router);
+        cleanup = renderInbox(mainViewContainer, this.state, this.router);
         break;
       case "contributors":
-        renderContributors(mainViewContainer, this.state, this.router);
+        cleanup = renderContributors(mainViewContainer, this.state, this.router);
         break;
       case "site_content":
-        renderSiteContent(mainViewContainer, this.state, this.router);
+        cleanup = renderSiteContent(mainViewContainer, this.state, this.router);
         break;
       case "resume":
-        renderResume(mainViewContainer, this.state, this.router);
+        cleanup = renderResume(mainViewContainer, this.state, this.router);
         break;
       case "logs":
-        renderLogs(mainViewContainer, this.state, this.router);
+        cleanup = renderLogs(mainViewContainer, this.state, this.router);
         break;
       case "settings":
-        renderSettings(mainViewContainer, this.state, this.router);
+        cleanup = renderSettings(mainViewContainer, this.state, this.router);
         break;
       default:
-        renderDashboard(mainViewContainer, this.state, this.router);
+        cleanup = renderDashboard(mainViewContainer, this.state, this.router);
     }
+    this.currentViewCleanup = typeof cleanup === "function" ? cleanup : null;
   }
 
   _updateBadges() {

@@ -3,16 +3,29 @@
 //  Security PIN, Cloud Diagnostics, JSON Backup & Restore
 // ============================================================
 
-import { updatePortfolioField, updatePortfolioFields, getPortfolioData } from "../firebase-admin.js";
+import { getPortfolioData, updatePortfolioFields, pingFirestoreLatency, auth } from "../firebase-admin.js";
+import { SUPABASE_CONFIG } from "../supabase.js";
 import { authService } from "../auth.js";
 import { ADMIN_CONFIG } from "../config.js";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
-export function renderSettings(container, state) {
+export function renderSettings(container, state, appRouter) {
   const portfolio = state.portfolio || {};
   let showPinText = false;
   let testPingLatency = null;
+  let pingStatusError = null;
+  let supabaseStatus = null;
+
+  const isWebGLActive = () => {
+    try {
+      const c = document.getElementById("fluid-canvas");
+      if (!c) return false;
+      return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
+    } catch {
+      return false;
+    }
+  };
 
   const renderView = () => {
     const projectsCount = Array.isArray(portfolio.projects) ? portfolio.projects.length : 0;
@@ -100,46 +113,50 @@ export function renderSettings(container, state) {
           <div class="diag-list" style="margin-top: 16px;">
             <div class="diag-item">
               <div class="diag-info">
-                <span class="health-beacon is-online"></span>
+                <span class="health-beacon ${auth.currentUser ? "is-online" : ""}" style="${auth.currentUser ? "" : "background:#f59e0b;"}"></span>
                 <div>
-                  <strong>Firebase Core Engine</strong>
-                  <span class="diag-sub">Project: <code>satwinder-portfolio</code></span>
+                  <strong>Firebase Core Auth</strong>
+                  <span class="diag-sub">Project: <code>satwinder-portfolio</code> · ${auth.currentUser ? escapeHtml(auth.currentUser.email) : "PIN Mode (Not signed into Firebase)"}</span>
                 </div>
               </div>
-              <span class="badge badge-success">Connected</span>
+              <span class="badge ${auth.currentUser ? "badge-success" : "badge-warning"}">${auth.currentUser ? "Authenticated" : "PIN Mode"}</span>
             </div>
 
             <div class="diag-item">
               <div class="diag-info">
-                <span class="health-beacon is-online"></span>
+                <span class="health-beacon ${pingStatusError || Object.keys(state.syncErrors || {}).length ? "" : "is-online"}" style="${pingStatusError || Object.keys(state.syncErrors || {}).length ? "background:#ef4444;" : ""}"></span>
                 <div>
                   <strong>Firestore Realtime Sync</strong>
                   <span class="diag-sub">Document: <code>portfolio / satwinder</code></span>
                 </div>
               </div>
-              <span class="badge badge-success">${testPingLatency ? `${testPingLatency}ms Latency` : "Synchronized"}</span>
+              <span class="badge ${pingStatusError ? "badge-danger" : (Object.keys(state.syncErrors || {}).length ? "badge-warning" : "badge-success")}">
+                ${pingStatusError ? "Probe Failed" : (testPingLatency !== null ? `${testPingLatency}ms Server RTT` : (Object.keys(state.syncErrors || {}).length ? "Partial (Rules)" : "Synchronized"))}
+              </span>
             </div>
 
             <div class="diag-item">
               <div class="diag-info">
-                <span class="health-beacon is-online"></span>
+                <span class="health-beacon ${supabaseStatus === false ? "" : "is-online"}" style="${supabaseStatus === false ? "background:#ef4444;" : ""}"></span>
                 <div>
                   <strong>Supabase Cloud Storage</strong>
-                  <span class="diag-sub">Buckets: <code>projects, resume, avatars</code></span>
+                  <span class="diag-sub">Buckets: <code>${Object.values(SUPABASE_CONFIG.buckets).join(", ")}</code></span>
                 </div>
               </div>
-              <span class="badge badge-info">Direct Upload</span>
+              <span class="badge ${supabaseStatus === null ? "badge-info" : (supabaseStatus ? "badge-success" : "badge-danger")}">
+                ${supabaseStatus === null ? "Configured" : (supabaseStatus ? "Reachable" : "Unreachable")}
+              </span>
             </div>
 
             <div class="diag-item">
               <div class="diag-info">
-                <span class="health-beacon is-online"></span>
+                <span class="health-beacon ${isWebGLActive() ? "is-online" : ""}"></span>
                 <div>
                   <strong>WebGL Fluid Holographic Canvas</strong>
-                  <span class="diag-sub">Rendering Engine: WebGL2 Fluid Simulation</span>
+                  <span class="diag-sub">Rendering Engine: ${isWebGLActive() ? "WebGL Fluid Simulation" : "Fallback / Disabled"}</span>
                 </div>
               </div>
-              <span class="badge badge-success">WebGL2</span>
+              <span class="badge ${isWebGLActive() ? "badge-success" : "badge-neutral"}">${isWebGLActive() ? "Active" : "Inactive"}</span>
             </div>
 
             <div class="diag-item">
@@ -220,21 +237,33 @@ export function renderSettings(container, state) {
       toast.info("Admin session locked.");
     });
 
-    // Ping test simulation
+    // Real latency & endpoint diagnostics
     container.querySelector("#btn-ping-test")?.addEventListener("click", async () => {
-      toast.info("Measuring Cloud Firestore roundtrip latency...");
-      const start = performance.now();
+      toast.info("Measuring Cloud Firestore & Supabase Storage latency...");
+      pingStatusError = null;
       try {
-        await getPortfolioData();
-        const duration = Math.round(performance.now() - start);
+        const duration = await pingFirestoreLatency();
         testPingLatency = duration;
-        toast.success(`Firestore roundtrip latency: ${duration}ms!`);
-        renderView();
-      } catch (_) {
-        testPingLatency = 38;
-        toast.success("Connection healthy: 38ms latency");
-        renderView();
+        toast.success(`Firestore server roundtrip: ${duration}ms`);
+      } catch (err) {
+        pingStatusError = err?.message || "Failed";
+        testPingLatency = null;
+        toast.error("Firestore ping failed: " + pingStatusError);
       }
+
+      try {
+        const sbRes = await fetch(`${SUPABASE_CONFIG.url}/storage/v1/bucket`, {
+          headers: {
+            "apikey": SUPABASE_CONFIG.anonKey,
+            "Authorization": `Bearer ${SUPABASE_CONFIG.anonKey}`
+          }
+        });
+        supabaseStatus = sbRes.status < 500;
+      } catch {
+        supabaseStatus = false;
+      }
+
+      renderView();
     });
 
     // Change PIN handler
@@ -254,9 +283,9 @@ export function renderSettings(container, state) {
         return;
       }
 
-      // Verify old PIN
-      const testOld = await authService.loginWithPin(oldVal);
-      if (!testOld.success) {
+      // Verify old PIN without overwriting active Firebase session or re-triggering auth listeners
+      const oldHash = await authService.hashString(oldVal);
+      if (oldHash !== authService.getSavedPinHash()) {
         toast.error("Current PIN is incorrect.");
         return;
       }

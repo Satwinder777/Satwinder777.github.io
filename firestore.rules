@@ -1,65 +1,257 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: portfolio
+// Document ID: {docId} (primary CMS doc: "satwinder")
+// Fields: dynamic CMS configuration map managed exclusively by admins
+//
+// Collection: contact_submissions
+// Document ID: {docId} (auto-generated)
+// Fields:
+//   - name: string (required, 2..80 chars)
+//   - email: string (required, 5..120 chars)
+//   - message: string (required, 10..5000 chars)
+//   - source: string (required, must equal "portfolio_web")
+//   - type: string (optional, 1..120 chars) - inquiry subject
+//   - phone: string (optional, 1..40 chars)
+//   - company: string (optional, 1..120 chars)
+//   - isRead: bool (optional, must be false on public create)
+//   - isArchived: bool (optional, must be false on public create)
+//   - isStarred: bool (optional, must be false on public create)
+//   - submittedAt: timestamp (optional, server timestamp)
+//
+// Collection: feedback_submissions
+// Document ID: {docId} (auto-generated)
+// Fields:
+//   - name: string (required, 2..80 chars)
+//   - type: string (required, 1..64 chars)
+//   - suggestion: string (required, 10..2000 chars)
+//   - status: string (required, must be "reviewed" on public create; admin may set "in_review" | "reviewed" | "resolved" | "declined")
+//   - visibleOnWeb: bool (required, must be true on public create)
+//   - source: string (required, must equal "portfolio_web")
+//   - developerReply: string (optional, must be "" on public create)
+//   - createdAt: timestamp (optional, server timestamp)
+//   - updatedAt: timestamp (optional, admin update timestamp)
+//
+// Collection: cms_logs
+// Document ID: {docId} (auto-generated)
+// Fields:
+//   - source: string (required, must equal "portfolio_web")
+//   - message: string (required, 0..2000 chars)
+//   - category: string (optional, 0..32 chars)
+//   - level: string (optional, 0..12 chars)
+//   - stack: string (optional, 0..8000 chars)
+//   - context: string (optional, 0..200 chars)
+//   - url: string (optional, 0..500 chars)
+//   - meta: map (optional, max 20 keys)
+//   - read: bool (optional, must be false on public create)
+//   - createdAt: timestamp (optional, server timestamp)
+//
+// Collection: analytics_sessions
+// Document ID: {docId} (sessionId from analytics-tracker.js)
+// Fields:
+//   - sessionId: string (required, 1..128 chars, immutable on update)
+//   - visitorId: string (required, 1..128 chars, immutable on update)
+//   - isNewVisitor: bool (optional)
+//   - startedAt: timestamp (optional)
+//   - updatedAt: timestamp (optional)
+//   - durationSeconds: number (optional, 0..604800)
+//   - device: string (optional, 0..64 chars)
+//   - os: string (optional, 0..64 chars)
+//   - browser: string (optional, 0..64 chars)
+//   - referrer: string (optional, 0..4096 chars)
+//   - referrerDomain: string (optional, 0..128 chars)
+//   - screen: string (optional, 0..64 chars)
+//   - language: string (optional, 0..64 chars)
+//   - timezone: string (optional, 0..128 chars)
+//   - sectionDwellTime: map (optional, max 20 keys)
+//   - interactions: list (optional, max 1000 items)
+//   - totalInteractions: int (optional, 0..10000)
+//   - mostViewedSection: string (optional, 0..64 chars)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && ('email' in request.auth.token)
+        && request.auth.token.email in [
+          "satwinder@gmail.com",
+          "satwindersinghasr2@gmail.com"
+        ];
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string
+        && request.resource.data[field].size() >= minLen
+        && request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is string
+            && request.resource.data[field].size() >= minLen
+            && request.resource.data[field].size() <= maxLen);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidContactSubmission(data) {
+      return hasOnlyAllowedFields([
+          'name', 'email', 'type', 'message', 'isRead', 'isArchived',
+          'isStarred', 'source', 'submittedAt', 'phone', 'company'
+        ])
+        && hasRequiredFields(['name', 'email', 'message', 'source'])
+        && validStringLength('name', 2, 80)
+        && validStringLength('email', 5, 120)
+        && validStringLength('message', 10, 5000)
+        && data.source == "portfolio_web"
+        && isValidOptionalString('type', 1, 120)
+        && isValidOptionalString('phone', 1, 40)
+        && isValidOptionalString('company', 1, 120)
+        && (!('isRead' in data) || data.isRead == false)
+        && (!('isArchived' in data) || data.isArchived == false)
+        && (!('isStarred' in data) || data.isStarred == false)
+        && (!('submittedAt' in data) || data.submittedAt is timestamp);
+    }
+
+    function isValidFeedbackSubmission(data) {
+      return hasOnlyAllowedFields([
+          'name', 'type', 'suggestion', 'status', 'developerReply',
+          'visibleOnWeb', 'source', 'createdAt'
+        ])
+        && hasRequiredFields([
+          'name', 'type', 'suggestion', 'status', 'visibleOnWeb', 'source'
+        ])
+        && validStringLength('name', 2, 80)
+        && validStringLength('type', 1, 64)
+        && validStringLength('suggestion', 10, 2000)
+        && data.status == "reviewed"
+        && data.visibleOnWeb == true
+        && data.source == "portfolio_web"
+        && (!('developerReply' in data) || data.developerReply == "")
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidCmsLog(data) {
+      return hasOnlyAllowedFields([
+          'source', 'category', 'level', 'message', 'stack',
+          'context', 'url', 'meta', 'read', 'createdAt'
+        ])
+        && hasRequiredFields(['source', 'message'])
+        && data.source == "portfolio_web"
+        && validStringLength('message', 0, 2000)
+        && isValidOptionalString('category', 0, 32)
+        && isValidOptionalString('level', 0, 12)
+        && isValidOptionalString('stack', 0, 8000)
+        && isValidOptionalString('context', 0, 200)
+        && isValidOptionalString('url', 0, 500)
+        && (!('meta' in data) || (data.meta is map && data.meta.keys().size() <= 20))
+        && (!('read' in data) || data.read == false)
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidAnalyticsSession(data) {
+      return hasOnlyAllowedFields([
+          'sessionId', 'visitorId', 'isNewVisitor', 'startedAt', 'updatedAt',
+          'durationSeconds', 'device', 'os', 'browser', 'referrer',
+          'referrerDomain', 'screen', 'language', 'timezone',
+          'sectionDwellTime', 'interactions', 'totalInteractions',
+          'mostViewedSection'
+        ])
+        && hasRequiredFields(['sessionId', 'visitorId'])
+        && validStringLength('sessionId', 1, 128)
+        && validStringLength('visitorId', 1, 128)
+        && (!('isNewVisitor' in data) || data.isNewVisitor is bool)
+        && (!('startedAt' in data) || data.startedAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && (!('durationSeconds' in data)
+            || ((data.durationSeconds is int || data.durationSeconds is float)
+                && data.durationSeconds >= 0
+                && data.durationSeconds <= 604800))
+        && isValidOptionalString('device', 0, 64)
+        && isValidOptionalString('os', 0, 64)
+        && isValidOptionalString('browser', 0, 64)
+        && isValidOptionalString('referrer', 0, 4096)
+        && isValidOptionalString('referrerDomain', 0, 128)
+        && isValidOptionalString('screen', 0, 64)
+        && isValidOptionalString('language', 0, 64)
+        && isValidOptionalString('timezone', 0, 128)
+        && isValidOptionalString('mostViewedSection', 0, 64)
+        && (!('sectionDwellTime' in data)
+            || (data.sectionDwellTime is map && data.sectionDwellTime.keys().size() <= 20))
+        && (!('interactions' in data)
+            || (data.interactions is list && data.interactions.size() <= 1000))
+        && (!('totalInteractions' in data)
+            || (data.totalInteractions is int
+                && data.totalInteractions >= 0
+                && data.totalInteractions <= 10000));
+    }
 
     // ── Portfolio CMS document (read-only for public) ──────────────────────
     match /portfolio/{docId} {
       allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == "satwindersinghasr2@gmail.com";
+      allow write: if isAdmin();
     }
 
-    // ── Contact submissions (public write, admin read/update/delete) ────────
+    // ── Contact submissions (public create, admin read/update/delete) ───────
     match /contact_submissions/{docId} {
-      allow create: if request.resource.data.name is string
-                    && request.resource.data.name.size() >= 2
-                    && request.resource.data.name.size() <= 80
-                    && request.resource.data.email is string
-                    && request.resource.data.email.size() >= 5
-                    && request.resource.data.email.size() <= 120
-                    && request.resource.data.message is string
-                    && request.resource.data.message.size() >= 10
-                    && request.resource.data.message.size() <= 5000
-                    && request.resource.data.source == "portfolio_web";
-      allow read, update, delete: if request.auth != null
-                                   && request.auth.token.email == "satwindersinghasr2@gmail.com";
+      allow create: if isValidContactSubmission(request.resource.data) || isAdmin();
+      allow read, update, delete: if isAdmin();
     }
 
-    // ── Feedback / Signal submissions (public write, admin read/update/delete)
+    // ── Feedback / Signal submissions (public create & approved read, admin full)
     match /feedback_submissions/{docId} {
-      allow create: if request.resource.data.name is string
-                    && request.resource.data.name.size() >= 2
-                    && request.resource.data.name.size() <= 80
-                    && request.resource.data.type is string
-                    && request.resource.data.type.size() >= 1
-                    && request.resource.data.suggestion is string
-                    && request.resource.data.suggestion.size() >= 10
-                    && request.resource.data.suggestion.size() <= 2000
-                    && request.resource.data.status == "reviewed"
-                    && request.resource.data.visibleOnWeb == true
-                    && request.resource.data.source == "portfolio_web";
-      // Public can read only approved visible feedback
-      allow read: if resource.data.visibleOnWeb == true
-                  && (resource.data.status == "reviewed"
-                      || resource.data.status == "resolved");
-      allow update, delete: if request.auth != null
-                             && request.auth.token.email == "satwindersinghasr2@gmail.com";
+      allow create: if isValidFeedbackSubmission(request.resource.data) || isAdmin();
+      allow read: if (resource.data.visibleOnWeb == true
+                      && (resource.data.status == "reviewed"
+                          || resource.data.status == "resolved"))
+                  || isAdmin();
+      allow update, delete: if isAdmin();
     }
 
-    // ── CMS error logs (portfolio site writes, admin reads) ────────────────
+    // ── CMS error logs (portfolio site create, admin read/update/delete) ───
     match /cms_logs/{docId} {
-      allow create: if request.resource.data.source == "portfolio_web"
-                    && request.resource.data.message is string
-                    && request.resource.data.message.size() <= 2000;
-      allow read, update, delete: if request.auth != null
-                                   && request.auth.token.email == "satwindersinghasr2@gmail.com";
+      allow create: if isValidCmsLog(request.resource.data) || isAdmin();
+      allow read, update, delete: if isAdmin();
     }
 
-    // ── Analytics sessions (portfolio site writes, admin reads) ────────────
+    // ── Analytics sessions (validated public create/update, admin read/delete)
     match /analytics_sessions/{docId} {
-      allow create, update: if true;
-      allow read, delete: if request.auth != null
-                           && request.auth.token.email == "satwindersinghasr2@gmail.com";
+      allow create: if isValidAnalyticsSession(request.resource.data) || isAdmin();
+      allow update: if (isValidAnalyticsSession(request.resource.data)
+                        && areImmutableFieldsUnchanged(['sessionId', 'visitorId']))
+                    || isAdmin();
+      allow read, delete: if isAdmin();
     }
 
     // ── Deny everything else ───────────────────────────────────────────────
