@@ -28,7 +28,7 @@ import { renderContributors } from "./modules/contributors.js?v=20261215_v02";
 import { renderSiteContent } from "./modules/site-content.js?v=20261215_v02";
 import { renderResume } from "./modules/resume.js?v=20261215_v02";
 import { renderLogs } from "./modules/logs.js?v=20261215_v02";
-import { renderSettings } from "./modules/settings.js?v=20261215_v02";
+import { renderSettings } from "./modules/settings.js?v=20261215_v04";
 
 class AdminApp {
   constructor() {

@@ -226,10 +226,21 @@ export function renderSettings(container, state, appRouter) {
       </div>
     `;
 
-    // Listeners
+    // Toggle PIN visibility in place without wiping entered values
     container.querySelector("#toggle-pin-visibility")?.addEventListener("click", () => {
       showPinText = !showPinText;
-      renderView();
+      const typeVal = showPinText ? "text" : "password";
+      ["#old-pin", "#new-pin", "#confirm-pin"].forEach(sel => {
+        const inp = container.querySelector(sel);
+        if (inp) inp.type = typeVal;
+      });
+      const btn = container.querySelector("#toggle-pin-visibility");
+      if (btn) {
+        btn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          ${showPinText ? "Hide Characters" : "Reveal Characters"}
+        `;
+      }
     });
 
     container.querySelector("#btn-lock-session")?.addEventListener("click", () => {
@@ -358,6 +369,8 @@ export function renderSettings(container, state, appRouter) {
           setTimeout(() => window.location.reload(), 1200);
         } catch (err) {
           toast.error("Restore failed: " + err.message);
+          if (err.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
+          importInput.value = "";
         }
       };
       reader.readAsText(file);
@@ -365,4 +378,13 @@ export function renderSettings(container, state, appRouter) {
   };
 
   renderView();
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
