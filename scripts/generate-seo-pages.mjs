@@ -3,7 +3,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SITE_URL = "https://satwinder777.github.io";
-const LASTMOD = "2026-12-15";
+const LASTMOD = "2026-12-25";
 
 const esc = (s = "") =>
   String(s)
@@ -144,6 +144,229 @@ function renderShell({
 }
 
 const PROJECTS = [
+  {
+    slug: "elemart",
+    name: "Elemart — Electronics E-Commerce Marketplace",
+    shortTitle: "Elemart",
+    category: "Electronics E-Commerce Marketplace",
+    status: "Live Production (4.8★ • 5K+ Downloads)",
+    role: "Sole Flutter Developer",
+    description:
+      "End-to-end electronics e-commerce Flutter app (Android & iOS) built as Sole Developer with product catalog browsing, cart flows, and 5K+ Google Play downloads.",
+    lead: "Elemart brings electronic components, gadgets, and digital displays into one marketplace serving individual buyers and enterprises — architected, built, and shipped end-to-end to Google Play and the Apple App Store as Sole Developer.",
+    image: "/assets/project-showcases/elemart-showcase-1024.jpg",
+    imageAlt: "Elemart electronics e-commerce Flutter app showcase with real Play Store and App Store screens",
+    screenshots: [
+      "/assets/project-screenshots/elemart/screen-1.jpg",
+      "/assets/project-screenshots/elemart/screen-2.jpg",
+      "/assets/project-screenshots/elemart/screen-3.jpg",
+      "/assets/project-screenshots/elemart/screen-4.jpg",
+    ],
+    tech: ["Flutter", "Dart", "Android", "iOS", "Clean Architecture", "REST APIs", "State Management"],
+    links: [
+      { label: "View on Google Play", url: "https://play.google.com/store/apps/details?id=com.elemart", external: true },
+      { label: "View on App Store", url: "https://apps.apple.com/us/app/elemart-electronics-market/id6749542777", external: true },
+    ],
+    highlights: [
+      {
+        title: "Sole End-to-End Architecture & Store Delivery",
+        text: "Designed, developed, tested, and published both the Android and iOS builds single-handedly on Google Play and Apple App Store.",
+      },
+      {
+        title: "B2C & Enterprise Electronics Discovery",
+        text: "Engineered structured category browsing, specification pages, cart/wishlist flows, and technician service bookings.",
+      },
+      {
+        title: "High Store Rating & Adoption",
+        text: "Maintained a 4.8★ rating on Google Play while scaling past 5K+ downloads across retail and enterprise customers.",
+      },
+    ],
+    faq: [
+      {
+        q: "What was Satwinder Singh's role in building Elemart?",
+        a: "Satwinder built and published Elemart end-to-end as the Sole Flutter Developer across Android and iOS, handling UI, state management, REST integration, and store releases.",
+      },
+      {
+        q: "Where is Elemart available?",
+        a: "Elemart is live on both Google Play (com.elemart, 5K+ downloads) and the Apple App Store.",
+      },
+    ],
+  },
+  {
+    slug: "jisecure-smartoffice",
+    name: "jiSECURE SmartOffice — Biometric Attendance & Workforce ERP",
+    shortTitle: "jiSECURE SmartOffice",
+    category: "Biometric Attendance & Workforce SaaS",
+    status: "Live Production (Android & iOS)",
+    role: "Flutter & Hardware Integration Engineer",
+    description:
+      "Multi-branch workforce attendance and biometric device control Flutter app featuring BLE hardware integration, QR device onboarding, fingerprint enrollment, and shift tracking.",
+    lead: "jiSECURE SmartOffice enables branch managers and site admins to orchestrate biometric attendance terminals, fingerprint registration, shift rosters, and daily punch records across multiple offices via Flutter.",
+    image: "/assets/project-showcases/jisecure-smartoffice-showcase-1024.jpg",
+    imageAlt: "jiSECURE SmartOffice Flutter biometric attendance and BLE workforce ERP showcase",
+    screenshots: [
+      "/assets/project-screenshots/jisecure-smartoffice/screen-1.jpg",
+      "/assets/project-screenshots/jisecure-smartoffice/screen-2.jpg",
+      "/assets/project-screenshots/jisecure-smartoffice/screen-3.jpg",
+      "/assets/project-screenshots/jisecure-smartoffice/screen-4.jpg",
+    ],
+    tech: ["Flutter", "Dart", "Bluetooth Low Energy (BLE)", "QR Code Scanning", "Biometric Hardware SDK", "REST APIs"],
+    links: [
+      { label: "View on Google Play", url: "https://play.google.com/store/apps/details?id=com.jisecure.xs", external: true },
+      { label: "View on App Store", url: "https://apps.apple.com/us/app/jisecure-smartoffice/id6803101490", external: true },
+    ],
+    highlights: [
+      {
+        title: "Real-Time Biometric Device Control",
+        text: "Integrated mobile app workflows directly with physical biometric attendance hardware for live fingerprint enrollment and punch synchronization.",
+      },
+      {
+        title: "BLE & QR Hardware Onboarding",
+        text: "Built fast terminal discovery and branch pairing using Bluetooth Low Energy (BLE) scanning and camera QR provisioning.",
+      },
+      {
+        title: "Multi-Branch Shift & Punch Analytics",
+        text: "Delivered role-based executive attendance dashboards, branch monitoring, and daily employee check-in/out logs.",
+      },
+    ],
+    faq: [
+      {
+        q: "How does jiSECURE SmartOffice discover biometric hardware devices?",
+        a: "It supports both Bluetooth Low Energy (BLE) nearby scanning and QR code device pairing directly inside the Flutter mobile client.",
+      },
+    ],
+  },
+  {
+    slug: "jisecure-smarthome",
+    name: "jiSECURE Smarthome — IoT Smart Home & Office Control App",
+    shortTitle: "jiSECURE Smarthome",
+    category: "IoT Smart Home & Appliance Automation",
+    status: "Live Production (4.9★ • 1K+ Downloads)",
+    role: "Core Flutter Team Engineer",
+    description:
+      "Cross-platform Flutter IoT app for remotely managing smart lights, thermostats, and security appliances — rated 4.9★ across 200+ reviews with 1K+ Google Play downloads.",
+    lead: "jiSECURE Smarthome connects residential and commercial environments into a unified Flutter remote-control hub for managing lighting, thermostats, door locks, and security devices from Android and iOS.",
+    image: "/assets/project-showcases/jisecure-smarthome-showcase-1024.jpg",
+    imageAlt: "jiSECURE Smarthome IoT Flutter application showcase",
+    screenshots: [
+      "/assets/project-screenshots/jisecure-smarthome/screen-1.jpg",
+      "/assets/project-screenshots/jisecure-smarthome/screen-2.jpg",
+      "/assets/project-screenshots/jisecure-smarthome/screen-3.jpg",
+      "/assets/project-screenshots/jisecure-smarthome/screen-4.jpg",
+    ],
+    tech: ["Flutter", "Dart", "IoT Control", "Real-Time Sync", "REST APIs", "Android & iOS"],
+    links: [
+      { label: "View on Google Play", url: "https://play.google.com/store/apps/details?id=com.jisecure.smarthome", external: true },
+      { label: "View on App Store", url: "https://apps.apple.com/us/app/jisecure-smarthome/id6743215437", external: true },
+    ],
+    highlights: [
+      {
+        title: "Unified IoT Appliance Control",
+        text: "Engineered remote controls across smart switches, lighting scenes, thermostats, and security devices from one Flutter codebase.",
+      },
+      {
+        title: "Responsive Real-Time Device States",
+        text: "Synchronized live appliance toggles and device connectivity states smoothly across Android and iOS.",
+      },
+      {
+        title: "4.9★ Store Validation",
+        text: "Earned a 4.9★ rating across 200+ user reviews with 1K+ Google Play downloads and production iOS release.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which smart devices can be managed through jiSECURE Smarthome?",
+        a: "Users can remotely monitor and control smart lights, appliances, thermostats, and security hardware across home and office zones.",
+      },
+    ],
+  },
+  {
+    slug: "novel-series",
+    name: "Novel Series — Audiobook, Novel & Author Publishing Platform",
+    shortTitle: "Novel Series",
+    category: "Audiobooks, Digital Reading & Creator Platform",
+    status: "Live Production (10K+ Downloads)",
+    role: "Flutter Author Ecosystem Engineer",
+    description:
+      "Multi-language audiobook and novel reading Flutter app with daily episodes, resume-anywhere playback, and personal author publishing profiles — 10K+ Google Play downloads.",
+    lead: "Novel Series delivers audiobooks and serialized novels across multiple genres and languages while empowering creators with dedicated personal author profiles to publish original stories — scaled past 10K+ Google Play installs.",
+    image: "/assets/project-showcases/novel-series-showcase-1024.jpg",
+    imageAlt: "Novel Series Flutter audiobook and novel reading platform showcase",
+    screenshots: [
+      "/assets/project-screenshots/novel-series/screen-1.jpg",
+      "/assets/project-screenshots/novel-series/screen-2.jpg",
+      "/assets/project-screenshots/novel-series/screen-3.jpg",
+      "/assets/project-screenshots/novel-series/screen-4.jpg",
+    ],
+    tech: ["Flutter", "Dart", "Audio Streaming", "Multi-Language Support", "Creator Profiles", "REST APIs"],
+    links: [
+      { label: "View on Google Play", url: "https://play.google.com/store/apps/details?id=com.app.novelfm", external: true },
+    ],
+    highlights: [
+      {
+        title: "Author Publishing & Personal Profiles",
+        text: "Engineered author-side experiences allowing writers to build personal creator profiles and publish original novels and audio series.",
+      },
+      {
+        title: "Resume-Anywhere Audiobook & Reading Playback",
+        text: "Built synchronized chapter progress, saved favorites library, daily episode feeds, and multi-language story discovery.",
+      },
+      {
+        title: "Scaled Beyond 10K+ Installs",
+        text: "Reached 10K+ downloads and 430+ reviews on Google Play with smooth audio streaming performance.",
+      },
+    ],
+    faq: [
+      {
+        q: "What did Satwinder build in the Novel Series Flutter app?",
+        a: "Satwinder worked on the creator/author ecosystem—including personal author profiles for publishing original stories—alongside core Flutter reading and playback experiences.",
+      },
+    ],
+  },
+  {
+    slug: "roamvy",
+    name: "Roamvy — Global Travel eSIM Marketplace",
+    shortTitle: "Roamvy eSIM",
+    category: "Global Travel eSIM & Connectivity",
+    status: "Live Production (4.5★+ • 1K+ Downloads)",
+    role: "Flutter Mobile Engineer",
+    description:
+      "International travel eSIM Flutter app for 200+ countries featuring QR & in-app eSIM activation, Regular/Unlimited/Build-Your-Own data plans, and Roam Miles loyalty rewards.",
+    lead: "Roamvy lets travelers, remote workers, and digital nomads purchase, install, and manage prepaid travel eSIM data plans across 200+ countries in minutes with zero roaming surprises.",
+    image: "/assets/project-showcases/roamvy-showcase-1024.jpg",
+    imageAlt: "Roamvy global travel eSIM Flutter app interface showcase",
+    screenshots: [
+      "/assets/project-screenshots/roamvy/screen-1.jpg",
+      "/assets/project-screenshots/roamvy/screen-2.jpg",
+      "/assets/project-screenshots/roamvy/screen-3.jpg",
+      "/assets/project-screenshots/roamvy/screen-4.jpg",
+    ],
+    tech: ["Flutter", "Dart", "In-App eSIM Activation", "QR Provisioning", "Loyalty Rewards", "Android & iOS"],
+    links: [
+      { label: "View on Google Play", url: "https://play.google.com/store/apps/details?id=com.roamvy.customer", external: true },
+      { label: "View on App Store", url: "https://apps.apple.com/us/app/roamvy-esim-travel-data-plans/id6751584041", external: true },
+    ],
+    highlights: [
+      {
+        title: "Instant QR & In-App eSIM Installation",
+        text: "Implemented smooth carrier eSIM onboarding supporting both QR code scanning and direct in-app installation flows.",
+      },
+      {
+        title: "Regular, Unlimited & Build-Your-Own Plans",
+        text: "Built multi-tier country and regional plan selection flows spanning 200+ destinations with transparent pricing.",
+      },
+      {
+        title: "Roam Miles Loyalty Rewards",
+        text: "Contributed to the Roam Miles loyalty points feature enabling travelers to earn and redeem rewards across bookings.",
+      },
+    ],
+    faq: [
+      {
+        q: "How does eSIM activation work in the Roamvy Flutter app?",
+        a: "Travelers select a destination across 200+ countries, pick Regular, Unlimited, or Build-Your-Own plans, and activate immediately via QR code or one-tap in-app provisioning.",
+      },
+    ],
+  },
   {
     slug: "ballstreet",
     name: "BallStreet — Sports Stock Exchange & Prediction Platform",
@@ -339,41 +562,6 @@ const PROJECTS = [
       {
         q: "Where is Uploadio deployed?",
         a: "The live web build is hosted directly at satwinder777.github.io/Vibe with source available on GitHub under Satwinder777/Vibe.",
-      },
-    ],
-  },
-  {
-    slug: "roamvy",
-    name: "Roamvy / Free Delivery App — Multi-Role On-Demand Delivery Platform",
-    shortTitle: "Roamvy Delivery",
-    category: "On-Demand Delivery & Maps",
-    status: "Live Production",
-    role: "Mobile App Engineer",
-    description:
-      "Multi-role Flutter delivery application (Customer, Vendor, Driver) featuring real-time order tracking, Google Maps routing, WebSockets, Firebase, BLoC, and Riverpod.",
-    lead: "A complete multi-role on-demand delivery ecosystem built in Flutter with real-time driver dispatch, live Google Maps route tracking, vendor store management, and smooth checkout.",
-    image: "/assets/project-showcases/freedelivery-showcase-1024.jpg",
-    imageAlt: "Roamvy Free Delivery App multi-role Flutter delivery interface preview",
-    tech: ["Flutter", "Dart", "Google Maps API", "WebSockets", "Firebase", "Firestore", "BLoC", "Riverpod", "Hive", "Push Notifications"],
-    links: [{ label: "View on Google Play", url: "https://play.google.com/store/search?q=roamvy&c=apps&hl=en_IN", external: true }],
-    highlights: [
-      {
-        title: "Three-App Ecosystem (Customer, Driver, Vendor)",
-        text: "Coordinates order placement, kitchen/store acceptance, driver assignment, and live delivery status updates across roles.",
-      },
-      {
-        title: "Live Geolocation & Dynamic Routing",
-        text: "Integrates Google Maps API, foreground/background location streams, and WebSocket updates for accurate ETA tracking.",
-      },
-      {
-        title: "Resilient Local Caching & Notifications",
-        text: "Uses Hive local persistence alongside Firebase Cloud Messaging push alerts for reliable order state recovery.",
-      },
-    ],
-    faq: [
-      {
-        q: "Which state management libraries and backend services are used in Roamvy?",
-        a: "It pairs Flutter state management (BLoC, Riverpod, Provider) with Firebase Firestore, Cloud Functions, WebSockets, Hive caching, and Google Maps APIs.",
       },
     ],
   },
@@ -579,7 +767,7 @@ function buildProjectsIndex() {
   const html = renderShell({
     title: "Flutter & Full-Stack Project Case Studies | Satwinder Singh",
     description:
-      "Production case studies by Senior Flutter Developer Satwinder Singh: BallStreet (120 FPS WebSockets), DairyKhata (Offline-First ERP), Kamm Walle, Codio (Yjs CRDT), Uploadio, Roamvy, and EnterMyth.",
+      "Production case studies by Senior Flutter Developer Satwinder Singh: Elemart (5K+ downloads), jiSECURE SmartOffice, jiSECURE Smarthome (4.9★), Novel Series (10K+ downloads), Roamvy eSIM, BallStreet, DairyKhata, Kamm Walle, and Codio.",
     canonicalPath: "/projects/",
     ogType: "website",
     activeNav: "projects",
@@ -702,6 +890,21 @@ function buildProjectPages() {
           <div class="seo-tags">
             ${p.tech.map((t) => `<span class="seo-tag">${esc(t)}</span>`).join("")}
           </div>
+
+          ${
+            Array.isArray(p.screenshots) && p.screenshots.length
+              ? `<h2>Live Store Screenshots</h2>
+          <div class="seo-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">
+            ${p.screenshots
+              .map(
+                (src, idx) => `<a href="${esc(src)}" target="_blank" rel="noopener noreferrer" class="seo-card" style="padding:0.5rem;">
+                  <img src="${esc(src)}" alt="${esc(p.shortTitle)} screenshot ${idx + 1}" loading="lazy" style="width:100%;height:auto;border-radius:0.65rem;display:block;">
+                </a>`
+              )
+              .join("")}
+          </div>`
+              : ""
+          }
 
           <h2>Technical Q&amp;A</h2>
           <div class="seo-faq">
@@ -997,8 +1200,8 @@ function buildHirePage() {
             <p>Offline-first rural ERP with SQLite Drift sync and handheld Bluetooth thermal receipt printing.</p>
           </div>
           <div class="seo-card">
-            <h3 style="margin-top:0;"><a href="/projects/roamvy/">Roamvy Delivery</a></h3>
-            <p>Multi-role customer, driver, and vendor delivery platform with Google Maps live tracking.</p>
+            <h3 style="margin-top:0;"><a href="/projects/roamvy/">Roamvy eSIM</a></h3>
+            <p>Global travel eSIM marketplace for 200+ countries with QR &amp; in-app eSIM activation and Roam Miles rewards.</p>
           </div>
         </div>
 

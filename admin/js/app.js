@@ -19,7 +19,7 @@ import { toast } from "./toast.js";
 import { renderDashboard } from "./modules/dashboard.js?v=20261215_v05";
 import { renderAnalytics } from "./modules/analytics.js?v=20261215_v03";
 import { renderProfile } from "./modules/profile.js?v=20261215_v08";
-import { renderProjects } from "./modules/projects.js?v=20261215_v08";
+import { renderProjects } from "./modules/projects.js?v=20261225_v01";
 import { renderAchievements } from "./modules/achievements.js?v=20261215_v02";
 import { renderBlogs } from "./modules/blogs.js?v=20261215_v04";
 import { renderExperience } from "./modules/experience.js?v=20261215_v02";

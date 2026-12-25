@@ -20,6 +20,7 @@ import {
 } from "./firebase.js";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v04";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
+import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261225_v01";
 import { DEMO_ACHIEVEMENTS } from "./achievements/demo-achievements-catalog.js?v=20261215_v01";
 
 // ------------------------------------------------------------
@@ -238,7 +239,8 @@ const safeExternalWebsiteUrl = (raw) => {
 const OPTIMIZED_SHOWCASE_NAMES = new Set([
   "freedelivery", "sgbuildtrack", "uploadio", "fleetpulse", "ballstreet",
   "cartnova", "mediconnect", "payroute", "dairykhata", "codio",
-  "entermyth", "pulsesocial",
+  "entermyth", "pulsesocial", "elemart", "jisecure-smartoffice",
+  "jisecure-smarthome", "novel-series", "roamvy",
 ]);
 
 const portfolioImageSource = (raw) => {
@@ -247,6 +249,24 @@ const portfolioImageSource = (raw) => {
 
   try {
     const url = new URL(safeUrl);
+    const localShowcase = url.pathname.match(
+      /^\/assets\/project-showcases\/([a-z0-9-]+)-showcase-(?:640|1024)\.jpg$/i
+    );
+    if (
+      localShowcase &&
+      OPTIMIZED_SHOWCASE_NAMES.has(localShowcase[1].toLowerCase())
+    ) {
+      const name = localShowcase[1].toLowerCase();
+      const base = `/assets/project-showcases/${name}-showcase`;
+      return {
+        src: `${base}-640.jpg`,
+        srcset: `${base}-640.jpg 640w, ${base}-1024.jpg 1024w`,
+        sizes: "(max-width: 767px) 75vw, 50vw",
+        width: 1024,
+        height: 576,
+      };
+    }
+
     const showcase = url.pathname.match(
       /^\/Satwinder777\/Codio\/main\/public\/([a-z0-9-]+)_showcase\.jpg$/i
     );
@@ -1041,12 +1061,16 @@ const projectStatusBadge = (statusKey) => {
 };
 
 const PROJECT_CASE_STUDY_PATHS = {
+  resume_elemart: "/projects/elemart/",
+  resume_jisecure_smartoffice: "/projects/jisecure-smartoffice/",
+  resume_jisecure_smarthome: "/projects/jisecure-smarthome/",
+  resume_novel_series: "/projects/novel-series/",
+  resume_roamvy_esim: "/projects/roamvy/",
   proj_1792933289681: "/projects/ballstreet/",
   proj_1792933192065: "/projects/kamm-walle/",
   proj_1792933061667: "/projects/dairykhata/",
   proj_1792929102295: "/projects/codio/",
   droplink_vibe: "/projects/uploadio/",
-  "97f05191-9e56-493e-b5f6-24c981e70708": "/projects/roamvy/",
   "cc43e75d-82af-4575-be7a-2a387373a356": "/projects/entermyth/",
 };
 
@@ -1577,11 +1601,28 @@ const initProjectShowcase = () => {
   });
 };
 
-function renderProjects(items = []) {
+function renderProjects(items = [], resumeSynced = false) {
   const wrap = $("projects");
   const el = $("projects-container");
   if (!el) return;
-  const all = (items || []).filter((p) => p && p.name && p.visible !== false);
+
+  const normalizedCms = (Array.isArray(items) ? items : []).map((p) => {
+    if (p && p.playStoreUrl && String(p.playStoreUrl).includes("q=roamvy")) {
+      return { ...p, playStoreUrl: "" };
+    }
+    return p;
+  });
+
+  let merged = normalizedCms;
+  if (!resumeSynced) {
+    const cmsIds = new Set(normalizedCms.map((p) => p?.id).filter(Boolean));
+    merged = [
+      ...RESUME_MAJOR_PROJECTS.filter((r) => !cmsIds.has(r.id)),
+      ...normalizedCms,
+    ];
+  }
+
+  const all = merged.filter((p) => p && p.name && p.visible !== false);
   if (!all.length) {
     if (el.querySelector("[data-project-fallback]")) {
       wrap?.classList.remove("cms-section--hidden");
@@ -1606,7 +1647,7 @@ function renderProjects(items = []) {
     const fa = a.featured ? 0 : 1;
     const fb = b.featured ? 0 : 1;
     if (fa !== fb) return fa - fb;
-    return (a.order || 0) - (b.order || 0);
+    return (a.order ?? 99) - (b.order ?? 99);
   });
 
   _projectsById = new Map(list.map((p) => [p.id, p]));
@@ -3006,7 +3047,7 @@ function renderAll(data) {
   try { renderArsenal(data.technicalArsenal || data.skills);      } catch (e) { console.error("renderArsenal",   e); }
   try { renderExpertise(data.expertise);                          } catch (e) { console.error("renderExpertise", e); }
   try { renderExperience(data.experience);                        } catch (e) { console.error("renderExperience",e); }
-  try { renderProjects(data.projects);                            } catch (e) { console.error("renderProjects",  e); }
+  try { renderProjects(data.projects, data.resumeProjectsSynced);                            } catch (e) { console.error("renderProjects",  e); }
   try { renderAchievementsSection(data.achievements, data.achievementsSection, data.sectionVisibility, data.achievementsCatalogSeeded); } catch (e) { console.error("renderAchievementsSection", e); }
   try { renderBlogsSection(data.blogs, data.blogsCatalogSeeded);  } catch (e) { console.error("renderBlogsSection", e); }
   try { renderContributorsSection(data.contributorsSection);       } catch (e) { console.error("renderContributors",e); }

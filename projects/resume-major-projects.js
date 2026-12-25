@@ -1,0 +1,254 @@
+// Highlighted Major Production Apps from Satwinder Singh's Resume
+export const RESUME_MAJOR_PROJECTS = [
+  {
+    id: "resume_elemart",
+    slug: "elemart",
+    name: "Elemart — Electronics E-Commerce Marketplace",
+    category: "E-Commerce",
+    primaryLanguage: "Dart",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -10,
+    flavorType: "production",
+    yourRole: "Sole Flutter Developer",
+    teamSize: "1 (Sole Developer)",
+    clientType: "B2C & Enterprise Commerce",
+    shortDesc:
+      "End-to-end electronics marketplace connecting individual buyers and enterprises with trusted sellers for components, gadgets, and digital displays — 4.8★ rated with 5K+ downloads on Google Play.",
+    longDesc:
+      "Elemart simplifies electronics and cutting-edge hardware sourcing on Android and iOS. Designed, engineered, and published end-to-end as the sole developer using Flutter and Dart, it delivers structured category discovery, multi-seller catalog browsing, responsive product specification views, and reliable cart/checkout flows serving both retail and enterprise buyers.",
+    technologies: [
+      "Flutter",
+      "Dart",
+      "Android",
+      "iOS",
+      "Clean Architecture",
+      "REST APIs",
+      "State Management",
+      "Play Store & App Store"
+    ],
+    keyFeatures: [
+      "Sole end-to-end Flutter architecture, UI design, and dual store release (Google Play & Apple App Store)",
+      "Electronics catalog browsing across gadgets, digital displays, and industrial components",
+      "Responsive cart, wishlist, saved addresses, and technician installation service workflows",
+      "Serving 5K+ downloads with a 4.8★ user rating on Google Play"
+    ],
+    challenges:
+      "Delivering fast, responsive catalog filtering and rich product variant details across large hardware inventories as a solo developer while maintaining visual parity across Android and iOS.",
+    impact:
+      "Shipped cleanly to both Google Play and Apple App Store, scaling past 5K+ downloads with a 4.8★ rating and trusted multi-seller commerce.",
+    thumbnailUrl: "/assets/project-showcases/elemart-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/elemart/screen-1.jpg",
+      "/assets/project-screenshots/elemart/screen-2.jpg",
+      "/assets/project-screenshots/elemart/screen-3.jpg",
+      "/assets/project-screenshots/elemart/screen-4.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.elemart",
+    appStoreUrl: "https://apps.apple.com/us/app/elemart-electronics-market/id6749542777",
+    githubUrl: "",
+    liveDemoUrl: ""
+  },
+  {
+    id: "resume_jisecure_smartoffice",
+    slug: "jisecure-smartoffice",
+    name: "jiSECURE SmartOffice — Biometric Workforce & Attendance ERP",
+    category: "Logistics",
+    primaryLanguage: "Dart",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -9,
+    flavorType: "production",
+    yourRole: "Flutter & Hardware Integration Engineer",
+    teamSize: "Team Project",
+    clientType: "Enterprise SaaS / IoT",
+    shortDesc:
+      "Multi-branch workforce attendance and biometric device control app featuring BLE hardware discovery, QR provisioning, fingerprint enrollment, and live employee punch analytics.",
+    longDesc:
+      "jiSECURE SmartOffice empowers site admins and branch managers to run biometric workforce attendance across multiple offices from a single Flutter mobile console. Built for Android and iOS, the platform integrates directly with physical biometric scanners over Bluetooth Low Energy (BLE) and QR device onboarding to handle fingerprint registration, shift scheduling, and real-time punch logs.",
+    technologies: [
+      "Flutter",
+      "Dart",
+      "Bluetooth Low Energy (BLE)",
+      "QR Code Scanning",
+      "Biometric Hardware SDK",
+      "REST APIs",
+      "Android & iOS"
+    ],
+    keyFeatures: [
+      "Real-time hardware integration with biometric attendance terminals",
+      "Seamless device discovery and onboarding via Bluetooth (BLE) and QR code scanning",
+      "Guided step-by-step employee onboarding & live fingerprint enrollment workflow",
+      "Multi-branch executive attendance dashboard, shift rules, and punch record auditing"
+    ],
+    challenges:
+      "Synchronizing live biometric hardware enrollment states and handling Bluetooth discovery reliably across diverse enterprise Android devices and office environments.",
+    impact:
+      "Replaced fragmented manual punch exports with unified mobile BLE + QR biometric management live on Google Play and the Apple App Store.",
+    thumbnailUrl: "/assets/project-showcases/jisecure-smartoffice-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/jisecure-smartoffice/screen-1.jpg",
+      "/assets/project-screenshots/jisecure-smartoffice/screen-2.jpg",
+      "/assets/project-screenshots/jisecure-smartoffice/screen-3.jpg",
+      "/assets/project-screenshots/jisecure-smartoffice/screen-4.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.jisecure.xs",
+    appStoreUrl: "https://apps.apple.com/us/app/jisecure-smartoffice/id6803101490",
+    githubUrl: "",
+    liveDemoUrl: ""
+  },
+  {
+    id: "resume_jisecure_smarthome",
+    slug: "jisecure-smarthome",
+    name: "jiSECURE Smarthome — IoT Home & Office Automation App",
+    category: "Other",
+    primaryLanguage: "Dart",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -8,
+    flavorType: "production",
+    yourRole: "Core Flutter Team Engineer",
+    teamSize: "Team Project",
+    clientType: "Consumer & Enterprise IoT",
+    shortDesc:
+      "Cross-platform IoT application for remotely controlling smart lights, thermostats, locks, and security appliances — rated 4.9★ across 200+ reviews with 1K+ Google Play downloads.",
+    longDesc:
+      "jiSECURE Smarthome delivers unified remote control for connected home and office appliances from Android and iOS smartphones. Contributed as part of the core Flutter engineering team building responsive device control dashboards, real-time status synchronization, and reliable automation controls across smart lighting, climate, and security hardware.",
+    technologies: [
+      "Flutter",
+      "Dart",
+      "IoT Controls",
+      "Real-Time State Sync",
+      "REST APIs",
+      "Android & iOS"
+    ],
+    keyFeatures: [
+      "Remote appliance management for smart lights, thermostats, door locks, and security systems",
+      "Shared cross-platform Flutter architecture published on both Google Play and Apple App Store",
+      "Instant device state feedback, room grouping, and responsive mobile dashboards",
+      "Proven reliability with a 4.9★ rating across 200+ reviews and 1K+ Play Store downloads"
+    ],
+    challenges:
+      "Keeping distributed IoT appliance states responsive and synchronized in the UI across intermittent home Wi-Fi and mobile cellular transitions.",
+    impact:
+      "Achieved a 4.9★ rating across 200+ user reviews and 1K+ downloads on Google Play alongside iOS availability.",
+    thumbnailUrl: "/assets/project-showcases/jisecure-smarthome-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/jisecure-smarthome/screen-1.jpg",
+      "/assets/project-screenshots/jisecure-smarthome/screen-2.jpg",
+      "/assets/project-screenshots/jisecure-smarthome/screen-3.jpg",
+      "/assets/project-screenshots/jisecure-smarthome/screen-4.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.jisecure.smarthome",
+    appStoreUrl: "https://apps.apple.com/us/app/jisecure-smarthome/id6743215437",
+    githubUrl: "",
+    liveDemoUrl: ""
+  },
+  {
+    id: "resume_novel_series",
+    slug: "novel-series",
+    name: "Novel Series — Audiobook, Novel & Author Publishing Platform",
+    category: "Social",
+    primaryLanguage: "Dart",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -7,
+    flavorType: "production",
+    yourRole: "Flutter Author Ecosystem Engineer",
+    teamSize: "Team Project",
+    clientType: "Media & Creator Platform",
+    shortDesc:
+      "Multi-language audiobook and digital novel platform with daily episodes, resume-anywhere playback, and creator author profiles — scaled past 10K+ downloads on Google Play.",
+    longDesc:
+      "Novel Series combines immersive audiobook streaming and multi-genre novel reading with a creator publishing ecosystem. Engineered key author-side workflows enabling writers to manage personal author profiles and publish original episodic novels and audio stories, alongside saved favorites, multi-language discovery, and resume-anywhere playback across 10K+ Google Play installs.",
+    technologies: [
+      "Flutter",
+      "Dart",
+      "Audio Streaming",
+      "Multi-Language Support",
+      "REST APIs",
+      "Creator Profiles",
+      "Android & iOS"
+    ],
+    keyFeatures: [
+      "Author-side publishing portal with dedicated personal creator profiles and story management",
+      "Dual consumption modes: high-clarity audiobook streaming and distraction-free chapter reading",
+      "Daily episode drops, saved library favorites, and resume-anywhere playback state",
+      "Multi-genre & multi-language content discovery scaled past 10K+ Google Play downloads"
+    ],
+    challenges:
+      "Managing smooth audio playback state persistence across chapters and designing intuitive creator workflows so writers can publish and track serialized episodes cleanly on mobile.",
+    impact:
+      "Scaled past 10K+ downloads and 430+ user reviews on Google Play with thriving reader and creator engagement.",
+    thumbnailUrl: "/assets/project-showcases/novel-series-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/novel-series/screen-1.jpg",
+      "/assets/project-screenshots/novel-series/screen-2.jpg",
+      "/assets/project-screenshots/novel-series/screen-3.jpg",
+      "/assets/project-screenshots/novel-series/screen-4.jpg",
+      "/assets/project-screenshots/novel-series/screen-5.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.app.novelfm",
+    appStoreUrl: "",
+    githubUrl: "",
+    liveDemoUrl: ""
+  },
+  {
+    id: "resume_roamvy_esim",
+    slug: "roamvy",
+    name: "Roamvy — Global Travel eSIM Marketplace",
+    category: "Booking",
+    primaryLanguage: "Dart",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -6,
+    flavorType: "production",
+    yourRole: "Flutter Mobile Engineer",
+    teamSize: "Team Project",
+    clientType: "Travel & Telecom FinTech",
+    shortDesc:
+      "Global travel eSIM marketplace serving 200+ countries with QR & one-tap in-app eSIM activation, Regular/Unlimited/Build-Your-Own plans, and Roam Miles loyalty rewards (4.5★+ • 1K+ downloads).",
+    longDesc:
+      "Roamvy lets international travelers buy, install, and manage prepaid travel eSIM data plans across 200+ countries without physical SIM swaps or roaming fees. Built in Flutter for Android and iOS, featuring flexible Regular, Unlimited, and Build-Your-Own data plan configurators, instant QR & in-app eSIM provisioning, and the Roam Miles loyalty rewards engine.",
+    technologies: [
+      "Flutter",
+      "Dart",
+      "In-App eSIM Activation",
+      "QR Provisioning",
+      "Payment Gateway",
+      "Loyalty Rewards",
+      "Android & iOS"
+    ],
+    keyFeatures: [
+      "Instant travel eSIM purchasing and activation across 200+ countries and regions",
+      "Supports both QR code and native in-app eSIM installation flows",
+      "Flexible plan configurator spanning Regular, Unlimited, and Build-Your-Own data bundles",
+      "Integrated Roam Miles loyalty rewards system & 24/7 live support — 4.5★+ rated with 1K+ downloads"
+    ],
+    challenges:
+      "Simplifying country/regional plan comparisons, custom Build-Your-Own pricing matrices, and device eSIM compatibility installation flows across Android and iOS carriers.",
+    impact:
+      "Live across Google Play (1K+ downloads, 4.5★+) and Apple App Store (5.0★ rating), powering instant cross-border connectivity.",
+    thumbnailUrl: "/assets/project-showcases/roamvy-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/roamvy/screen-1.jpg",
+      "/assets/project-screenshots/roamvy/screen-2.jpg",
+      "/assets/project-screenshots/roamvy/screen-3.jpg",
+      "/assets/project-screenshots/roamvy/screen-4.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.roamvy.customer",
+    appStoreUrl: "https://apps.apple.com/us/app/roamvy-esim-travel-data-plans/id6751584041",
+    githubUrl: "",
+    liveDemoUrl: ""
+  }
+];

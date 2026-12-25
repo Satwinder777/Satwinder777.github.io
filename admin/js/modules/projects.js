@@ -3,15 +3,30 @@
 //  Full-featured CMS for Portfolio Project Showcases
 // ============================================================
 
-import { updatePortfolioField } from "../firebase-admin.js";
+import { updatePortfolioField, updatePortfolioFields } from "../firebase-admin.js?v=20261215_v03";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { PROJECT_CATEGORIES } from "../config.js";
+import { RESUME_MAJOR_PROJECTS } from "../../../projects/resume-major-projects.js?v=20261225_v01";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
+const toAdminProjImg = (url = "") => {
+  const s = String(url || "").trim();
+  return s.startsWith("/assets/") ? ".." + s : s;
+};
+
+const toStoredProjImg = (url = "") => {
+  const s = String(url || "").trim();
+  return s.startsWith("../assets/") ? "/" + s.slice(3) : s;
+};
+
 export function renderProjects(container, state, appRouter) {
   const portfolio = state.portfolio || {};
-  let projects = Array.isArray(portfolio.projects) ? [...portfolio.projects] : [];
+  const rawCmsProjects = Array.isArray(portfolio.projects) ? [...portfolio.projects] : [];
+  const cmsIds = new Set(rawCmsProjects.map(p => p?.id).filter(Boolean));
+  let projects = portfolio.resumeProjectsSynced
+    ? rawCmsProjects
+    : [...RESUME_MAJOR_PROJECTS.filter(r => !cmsIds.has(r.id)), ...rawCmsProjects];
   let filterCategory = "all";
   let searchQuery = "";
 
@@ -32,7 +47,12 @@ export function renderProjects(container, state, appRouter) {
           <h1 class="view-title">Project Showcase CMS</h1>
           <p class="view-subtitle">Manage portfolio project cards, deep-dive case studies, links, and featured flags.</p>
         </div>
-        <div class="header-actions">
+        <div class="header-actions" style="flex-wrap:wrap;gap:10px;">
+          ${!portfolio.resumeProjectsSynced ? `
+            <button class="btn btn-secondary" id="sync-resume-projects-btn" style="border-color:rgba(0,217,255,0.45);color:#67e8f9;">
+              <span>Sync 5 Resume Major Apps to Cloud</span>
+            </button>
+          ` : ""}
           <button class="btn btn-ai-gradient" id="ai-generate-project-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
@@ -77,7 +97,7 @@ export function renderProjects(container, state, appRouter) {
                 <!-- Thumbnail Box -->
                 <div class="project-thumb-box">
                   ${proj.thumbnailUrl ? `
-                    <img src="${escapeHtml(proj.thumbnailUrl)}" alt="${escapeHtml(proj.name)}" class="proj-thumb-img" loading="lazy" onerror="this.onerror=null; this.src='../assets/brand-logo.png';">
+                    <img src="${escapeHtml(toAdminProjImg(proj.thumbnailUrl))}" alt="${escapeHtml(proj.name)}" class="proj-thumb-img" loading="lazy" onerror="this.onerror=null; this.src='../assets/brand-logo.png';">
                   ` : `
                     <div class="thumb-placeholder">
                       <span class="thumb-letter">${escapeHtml(proj.name.charAt(0) || "P")}</span>
@@ -210,6 +230,10 @@ export function renderProjects(container, state, appRouter) {
       });
     });
 
+    container.querySelector("#sync-resume-projects-btn")?.addEventListener("click", () => {
+      saveProjects(projects);
+    });
+
     container.querySelector("#ai-generate-project-btn")?.addEventListener("click", () => {
       openAiProjectModal();
     });
@@ -306,9 +330,15 @@ export function renderProjects(container, state, appRouter) {
 
   const saveProjects = async (newProjectsList) => {
     try {
-      await updatePortfolioField("projects", newProjectsList);
-      state.portfolio.projects = newProjectsList;
-      projects = newProjectsList;
+      const normalized = newProjectsList.map((p, idx) => ({
+        ...p,
+        order: typeof p.order === "number" ? p.order : idx,
+        thumbnailUrl: toStoredProjImg(p.thumbnailUrl || "")
+      }));
+      await updatePortfolioFields({ projects: normalized, resumeProjectsSynced: true });
+      state.portfolio.projects = normalized;
+      state.portfolio.resumeProjectsSynced = true;
+      projects = normalized;
       toast.success("Projects list updated successfully!");
       renderView();
     } catch (e) {
