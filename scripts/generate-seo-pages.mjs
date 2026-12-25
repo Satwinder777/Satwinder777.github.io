@@ -87,7 +87,7 @@ function renderShell({
   <meta name="twitter:image" content="${esc(ogImage)}">
   <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/seo-pages.css?v=${LASTMOD}">
+  <link rel="stylesheet" href="/assets/seo-pages.css?v=${LASTMOD}-2">
   <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": fullGraph })}</script>
 </head>
 <body>
@@ -752,17 +752,36 @@ final bytes = <int>[
 ];
 
 function buildProjectsIndex() {
-  const cards = PROJECTS.map(
-    (p) => `
-      <article class="seo-card">
-        <a href="/projects/${p.slug}/"><img class="seo-card__thumb" src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy" width="640" height="400"></a>
-        <span class="seo-pill"><strong>${esc(p.category)}</strong> &middot; ${esc(p.status)}</span>
-        <h2 style="margin:0.35rem 0 0; font-size:1.25rem;"><a href="/projects/${p.slug}/">${esc(p.shortTitle)}</a></h2>
-        <p>${esc(p.description)}</p>
-        <div class="seo-tags">${p.tech.slice(0, 5).map((t) => `<span class="seo-tag">${esc(t)}</span>`).join("")}</div>
-        <p style="margin-top:auto; padding-top:0.5rem;"><a href="/projects/${p.slug}/">Read full case study &rarr;</a></p>
-      </article>`
-  ).join("");
+  const renderCard = (p, isMajor = false) => {
+    const storeLinks = (p.links || [])
+      .filter((l) => /play\.google\.com|apps\.apple\.com/i.test(l.url))
+      .map((l) => {
+        const label = /play\.google\.com/i.test(l.url) ? "Play Store ↗" : "App Store ↗";
+        return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="seo-mini-link">${label}</a>`;
+      })
+      .join("");
+
+    return `
+      <article class="seo-card ${isMajor ? "seo-card--featured" : ""}">
+        <a class="seo-card__thumb-link" href="/projects/${p.slug}/">
+          <img class="seo-card__thumb" src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy" width="640" height="360">
+        </a>
+        <div class="seo-card__badges">
+          ${isMajor ? `<span class="seo-pill seo-pill--compact seo-pill--highlight">★ Highlighted App</span>` : ""}
+          <span class="seo-pill seo-pill--compact"><strong>${esc(p.status.replace("Live Production (", "").replace(")", ""))}</strong></span>
+        </div>
+        <h2 class="seo-card__title"><a href="/projects/${p.slug}/">${esc(p.shortTitle)}</a></h2>
+        <p class="seo-card__desc">${esc(p.description)}</p>
+        <div class="seo-tags">${p.tech.slice(0, 4).map((t) => `<span class="seo-tag">${esc(t)}</span>`).join("")}</div>
+        <div class="seo-card__footer">
+          <a href="/projects/${p.slug}/" style="font-weight:700;font-size:0.88rem;">Read case study &rarr;</a>
+          ${storeLinks ? `<div class="seo-card__store-links">${storeLinks}</div>` : ""}
+        </div>
+      </article>`;
+  };
+
+  const majorCards = PROJECTS.slice(0, 5).map((p) => renderCard(p, true)).join("");
+  const otherCards = PROJECTS.slice(5).map((p) => renderCard(p, false)).join("");
 
   const html = renderShell({
     title: "Flutter & Full-Stack Project Case Studies | Satwinder Singh",
@@ -795,8 +814,11 @@ function buildProjectsIndex() {
     bodyHtml: `
       <span class="seo-eyebrow">Architecture Case Studies</span>
       <h1>Shipped Flutter, Android &amp; Real-Time Systems</h1>
-      <p class="seo-lead">Detailed engineering case studies covering Clean Architecture, BLoC/Riverpod state engines, Dart Isolates, offline-first Drift SQLite synchronization, Bluetooth thermal printing, and real-time CRDT web apps.</p>
-      <div class="seo-grid">${cards}</div>
+      <p class="seo-lead">Published Google Play &amp; Apple App Store apps alongside deep-dive case studies covering Clean Architecture, BLoC/Riverpod state engines, Dart Isolates, offline-first Drift SQLite sync, and IoT BLE integrations.</p>
+      <h2 style="margin-top:2rem;">Major Published Mobile Apps (Play Store &amp; App Store)</h2>
+      <div class="seo-grid seo-grid--featured">${majorCards}</div>
+      <h2 style="margin-top:3rem;">Architecture &amp; Full-Stack Case Studies</h2>
+      <div class="seo-grid">${otherCards}</div>
       <section class="seo-cta-box">
         <h2 style="margin-top:0;">Need a Senior Flutter Architect on Your Team?</h2>
         <p style="color:var(--muted);">Explore engagement options or send your project brief directly from the portfolio contact form.</p>
