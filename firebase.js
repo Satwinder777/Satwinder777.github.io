@@ -8,7 +8,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import {
   getFirestore,
   doc,
+  getDoc,
   setDoc,
+  runTransaction,
   onSnapshot,
   collection,
   addDoc,
@@ -28,10 +30,14 @@ export const submissionsCol = collection(db, "contact_submissions");
 export const feedbackCol = collection(db, "feedback_submissions");
 export const cmsLogsCol = collection(db, "cms_logs");
 export const analyticsSessionsCol = collection(db, "analytics_sessions");
+export const visitorMetricsRef = doc(db, "portfolio_metrics", "visitors");
+export const visitorRegistryDocRef = (vid) => doc(db, "visitor_registry", vid);
 
 export {
   doc,
+  getDoc,
   setDoc,
+  runTransaction,
   onSnapshot,
   addDoc,
   serverTimestamp,

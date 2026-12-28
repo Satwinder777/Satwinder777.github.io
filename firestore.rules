@@ -74,6 +74,19 @@ rules_version = '2';
 //   - totalInteractions: int (optional, 0..10000)
 //   - mostViewedSection: string (optional, 0..64 chars)
 //
+// Collection: portfolio_metrics
+// Document ID: {docId} (primary counter doc: "visitors")
+// Fields:
+//   - uniqueVisitors: int (required, must equal 1 on public create; unchanged or +1 on public update)
+//   - totalVisits: int (required, must equal 1 on public create; unchanged or +1 on public update)
+//   - lastVisitAt: timestamp (required, must equal request.time on public create/update)
+//
+// Collection: visitor_registry
+// Document ID: {visitorId} (pattern: ^vid_[a-zA-Z0-9_]{6,64}$)
+// Fields:
+//   - visitorId: string (required, must match document ID and ^vid_[a-zA-Z0-9_]{6,64}$)
+//   - firstVisitAt: timestamp (required, must equal request.time on public create)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -217,6 +230,45 @@ service cloud.firestore {
                 && data.totalInteractions <= 10000));
     }
 
+    function isValidPortfolioMetricsSchema(data) {
+      return hasOnlyAllowedFields(['uniqueVisitors', 'totalVisits', 'lastVisitAt'])
+        && hasRequiredFields(['uniqueVisitors', 'totalVisits', 'lastVisitAt'])
+        && data.uniqueVisitors is int
+        && data.totalVisits is int
+        && data.lastVisitAt is timestamp
+        && data.lastVisitAt == request.time;
+    }
+
+    function isValidPortfolioMetricsCreate(data) {
+      return isValidPortfolioMetricsSchema(data)
+        && data.uniqueVisitors == 1
+        && data.totalVisits == 1;
+    }
+
+    function isValidPortfolioMetricsUpdate(data) {
+      return isValidPortfolioMetricsSchema(data)
+        && resource.data.uniqueVisitors is int
+        && resource.data.totalVisits is int
+        && (data.uniqueVisitors == resource.data.uniqueVisitors
+            || data.uniqueVisitors == resource.data.uniqueVisitors + 1)
+        && (data.totalVisits == resource.data.totalVisits
+            || data.totalVisits == resource.data.totalVisits + 1);
+    }
+
+    function isValidVisitorId(visitorId) {
+      return visitorId.matches('^vid_[a-zA-Z0-9_]{6,64}$');
+    }
+
+    function isValidVisitorRegistry(data, visitorId) {
+      return isValidVisitorId(visitorId)
+        && hasOnlyAllowedFields(['visitorId', 'firstVisitAt'])
+        && hasRequiredFields(['visitorId', 'firstVisitAt'])
+        && data.visitorId is string
+        && data.visitorId == visitorId
+        && data.firstVisitAt is timestamp
+        && data.firstVisitAt == request.time;
+    }
+
     // ── Portfolio CMS document (read-only for public) ──────────────────────
     match /portfolio/{docId} {
       allow read: if true;
@@ -251,6 +303,24 @@ service cloud.firestore {
                         && areImmutableFieldsUnchanged(['sessionId', 'visitorId']))
                     || isAdmin();
       allow read, delete: if isAdmin();
+    }
+
+    // ── Portfolio metrics (public read, validated "visitors" counter writes)
+    match /portfolio_metrics/{docId} {
+      allow read: if true;
+      allow create: if (docId == "visitors" && isValidPortfolioMetricsCreate(request.resource.data))
+                    || isAdmin();
+      allow update: if (docId == "visitors" && isValidPortfolioMetricsUpdate(request.resource.data))
+                    || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── Visitor registry (public single-doc get/create for deduplication, no list)
+    match /visitor_registry/{visitorId} {
+      allow get: if isValidVisitorId(visitorId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidVisitorRegistry(request.resource.data, visitorId) || isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     // ── Deny everything else ───────────────────────────────────────────────

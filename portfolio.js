@@ -6,10 +6,15 @@
 // ============================================================
 
 import {
+  db,
   portfolioRef,
   submissionsCol,
   feedbackCol,
   cmsLogsCol,
+  visitorMetricsRef,
+  visitorRegistryDocRef,
+  getDoc,
+  runTransaction,
   onSnapshot,
   addDoc,
   serverTimestamp,
@@ -17,7 +22,7 @@ import {
   where,
   orderBy,
   limit,
-} from "./firebase.js";
+} from "./firebase.js?v=20261228_v01";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v04";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
 import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261228_v02";
@@ -2626,6 +2631,12 @@ function renderSectionVisibility(visibility = {}) {
     const bannerEl = $("site-dev-banner") || $("site-announcement-banner");
     if (bannerEl) bannerEl.style.display = "";
   }
+
+  // Hero Unique Visitor Counter Pill
+  const visitorPill = $("hero-visitor-pill");
+  if (visitorPill) {
+    visitorPill.style.display = visibility.visitorCounter === false ? "none" : "";
+  }
 }
 
 const BLOG_COVER_FALLBACK = {
@@ -3058,6 +3069,7 @@ function renderAll(data) {
   try { renderSocialLinks(data.socialLinks || {});                } catch (e) { console.error("renderSocialLinks",e); }
   try { renderResume(data.resumeUrl, data.showResume);            } catch (e) { console.error("renderResume",    e); }
   try { renderSeo(data.seo || {});                                } catch (e) { console.error("renderSeo",       e); }
+  try { renderPublicVisitorBaseline(data.publicMetrics || {});     } catch (e) { console.warn("renderPublicVisitorBaseline", e); }
   try { renderContactGate(data.contactEnabled);                   } catch (e) { console.error("renderContactGate",e); }
   try { if (typeof window.updateAiPortfolioKnowledge === "function") window.updateAiPortfolioKnowledge(data); } catch (e) { console.warn("updateAiPortfolioKnowledge", e); }
   try { renderSectionVisibility(data.sectionVisibility || {});               } catch (e) { console.error("renderSectionVisibility", e); }
@@ -3516,9 +3528,197 @@ const initSayHelloCord = () => {
   });
 };
 
+const _visitorCounterState = {
+  metricsUnique: 0,
+  metricsTotal: 0,
+  baselineUnique: 0,
+  baselineTotal: 0,
+  lastRenderedUnique: 0,
+  isBrandNewHere: false,
+  uiBound: false,
+  started: false
+};
+
+function animateVisitorRollup(el, targetVal) {
+  if (!el) return;
+  const from = Number(_visitorCounterState.lastRenderedUnique) || 0;
+  const to = Math.max(0, Math.floor(Number(targetVal) || 0));
+  if (to <= 0) return;
+  if (from === to) {
+    el.textContent = to.toLocaleString("en-US");
+    return;
+  }
+  const start = performance.now();
+  const duration = 700;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = Math.round(from + (to - from) * eased);
+    el.textContent = val.toLocaleString("en-US");
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      _visitorCounterState.lastRenderedUnique = to;
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+function updateHeroVisitorCounterUi() {
+  const unique = Math.max(_visitorCounterState.metricsUnique, _visitorCounterState.baselineUnique);
+  const total = Math.max(_visitorCounterState.metricsTotal, _visitorCounterState.baselineTotal, unique);
+  const countEl = $("hero-visitor-count");
+  const popUniqueEl = $("pop-unique-visitors");
+  const popTotalEl = $("pop-total-visits");
+  const statusEl = $("pop-visitor-status");
+  const badgeEl = $("hero-visitor-badge");
+
+  if (unique > 0) {
+    animateVisitorRollup(countEl, unique);
+    if (popUniqueEl) popUniqueEl.textContent = unique.toLocaleString("en-US");
+    if (popTotalEl) popTotalEl.textContent = total.toLocaleString("en-US");
+  }
+  if (badgeEl) {
+    badgeEl.textContent = _visitorCounterState.isBrandNewHere ? "YOU'RE IN" : "LIVE";
+  }
+  if (statusEl && unique > 0) {
+    statusEl.textContent = _visitorCounterState.isBrandNewHere
+      ? `Welcome! You are Unique Explorer #${unique.toLocaleString("en-US")} — tracked privately without double-counting.`
+      : `Verified returning explorer — page refreshes are deduplicated and never inflate Unique Visitors.`;
+  }
+}
+
+function renderPublicVisitorBaseline(publicMetrics = {}) {
+  const u = Number(publicMetrics?.uniqueVisitors) || 0;
+  const t = Number(publicMetrics?.totalVisits) || 0;
+  if (u > 0) _visitorCounterState.baselineUnique = u;
+  if (t > 0) _visitorCounterState.baselineTotal = t;
+  updateHeroVisitorCounterUi();
+}
+
+function getOrCreateValidVisitorId() {
+  const VID_KEY = "satwinder_vid";
+  const VALID_RE = /^vid_[a-zA-Z0-9_]{6,64}$/;
+  try {
+    let vid = localStorage.getItem(VID_KEY) || "";
+    if (!VALID_RE.test(vid)) {
+      vid = "vid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(VID_KEY, vid);
+    }
+    return vid;
+  } catch {
+    return "vid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+}
+
+function initUniqueVisitorCounter() {
+  const pill = $("hero-visitor-pill");
+  if (pill && !_visitorCounterState.uiBound) {
+    _visitorCounterState.uiBound = true;
+    const togglePopover = (force) => {
+      const next = typeof force === "boolean" ? force : !pill.classList.contains("is-open");
+      pill.classList.toggle("is-open", next);
+      pill.setAttribute("aria-expanded", next ? "true" : "false");
+    };
+    pill.addEventListener("click", (e) => {
+      if (e.target.closest?.("#hero-visitor-popover")) return;
+      togglePopover();
+    });
+    pill.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        togglePopover();
+      } else if (e.key === "Escape") {
+        togglePopover(false);
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (pill.classList.contains("is-open") && !pill.contains(e.target)) {
+        togglePopover(false);
+      }
+    });
+  }
+
+  if (_visitorCounterState.started) return;
+  _visitorCounterState.started = true;
+
+  try {
+    onSnapshot(
+      visitorMetricsRef,
+      (snap) => {
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          _visitorCounterState.metricsUnique = Number(d.uniqueVisitors) || 0;
+          _visitorCounterState.metricsTotal = Number(d.totalVisits) || 0;
+          updateHeroVisitorCounterUi();
+        }
+      },
+      () => {
+        // Silent graceful fallback to portfolio.publicMetrics if metrics rules aren't deployed yet
+      }
+    );
+  } catch {}
+
+  setTimeout(async () => {
+    const vid = getOrCreateValidVisitorId();
+    const countedKey = "satwinder_vid_counted_v1";
+    const sessionKey = "satwinder_sid_recorded_v1";
+    const alreadyLocalCounted = (() => {
+      try { return localStorage.getItem(countedKey) === "1"; } catch { return false; }
+    })();
+    const sessionRecorded = (() => {
+      try { return sessionStorage.getItem(sessionKey) === "1"; } catch { return false; }
+    })();
+    if (alreadyLocalCounted && sessionRecorded) return;
+
+    try {
+      const regRef = visitorRegistryDocRef(vid);
+      const regCheck = await getDoc(regRef);
+      const isNewUnique = !regCheck.exists();
+
+      await runTransaction(db, async (tx) => {
+        const regSnap = await tx.get(regRef);
+        const mSnap = await tx.get(visitorMetricsRef);
+        const regExists = regSnap.exists();
+
+        if (!regExists) {
+          tx.set(regRef, {
+            visitorId: vid,
+            firstVisitAt: serverTimestamp()
+          });
+        }
+
+        if (!mSnap.exists()) {
+          tx.set(visitorMetricsRef, {
+            uniqueVisitors: 1,
+            totalVisits: 1,
+            lastVisitAt: serverTimestamp()
+          });
+        } else if (!regExists || !sessionRecorded) {
+          const curU = Number(mSnap.data()?.uniqueVisitors) || 0;
+          const curT = Number(mSnap.data()?.totalVisits) || 0;
+          tx.update(visitorMetricsRef, {
+            uniqueVisitors: regExists ? curU : curU + 1,
+            totalVisits: curT + 1,
+            lastVisitAt: serverTimestamp()
+          });
+        }
+      });
+
+      if (isNewUnique) _visitorCounterState.isBrandNewHere = true;
+      try { localStorage.setItem(countedKey, "1"); } catch {}
+      try { sessionStorage.setItem(sessionKey, "1"); } catch {}
+      updateHeroVisitorCounterUi();
+    } catch {
+      // Ignore quietly if offline or metrics rules not yet deployed
+    }
+  }, 450);
+}
+
 const bootPortfolioUi = () => {
   initNavEffects();
   initSayHelloCord();
+  initUniqueVisitorCounter();
   setupStatCards($("stats-container"));
   initFeedbackForm();
   watchFeedbackBoard();

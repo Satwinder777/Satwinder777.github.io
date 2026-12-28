@@ -11,13 +11,13 @@ import {
   subscribeToInbox,
   subscribeToLogs,
   subscribeToAnalytics
-} from "./firebase-admin.js?v=20261215_v03";
+} from "./firebase-admin.js?v=20261228_v01";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { modal } from "./modal.js";
 import { toast } from "./toast.js";
 
 import { renderDashboard } from "./modules/dashboard.js?v=20261215_v05";
-import { renderAnalytics } from "./modules/analytics.js?v=20261215_v03";
+import { renderAnalytics } from "./modules/analytics.js?v=20261228_v01";
 import { renderProfile } from "./modules/profile.js?v=20261215_v08";
 import { renderProjects } from "./modules/projects.js?v=20261228_v02";
 import { renderAchievements } from "./modules/achievements.js?v=20261215_v02";
@@ -27,7 +27,7 @@ import { renderSkills } from "./modules/skills.js?v=20261215_v02";
 import { renderFeedback } from "./modules/feedback.js?v=20261215_v02";
 import { renderInbox } from "./modules/inbox.js?v=20261215_v02";
 import { renderContributors } from "./modules/contributors.js?v=20261215_v02";
-import { renderSiteContent } from "./modules/site-content.js?v=20261215_v03";
+import { renderSiteContent } from "./modules/site-content.js?v=20261228_v01";
 import { renderResume } from "./modules/resume.js?v=20261215_v09";
 import { renderLogs } from "./modules/logs.js?v=20261215_v02";
 import { renderSettings } from "./modules/settings.js?v=20261215_v08";

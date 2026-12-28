@@ -28,6 +28,7 @@ export function renderSiteContent(container, state) {
     feedback: true,
     contact: true,
     resume: true,
+    visitorCounter: true,
     banner: true,
     ...(portfolio.sectionVisibility || {})
   };
@@ -45,6 +46,7 @@ export function renderSiteContent(container, state) {
     { key: "feedback", icon: "💬", title: "Signal Feedback Wall", desc: "Approved public feedback and visitor suggestions" },
     { key: "contact", icon: "📬", title: "Contact & Hire Gateway", desc: "Direct lead generation form and client inquiry pipeline" },
     { key: "resume", icon: "📄", title: "Download CV / Resume", desc: "Hero CTA button and public PDF download link" },
+    { key: "visitorCounter", icon: "👀", title: "Hero Unique Visitor Counter", desc: "Live unique visitor counter pill shown beside availability in the Hero" },
     { key: "banner", icon: "📢", title: "Announcement Marquee", desc: "Live ticker banner broadcast across website header" },
   ];
 

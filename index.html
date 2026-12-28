@@ -189,7 +189,7 @@
 </script>
 <script src="./theme-switcher.js?v=20261024" defer></script>
 <script type="module" src="./ai-assistant.js?v=20261215_v03"></script>
-<script type="module" src="./portfolio.js?v=20261228_v02"></script>
+<script type="module" src="./portfolio.js?v=20261228_v03"></script>
 <style>
 @font-face {
   font-family: "Outfit";
@@ -2356,6 +2356,203 @@ html[data-theme="light"] .ach-modal__sub strong { color: #1e293b; }
 html[data-theme="light"] .ach-modal__summary-box { background: #f8fafc; border-color: #e2e8f0; color: #1e293b; }
 html[data-theme="light"] .ach-modal__story-p { color: #334155; }
 
+/* Hero Top Pills & Live Unique Visitor Counter */
+.hero-top-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+.hero-top-pills #hero-availability-badge {
+  margin-bottom: 0 !important;
+}
+.visitor-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.9rem 0.42rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(0, 217, 255, 0.1) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 6px 24px rgba(16, 185, 129, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.visitor-pill:hover {
+  transform: translateY(-2px);
+  border-color: rgba(52, 211, 153, 0.65);
+  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.28), 0 0 18px rgba(0, 217, 255, 0.16);
+}
+.visitor-pill__avatars {
+  display: inline-flex;
+  align-items: center;
+}
+.visitor-pill__av {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid #0a0e27;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #050816;
+  margin-left: -6px;
+}
+.visitor-pill__av:first-child { margin-left: 0; }
+.visitor-pill__av--1 { background: linear-gradient(135deg, #00d9ff, #3b82f6); }
+.visitor-pill__av--2 { background: linear-gradient(135deg, #34d399, #06b6d4); }
+.visitor-pill__av--3 { background: linear-gradient(135deg, #fbbf24, #ec4899); }
+.visitor-pill__live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  animation: visitorPulse 1.8s ease-in-out infinite;
+}
+@keyframes visitorPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+.visitor-pill__count-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.36rem;
+}
+.visitor-pill__count {
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.01em;
+}
+.visitor-pill__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+.visitor-pill__tag {
+  padding: 0.14rem 0.46rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #052e16;
+  background: linear-gradient(135deg, #34d399, #67e8f9);
+}
+.visitor-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  width: 280px;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  background: rgba(9, 14, 34, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+.visitor-pill.is-open .visitor-popover {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.visitor-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #34d399;
+  margin-bottom: 0.75rem;
+}
+.visitor-popover__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.visitor-popover__metric {
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.visitor-popover__metric strong {
+  display: block;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.visitor-popover__metric span {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+.visitor-popover__note {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+html[data-theme="light"] .visitor-pill {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(14, 165, 233, 0.1));
+  border-color: rgba(5, 150, 105, 0.35);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .visitor-pill__av { border-color: #ffffff; }
+html[data-theme="light"] .visitor-pill__count {
+  background: linear-gradient(90deg, #0f172a 0%, #0284c7 60%, #059669 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html[data-theme="light"] .visitor-pill__label { color: #334155; }
+html[data-theme="light"] .visitor-popover {
+  background: #ffffff;
+  border-color: rgba(5, 150, 105, 0.3);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+}
+html[data-theme="light"] .visitor-popover__head { color: #059669; }
+html[data-theme="light"] .visitor-popover__metric {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+html[data-theme="light"] .visitor-popover__metric strong { color: #0f172a; }
+html[data-theme="light"] .visitor-popover__note {
+  color: #475569;
+  border-top-color: #e2e8f0;
+}
+
 .proj-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3791,9 +3988,42 @@ html[data-theme="light"] .ach-modal__story-p { color: #334155; }
 <!-- Keep the hero visible immediately; below-the-fold sections retain reveal animations. -->
 <img id="hero-avatar" src="/assets/profile-images/site-logo-256.jpg" alt="Satwinder Singh portrait" width="128" height="128" loading="eager" decoding="async" fetchpriority="high" class="mx-auto mb-8 w-32 h-32 rounded-full object-cover ring-4 ring-accent-cyan/30 shadow-[0_0_30px_rgba(0,217,255,0.3)]">
 
-<div id="hero-availability-badge" class="mb-8 inline-flex items-center gap-3 px-5 py-2 rounded-full border border-accent-cyan/20 bg-accent-cyan/10 backdrop-blur-md">
-<span class="w-2 h-2 bg-accent-cyan rounded-full animate-pulse shadow-[0_0_10px_#00d9ff]"></span>
-<span id="hero-availability-text" class="text-xs font-bold uppercase tracking-widest text-accent-cyan">Available for Senior Roles</span>
+<div class="hero-top-pills">
+  <div id="hero-availability-badge" class="inline-flex items-center gap-3 px-5 py-2 rounded-full border border-accent-cyan/20 bg-accent-cyan/10 backdrop-blur-md">
+  <span class="w-2 h-2 bg-accent-cyan rounded-full animate-pulse shadow-[0_0_10px_#00d9ff]"></span>
+  <span id="hero-availability-text" class="text-xs font-bold uppercase tracking-widest text-accent-cyan">Available for Senior Roles</span>
+  </div>
+
+  <div id="hero-visitor-pill" class="visitor-pill interactive" role="button" tabindex="0" aria-expanded="false" aria-label="Live unique portfolio visitors">
+    <span class="visitor-pill__avatars" aria-hidden="true">
+      <span class="visitor-pill__av visitor-pill__av--1">S</span>
+      <span class="visitor-pill__av visitor-pill__av--2">D</span>
+      <span class="visitor-pill__av visitor-pill__av--3">C</span>
+    </span>
+    <span class="visitor-pill__live-dot" aria-hidden="true"></span>
+    <span class="visitor-pill__count-wrap">
+      <strong id="hero-visitor-count" class="visitor-pill__count">Live</strong>
+      <span id="hero-visitor-label" class="visitor-pill__label">Unique Visitors</span>
+    </span>
+    <span id="hero-visitor-badge" class="visitor-pill__tag">Verified</span>
+    <div id="hero-visitor-popover" class="visitor-popover" role="region" aria-label="Unique visitor telemetry">
+      <div class="visitor-popover__head">
+        <span>Real-Time Portfolio Reach</span>
+        <span>● Live</span>
+      </div>
+      <div class="visitor-popover__grid">
+        <div class="visitor-popover__metric">
+          <strong id="pop-unique-visitors">--</strong>
+          <span>Unique Visitors</span>
+        </div>
+        <div class="visitor-popover__metric">
+          <strong id="pop-total-visits">--</strong>
+          <span>Total Sessions</span>
+        </div>
+      </div>
+      <p id="pop-visitor-status" class="visitor-popover__note">Counting distinct browsers via deduplicated telemetry — refreshing does not inflate this number.</p>
+    </div>
+  </div>
 </div>
 
 <p id="hero-subtitle" class="invisible text-sm md:text-base font-semibold text-gray-400 uppercase tracking-widest mb-4"></p>

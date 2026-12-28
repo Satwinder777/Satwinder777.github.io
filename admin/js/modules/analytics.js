@@ -8,8 +8,9 @@ import {
   getAnalyticsData,
   seedDemoAnalytics,
   clearDemoAnalytics,
-  clearAllAnalytics
-} from "../firebase-admin.js";
+  clearAllAnalytics,
+  syncPublicVisitorMetrics
+} from "../firebase-admin.js?v=20261228_v01";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
@@ -21,7 +22,35 @@ export function renderAnalytics(container, state, appRouter) {
   let currentSort = "dwell"; // "dwell" | "interactions" | "visitors"
   let rawSessions = Array.isArray(state.analytics) ? [...state.analytics] : [];
   let isSeeding = false;
+  let isSyncingCounter = false;
+  let hasAutoSyncedCounter = false;
   let unsubAnalytics = null;
+
+  function computeRealVisitorBaseline(sessions) {
+    const real = (Array.isArray(sessions) ? sessions : []).filter(s => s && s.isDemo !== true);
+    const uniqueSet = new Set();
+    real.forEach((s, idx) => {
+      const vid = s.visitorId || s.sessionId || `anon_${idx}`;
+      uniqueSet.add(vid);
+    });
+    return {
+      uniqueVisitors: uniqueSet.size,
+      totalVisits: real.length
+    };
+  }
+
+  async function syncHeroVisitorBaseline(silent = false) {
+    const { uniqueVisitors, totalVisits } = computeRealVisitorBaseline(rawSessions);
+    if (uniqueVisitors === 0 && totalVisits === 0) {
+      if (!silent) toast.info("No real visitor sessions recorded yet to sync.");
+      return null;
+    }
+    const result = await syncPublicVisitorMetrics({ uniqueVisitors, totalVisits });
+    if (!silent) {
+      toast.success(`Hero Unique Visitor Counter synced: ${result.uniqueVisitors} unique visitors (${result.totalVisits} total visits).`);
+    }
+    return result;
+  }
 
   const SECTION_NAMES = {
     projects: "Engineered Projects Grid",
@@ -241,6 +270,10 @@ export function renderAnalytics(container, state, appRouter) {
             <button class="btn btn-seed-traffic" id="seed-demo-btn" ${isSeeding ? "disabled" : ""} title="Instantly populate 35 high-fidelity realistic visitor telemetry sessions">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               <span>${isSeeding ? "Injecting Data..." : "⚡ Seed Demo Traffic"}</span>
+            </button>
+            <button class="btn btn-secondary" id="sync-visitor-counter-btn" ${isSyncingCounter ? "disabled" : ""} title="Sync verified unique visitor baseline to the Hero public counter">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>${isSyncingCounter ? "Syncing..." : "Sync Visitor Counter"}</span>
             </button>
             <button class="btn btn-secondary" id="export-analytics-btn" title="Export Current Telemetry Dataset as JSON">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1149,6 +1182,22 @@ export function renderAnalytics(container, state, appRouter) {
     container.querySelector("#seed-demo-btn")?.addEventListener("click", handleSeed);
     container.querySelector("#empty-state-seed-btn")?.addEventListener("click", handleSeed);
 
+    // Sync Hero Unique Visitor Counter baseline
+    container.querySelector("#sync-visitor-counter-btn")?.addEventListener("click", async () => {
+      if (isSyncingCounter) return;
+      isSyncingCounter = true;
+      renderView();
+      try {
+        await syncHeroVisitorBaseline(false);
+      } catch (err) {
+        toast.error("Sync failed: " + err.message);
+        if (err.code === "auth-required") appRouter?.showQuickFirebaseConnectModal?.();
+      } finally {
+        isSyncingCounter = false;
+        renderView();
+      }
+    });
+
     // Export report
     container.querySelector("#export-analytics-btn")?.addEventListener("click", () => {
       const filtered = filterSessions(rawSessions, currentTimeframe);
@@ -1186,18 +1235,31 @@ export function renderAnalytics(container, state, appRouter) {
     });
   }
 
+  // Trigger one automatic silent sync per admin mount if authenticated with real sessions
+  const maybeAutoSyncBaseline = () => {
+    if (hasAutoSyncedCounter || !state.firebaseUser) return;
+    const { totalVisits } = computeRealVisitorBaseline(rawSessions);
+    if (totalVisits > 0) {
+      hasAutoSyncedCounter = true;
+      syncHeroVisitorBaseline(true).catch(() => {});
+    }
+  };
+
   // Subscribe to live Firestore stream via shared appRouter when available
   if (appRouter) {
     renderView();
+    maybeAutoSyncBaseline();
     appRouter.onAnalyticsData = (sessions) => {
       rawSessions = Array.isArray(sessions) ? sessions : [];
       renderView();
+      maybeAutoSyncBaseline();
     };
   } else {
     unsubAnalytics = subscribeToAnalytics(
       (sessions) => {
         rawSessions = sessions;
         renderView();
+        maybeAutoSyncBaseline();
       },
       (err) => {
         console.warn("[Analytics] Real-time subscription error:", err);
