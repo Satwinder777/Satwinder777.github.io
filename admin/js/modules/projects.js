@@ -6,7 +6,7 @@
 import { updatePortfolioField, updatePortfolioFields } from "../firebase-admin.js?v=20261215_v03";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { PROJECT_CATEGORIES } from "../config.js";
-import { RESUME_MAJOR_PROJECTS } from "../../../projects/resume-major-projects.js?v=20261225_v01";
+import { RESUME_MAJOR_PROJECTS } from "../../../projects/resume-major-projects.js?v=20261228_v01";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
@@ -50,7 +50,7 @@ export function renderProjects(container, state, appRouter) {
         <div class="header-actions" style="flex-wrap:wrap;gap:10px;">
           ${!portfolio.resumeProjectsSynced ? `
             <button class="btn btn-secondary" id="sync-resume-projects-btn" style="border-color:rgba(0,217,255,0.45);color:#67e8f9;">
-              <span>Sync 5 Resume Major Apps to Cloud</span>
+              <span>Sync Major Projects to Cloud</span>
             </button>
           ` : ""}
           <button class="btn btn-ai-gradient" id="ai-generate-project-btn">

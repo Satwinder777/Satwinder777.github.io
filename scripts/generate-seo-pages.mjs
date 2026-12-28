@@ -3,7 +3,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SITE_URL = "https://satwinder777.github.io";
-const LASTMOD = "2026-12-25";
+const LASTMOD = "2026-12-28";
 
 const esc = (s = "") =>
   String(s)
@@ -364,6 +364,53 @@ const PROJECTS = [
       {
         q: "How does eSIM activation work in the Roamvy Flutter app?",
         a: "Travelers select a destination across 200+ countries, pick Regular, Unlimited, or Build-Your-Own plans, and activate immediately via QR code or one-tap in-app provisioning.",
+      },
+    ],
+  },
+  {
+    slug: "typelingo",
+    name: "TypeLingo — Tactile Typing & 13-Language Practice Studio",
+    shortTitle: "TypeLingo",
+    category: "Interactive Language & WebGL Studio",
+    status: "Live Production (16 Games • 13 Languages)",
+    role: "Creator & Full-Stack Engineer",
+    description:
+      "AI-assisted React 19, TypeScript, Three.js, GSAP & Supabase typing studio with 13 languages, 16 playable typing games, 7 structural layout templates, and 14 WCAG-AA themes.",
+    lead: "TypeLingo is an interactive open-source typing and language-learning platform live on Vercel. Engineered with React 19, strict TypeScript, Three.js 3D graphics, GSAP ScrollTrigger, Zustand, and Supabase, it blends tactile practice with 16 typing games and 7 live UI layout templates.",
+    image: "/assets/project-showcases/typelingo-showcase-1024.jpg",
+    imageAlt: "TypeLingo live typing and 13-language WebGL practice studio showcase",
+    screenshots: [
+      "/assets/project-screenshots/typelingo/screen-1.jpg",
+      "/assets/project-screenshots/typelingo/screen-2.jpg",
+      "/assets/project-screenshots/typelingo/screen-3.jpg",
+    ],
+    tech: ["React 19", "TypeScript", "Three.js", "GSAP", "Tailwind CSS v4", "Zustand", "Supabase", "Vite", "Vitest"],
+    links: [
+      { label: "Open Live App (Vercel)", url: "https://type-lingo-ochre.vercel.app", external: true },
+      { label: "View GitHub Repository", url: "https://github.com/Satwinder777/TypeLingo", external: true },
+    ],
+    highlights: [
+      {
+        title: "7 Live Structural Layout Templates + 14 Themes",
+        text: "Switch instantly in /settings between Adventure Map (Three.js 3D island), Motion Studio, Aurora Prism, Kinetic Grid, Solar Pulse, Sticker Book, and Original Desk across 14 WCAG-AA color themes.",
+      },
+      {
+        title: "13 Languages & Persistent Practice Deck",
+        text: "Master vocabulary, sentences, and paragraphs across English, German (with verified der/die/das articles & umlauts), Punjabi, Hindi, and 9 more languages with zero-repeat tracking.",
+      },
+      {
+        title: "16 Interactive Typing & Arcade Games",
+        text: "Includes 6 core learning modes (Word Rain, Echo Dictation, Ghost Race, Speak Strike, Sentence Builder, Meaning Match) plus 10 arcade modes like ZType Laser, Bomb Defusal, and Boss Battle.",
+      },
+    ],
+    faq: [
+      {
+        q: "What stack powers the TypeLingo web application?",
+        a: "TypeLingo runs on React 19, strict TypeScript, Vite, Tailwind CSS v4, Three.js WebGL scenes, GSAP animations, Zustand state management, and Supabase Free Tier, tested with Vitest.",
+      },
+      {
+        q: "Can users switch themes and layouts live in TypeLingo?",
+        a: "Yes. Inside the live Settings page (/settings), users can switch between 7 full structural layout templates and 14 WCAG-AA color themes in real time.",
       },
     ],
   },
@@ -754,9 +801,13 @@ final bytes = <int>[
 function buildProjectsIndex() {
   const renderCard = (p, isMajor = false) => {
     const storeLinks = (p.links || [])
-      .filter((l) => /play\.google\.com|apps\.apple\.com/i.test(l.url))
+      .filter((l) => /play\.google\.com|apps\.apple\.com|vercel\.app|github\.com/i.test(l.url))
+      .slice(0, 2)
       .map((l) => {
-        const label = /play\.google\.com/i.test(l.url) ? "Play Store ↗" : "App Store ↗";
+        let label = "Live App ↗";
+        if (/play\.google\.com/i.test(l.url)) label = "Play Store ↗";
+        else if (/apps\.apple\.com/i.test(l.url)) label = "App Store ↗";
+        else if (/github\.com/i.test(l.url)) label = "GitHub ↗";
         return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="seo-mini-link">${label}</a>`;
       })
       .join("");
@@ -780,13 +831,13 @@ function buildProjectsIndex() {
       </article>`;
   };
 
-  const majorCards = PROJECTS.slice(0, 5).map((p) => renderCard(p, true)).join("");
-  const otherCards = PROJECTS.slice(5).map((p) => renderCard(p, false)).join("");
+  const majorCards = PROJECTS.slice(0, 6).map((p) => renderCard(p, true)).join("");
+  const otherCards = PROJECTS.slice(6).map((p) => renderCard(p, false)).join("");
 
   const html = renderShell({
     title: "Flutter & Full-Stack Project Case Studies | Satwinder Singh",
     description:
-      "Production case studies by Senior Flutter Developer Satwinder Singh: Elemart (5K+ downloads), jiSECURE SmartOffice, jiSECURE Smarthome (4.9★), Novel Series (10K+ downloads), Roamvy eSIM, BallStreet, DairyKhata, Kamm Walle, and Codio.",
+      "Production case studies by Senior Flutter Developer Satwinder Singh: Elemart (5K+ downloads), jiSECURE SmartOffice, jiSECURE Smarthome (4.9★), Novel Series (10K+ downloads), Roamvy eSIM, TypeLingo (React + Three.js), BallStreet, DairyKhata, Kamm Walle, and Codio.",
     canonicalPath: "/projects/",
     ogType: "website",
     activeNav: "projects",
@@ -814,8 +865,8 @@ function buildProjectsIndex() {
     bodyHtml: `
       <span class="seo-eyebrow">Architecture Case Studies</span>
       <h1>Shipped Flutter, Android &amp; Real-Time Systems</h1>
-      <p class="seo-lead">Published Google Play &amp; Apple App Store apps alongside deep-dive case studies covering Clean Architecture, BLoC/Riverpod state engines, Dart Isolates, offline-first Drift SQLite sync, and IoT BLE integrations.</p>
-      <h2 style="margin-top:2rem;">Major Published Mobile Apps (Play Store &amp; App Store)</h2>
+      <p class="seo-lead">Published Google Play &amp; Apple App Store apps alongside live interactive AI/WebGL platforms covering Clean Architecture, BLoC/Riverpod, Dart Isolates, offline-first Drift SQLite sync, and React 19 + Three.js.</p>
+      <h2 style="margin-top:2rem;">Major Live Apps (Google Play, App Store &amp; Web)</h2>
       <div class="seo-grid seo-grid--featured">${majorCards}</div>
       <h2 style="margin-top:3rem;">Architecture &amp; Full-Stack Case Studies</h2>
       <div class="seo-grid">${otherCards}</div>

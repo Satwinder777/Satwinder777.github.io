@@ -250,5 +250,56 @@ export const RESUME_MAJOR_PROJECTS = [
     appStoreUrl: "https://apps.apple.com/us/app/roamvy-esim-travel-data-plans/id6751584041",
     githubUrl: "",
     liveDemoUrl: ""
+  },
+  {
+    id: "resume_typelingo",
+    slug: "typelingo",
+    name: "TypeLingo — Tactile Typing & 13-Language Practice Studio",
+    category: "Other",
+    primaryLanguage: "TypeScript",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -5,
+    flavorType: "ai",
+    yourRole: "Creator & Full-Stack Engineer",
+    teamSize: "Solo + AI-Assisted",
+    clientType: "Open-Source Web Product",
+    shortDesc:
+      "Live interactive typing and language-learning studio built with React 19, TypeScript, Three.js WebGL 3D, GSAP, and Supabase — featuring 13 languages, 16 typing games, 7 structural layout templates, and 14 WCAG-AA themes.",
+    longDesc:
+      "TypeLingo is an interactive open-source typing and multi-language learning web application deployed live on Vercel. Built with AI-assisted engineering workflows on top of React 19, strict TypeScript, Tailwind CSS v4, Three.js, GSAP, and Zustand, it pairs a persistent no-repeat Practice Deck across 13 languages (including German with der/die/das articles, Punjabi, and Hindi) with 16 playable typing games, 7 full structural UI templates (Adventure Map 3D island, Motion Studio, Aurora Prism, Kinetic Grid, Solar Pulse, Sticker Book, Original Desk), and 14 accessible color themes.",
+    technologies: [
+      "React 19",
+      "TypeScript",
+      "Three.js",
+      "GSAP",
+      "Tailwind CSS v4",
+      "Zustand",
+      "Supabase",
+      "Vite",
+      "Vitest"
+    ],
+    keyFeatures: [
+      "13 languages (English, German with der/die/das articles & umlauts, Punjabi, Hindi & more) on a persistent no-repeat Practice Deck",
+      "16 playable typing games spanning 6 core learning modes (Word Rain, Echo Dictation, Ghost Race, Speak Strike) and 10 arcade modes",
+      "7 live switchable structural layout templates powered by Three.js 3D graphics, GSAP ScrollTrigger, Lenis, and interactive physics",
+      "14 WCAG-AA color themes & rich user customization inside live Preferences (/settings) backed by Supabase"
+    ],
+    challenges:
+      "Coordinating 7 completely distinct architectural templates (WebGL 3D scenes, GSAP timelines, physics stickers, and keyboard-responsive arcade loops) without breaking keyboard focus, accessibility contrast (14 themes), or sub-frame typing responsiveness.",
+    impact:
+      "Deployed live on Vercel (type-lingo-ochre.vercel.app) as an open-source portfolio product with strict TypeScript checks, Vitest test suite, and instant theme/template switching.",
+    thumbnailUrl: "/assets/project-showcases/typelingo-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/typelingo/screen-1.jpg",
+      "/assets/project-screenshots/typelingo/screen-2.jpg",
+      "/assets/project-screenshots/typelingo/screen-3.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "",
+    appStoreUrl: "",
+    githubUrl: "https://github.com/Satwinder777/TypeLingo",
+    liveDemoUrl: "https://type-lingo-ochre.vercel.app"
   }
 ];
