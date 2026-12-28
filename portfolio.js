@@ -3568,6 +3568,7 @@ function updateHeroVisitorCounterUi() {
   const unique = Math.max(_visitorCounterState.metricsUnique, _visitorCounterState.baselineUnique);
   const total = Math.max(_visitorCounterState.metricsTotal, _visitorCounterState.baselineTotal, unique);
   const countEl = $("hero-visitor-count");
+  const labelEl = $("hero-visitor-label");
   const popUniqueEl = $("pop-unique-visitors");
   const popTotalEl = $("pop-total-visits");
   const statusEl = $("pop-visitor-status");
@@ -3575,6 +3576,7 @@ function updateHeroVisitorCounterUi() {
 
   if (unique > 0) {
     animateVisitorRollup(countEl, unique);
+    if (labelEl) labelEl.textContent = unique === 1 ? "Unique Visitor" : "Unique Visitors";
     if (popUniqueEl) popUniqueEl.textContent = unique.toLocaleString("en-US");
     if (popTotalEl) popTotalEl.textContent = total.toLocaleString("en-US");
   }
