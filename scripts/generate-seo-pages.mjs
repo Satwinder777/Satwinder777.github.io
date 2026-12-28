@@ -415,6 +415,53 @@ const PROJECTS = [
     ],
   },
   {
+    slug: "lakshya-print-hub",
+    name: "Lakshya Print Hub — Offline-First Document & Print PWA",
+    shortTitle: "Lakshya Print Hub",
+    category: "Privacy-First Offline PWA & Document Tools",
+    status: "Live Production (Offline PWA • Cloudflare)",
+    role: "Creator & Full-Stack PWA Architect",
+    description:
+      "100% browser-only, offline-first PWA built with React 19, TypeScript, IndexedDB (Dexie), pdf-lib & Web Crypto AES-GCM — featuring Passport Photo Studio, PDF Tools, ID Copy, Billing & encrypted sync.",
+    lead: "Lakshya Print Hub is a privacy-first offline PWA deployed live on Cloudflare Pages that stores everything locally in IndexedDB with zero server uploads, powering photo print sheets, PDF tools, billing, and zero-knowledge encrypted backups.",
+    image: "/assets/project-showcases/lakshya-print-hub-showcase-1024.jpg",
+    imageAlt: "Lakshya Print Hub offline-first React PWA document vault and photo studio showcase",
+    screenshots: [
+      "/assets/project-screenshots/lakshya-print-hub/screen-1.jpg",
+      "/assets/project-screenshots/lakshya-print-hub/screen-2.jpg",
+      "/assets/project-screenshots/lakshya-print-hub/screen-3.jpg",
+    ],
+    tech: ["React 19", "TypeScript", "Vite PWA", "IndexedDB (Dexie)", "pdf-lib & PDF.js", "Web Crypto AES-GCM", "Cloudflare Pages", "Firebase", "Playwright & Vitest"],
+    links: [
+      { label: "Open Live App (Cloudflare Pages)", url: "https://lakshya-print-hub.pages.dev", external: true },
+      { label: "View GitHub Repository", url: "https://github.com/Satwinder777/Lakshya-Print-Hub", external: true },
+    ],
+    highlights: [
+      {
+        title: "Zero-Backend IndexedDB Architecture",
+        text: "All documents, job logs, billing invoices, and photo templates persist locally in the browser via Dexie IndexedDB and vite-plugin-pwa — functioning completely offline.",
+      },
+      {
+        title: "Print-Calibrated Photo Studio & PDF Toolkit",
+        text: "Generates 35x45mm Indian Passport 4x6 print sheets, mixed grids, ID card copies, and client-side PDF merge/split/compression using pdf-lib, PDF.js, and HTML5 Canvas.",
+      },
+      {
+        title: "AES-GCM Zero-Knowledge Encrypted Backups",
+        text: "Encrypts backups and optional Cloudflare D1 / Firebase sync chunks client-side via Web Crypto API (AES-GCM + PBKDF2) plus SHA-256 PIN protection.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Lakshya Print Hub upload customer documents to a backend server?",
+        a: "No. Everything runs 100% inside the browser via IndexedDB (Dexie), pdf-lib, and Canvas; optional cloud sync uses AES-GCM + PBKDF2 browser-side zero-knowledge encryption prior to upload.",
+      },
+      {
+        q: "How is Lakshya Print Hub tested and deployed?",
+        a: "It includes unit tests with Vitest + fake-indexeddb, end-to-end tests with Playwright, and static PWA hosting on Cloudflare Pages.",
+      },
+    ],
+  },
+  {
     slug: "ballstreet",
     name: "BallStreet — Sports Stock Exchange & Prediction Platform",
     shortTitle: "BallStreet",
@@ -801,7 +848,7 @@ final bytes = <int>[
 function buildProjectsIndex() {
   const renderCard = (p, isMajor = false) => {
     const storeLinks = (p.links || [])
-      .filter((l) => /play\.google\.com|apps\.apple\.com|vercel\.app|github\.com/i.test(l.url))
+      .filter((l) => /play\.google\.com|apps\.apple\.com|vercel\.app|pages\.dev|github\.com/i.test(l.url))
       .slice(0, 2)
       .map((l) => {
         let label = "Live App ↗";
@@ -831,13 +878,13 @@ function buildProjectsIndex() {
       </article>`;
   };
 
-  const majorCards = PROJECTS.slice(0, 6).map((p) => renderCard(p, true)).join("");
-  const otherCards = PROJECTS.slice(6).map((p) => renderCard(p, false)).join("");
+  const majorCards = PROJECTS.slice(0, 7).map((p) => renderCard(p, true)).join("");
+  const otherCards = PROJECTS.slice(7).map((p) => renderCard(p, false)).join("");
 
   const html = renderShell({
     title: "Flutter & Full-Stack Project Case Studies | Satwinder Singh",
     description:
-      "Production case studies by Senior Flutter Developer Satwinder Singh: Elemart (5K+ downloads), jiSECURE SmartOffice, jiSECURE Smarthome (4.9★), Novel Series (10K+ downloads), Roamvy eSIM, TypeLingo (React + Three.js), BallStreet, DairyKhata, Kamm Walle, and Codio.",
+      "Production case studies by Senior Flutter Developer Satwinder Singh: Elemart (5K+ downloads), jiSECURE SmartOffice, jiSECURE Smarthome (4.9★), Novel Series (10K+ downloads), Roamvy eSIM, TypeLingo (React + Three.js), Lakshya Print Hub (Offline PWA), BallStreet, and DairyKhata.",
     canonicalPath: "/projects/",
     ogType: "website",
     activeNav: "projects",

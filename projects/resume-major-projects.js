@@ -301,5 +301,56 @@ export const RESUME_MAJOR_PROJECTS = [
     appStoreUrl: "",
     githubUrl: "https://github.com/Satwinder777/TypeLingo",
     liveDemoUrl: "https://type-lingo-ochre.vercel.app"
+  },
+  {
+    id: "resume_lakshya_print_hub",
+    slug: "lakshya-print-hub",
+    name: "Lakshya Print Hub — Offline-First Document, Photo & Print PWA",
+    category: "Other",
+    primaryLanguage: "TypeScript",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -4,
+    flavorType: "production",
+    yourRole: "Creator & Full-Stack PWA Architect",
+    teamSize: "Solo Developer",
+    clientType: "Privacy-First Browser PWA",
+    shortDesc:
+      "100% browser-only, offline-first PWA built with React 19, TypeScript, IndexedDB (Dexie), pdf-lib & Web Crypto AES-GCM — featuring Passport Photo Studio, PDF Tools, ID Copy, Billing, and zero-knowledge encrypted sync.",
+    longDesc:
+      "Lakshya Print Hub (Doc Panel aur Print Hub) is a zero-backend, offline-ready web application deployed live on Cloudflare Pages. Powered by React 19, TypeScript, Vite 6 PWA, Tailwind CSS v4, IndexedDB (Dexie), pdf-lib, and PDF.js, it unifies a local Document Vault, 4x6 Passport Photo Sheet Studio, ID Card Copier, PDF Merge/Split/Compress tools, Hindi/English Letters, Resume Builder, Business Billing, SHA-256 PIN Lock, and browser-encrypted AES-GCM + PBKDF2 backups with optional Cloudflare D1 / Firebase zero-knowledge sync.",
+    technologies: [
+      "React 19",
+      "TypeScript",
+      "Vite PWA",
+      "IndexedDB (Dexie)",
+      "pdf-lib & PDF.js",
+      "Web Crypto AES-GCM",
+      "Cloudflare Pages",
+      "Firebase",
+      "Playwright & Vitest"
+    ],
+    keyFeatures: [
+      "100% offline browser-local architecture via Dexie IndexedDB & vite-plugin-pwa (zero server document uploads)",
+      "Photo Studio & ID Copy: calibrated 35x45mm Indian Passport 4x6 print sheets, custom grids, and JPG/PDF export",
+      "Client-side PDF Tools (merge, split, rotate, photo-to-PDF, compression) using pdf-lib, PDF.js, and HTML5 Canvas",
+      "Zero-knowledge Web Crypto (AES-GCM + PBKDF2) encrypted backups, SHA-256 PIN lock, and Cloudflare D1 / Firebase sync"
+    ],
+    challenges:
+      "Handling heavy client-side PDF manipulation and print-calibrated photo sheet rasterization purely in the browser without backend servers, while encrypting offline backups and sync chunks under Firestore's 1 MiB document limit.",
+    impact:
+      "Deployed live on Cloudflare Pages (lakshya-print-hub.pages.dev) with full Vitest unit coverage, Playwright E2E test suite, and bilingual Hinglish print shop workflows.",
+    thumbnailUrl: "/assets/project-showcases/lakshya-print-hub-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/lakshya-print-hub/screen-1.jpg",
+      "/assets/project-screenshots/lakshya-print-hub/screen-2.jpg",
+      "/assets/project-screenshots/lakshya-print-hub/screen-3.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "",
+    appStoreUrl: "",
+    githubUrl: "https://github.com/Satwinder777/Lakshya-Print-Hub",
+    liveDemoUrl: "https://lakshya-print-hub.pages.dev"
   }
 ];

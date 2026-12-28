@@ -20,7 +20,7 @@ import {
 } from "./firebase.js";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v04";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
-import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261228_v01";
+import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261228_v02";
 import { DEMO_ACHIEVEMENTS } from "./achievements/demo-achievements-catalog.js?v=20261215_v01";
 
 // ------------------------------------------------------------
@@ -240,7 +240,7 @@ const OPTIMIZED_SHOWCASE_NAMES = new Set([
   "freedelivery", "sgbuildtrack", "uploadio", "fleetpulse", "ballstreet",
   "cartnova", "mediconnect", "payroute", "dairykhata", "codio",
   "entermyth", "pulsesocial", "elemart", "jisecure-smartoffice",
-  "jisecure-smarthome", "novel-series", "roamvy", "typelingo",
+  "jisecure-smarthome", "novel-series", "roamvy", "typelingo", "lakshya-print-hub",
 ]);
 
 const portfolioImageSource = (raw) => {
@@ -1067,6 +1067,7 @@ const PROJECT_CASE_STUDY_PATHS = {
   resume_novel_series: "/projects/novel-series/",
   resume_roamvy_esim: "/projects/roamvy/",
   resume_typelingo: "/projects/typelingo/",
+  resume_lakshya_print_hub: "/projects/lakshya-print-hub/",
   proj_1792933289681: "/projects/ballstreet/",
   proj_1792933192065: "/projects/kamm-walle/",
   proj_1792933061667: "/projects/dairykhata/",

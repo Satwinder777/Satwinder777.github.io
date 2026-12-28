@@ -6,7 +6,7 @@
 import { updatePortfolioField, updatePortfolioFields } from "../firebase-admin.js?v=20261215_v03";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { PROJECT_CATEGORIES } from "../config.js";
-import { RESUME_MAJOR_PROJECTS } from "../../../projects/resume-major-projects.js?v=20261228_v01";
+import { RESUME_MAJOR_PROJECTS } from "../../../projects/resume-major-projects.js?v=20261228_v02";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
