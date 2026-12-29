@@ -11,13 +11,13 @@ import {
   subscribeToInbox,
   subscribeToLogs,
   subscribeToAnalytics
-} from "./firebase-admin.js?v=20261228_v01";
+} from "./firebase-admin.js?v=20261229_v01";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { modal } from "./modal.js";
 import { toast } from "./toast.js";
 
 import { renderDashboard } from "./modules/dashboard.js?v=20261215_v05";
-import { renderAnalytics } from "./modules/analytics.js?v=20261228_v01";
+import { renderAnalytics } from "./modules/analytics.js?v=20261229_v01";
 import { renderProfile } from "./modules/profile.js?v=20261215_v08";
 import { renderProjects } from "./modules/projects.js?v=20261228_v02";
 import { renderAchievements } from "./modules/achievements.js?v=20261215_v02";

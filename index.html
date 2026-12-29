@@ -189,7 +189,7 @@
 </script>
 <script src="./theme-switcher.js?v=20261024" defer></script>
 <script type="module" src="./ai-assistant.js?v=20261215_v03"></script>
-<script type="module" src="./portfolio.js?v=20261228_v04"></script>
+<script type="module" src="./portfolio.js?v=20261229_v01"></script>
 <style>
 @font-face {
   font-family: "Outfit";
@@ -2441,6 +2441,39 @@ html[data-theme="light"] .ach-modal__story-p { color: #334155; }
   text-transform: uppercase;
   color: #cbd5e1;
 }
+.visitor-pill__sep {
+  width: 1px;
+  height: 15px;
+  background: rgba(148, 163, 184, 0.34);
+  flex-shrink: 0;
+}
+.visitor-pill__daily-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+}
+.visitor-pill__daily-count {
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #34d399;
+}
+.visitor-pill__daily-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+@media (max-width: 480px) {
+  .visitor-pill {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.35rem;
+    padding: 0.45rem 0.85rem;
+  }
+}
 .visitor-pill__tag {
   padding: 0.14rem 0.46rem;
   border-radius: 999px;
@@ -2456,8 +2489,8 @@ html[data-theme="light"] .ach-modal__story-p { color: #334155; }
   top: calc(100% + 12px);
   left: 50%;
   transform: translateX(-50%) translateY(-6px);
-  width: 280px;
-  padding: 1rem 1.1rem;
+  width: min(336px, calc(100vw - 2rem));
+  padding: 1rem 1.05rem;
   border-radius: 1rem;
   border: 1px solid rgba(52, 211, 153, 0.32);
   background: rgba(9, 14, 34, 0.96);
@@ -2490,8 +2523,8 @@ html[data-theme="light"] .ach-modal__story-p { color: #334155; }
 }
 .visitor-popover__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
 .visitor-popover__metric {
@@ -2537,6 +2570,9 @@ html[data-theme="light"] .visitor-pill__count {
   background-clip: text;
 }
 html[data-theme="light"] .visitor-pill__label { color: #334155; }
+html[data-theme="light"] .visitor-pill__sep { background: rgba(100, 116, 139, 0.3); }
+html[data-theme="light"] .visitor-pill__daily-count { color: #059669; }
+html[data-theme="light"] .visitor-pill__daily-label { color: #475569; }
 html[data-theme="light"] .visitor-popover {
   background: #ffffff;
   border-color: rgba(5, 150, 105, 0.3);
@@ -4008,6 +4044,11 @@ html[data-theme="light"] .visitor-popover__note {
       <strong id="hero-visitor-count" class="visitor-pill__count">Live</strong>
       <span id="hero-visitor-label" class="visitor-pill__label">Unique Visitors</span>
     </span>
+    <span class="visitor-pill__sep" aria-hidden="true"></span>
+    <span class="visitor-pill__daily-wrap" title="Unique visitors today">
+      <strong id="hero-daily-visitor-count" class="visitor-pill__daily-count">0</strong>
+      <span id="hero-daily-visitor-label" class="visitor-pill__daily-label">Today</span>
+    </span>
     <span id="hero-visitor-badge" class="visitor-pill__tag">Verified</span>
     <div id="hero-visitor-popover" class="visitor-popover" role="region" aria-label="Unique visitor telemetry">
       <div class="visitor-popover__head">
@@ -4017,7 +4058,11 @@ html[data-theme="light"] .visitor-popover__note {
       <div class="visitor-popover__grid">
         <div class="visitor-popover__metric">
           <strong id="pop-unique-visitors">--</strong>
-          <span>Unique Visitors</span>
+          <span>All-Time Unique</span>
+        </div>
+        <div class="visitor-popover__metric">
+          <strong id="pop-daily-visitors">--</strong>
+          <span id="pop-daily-label">Unique Today</span>
         </div>
         <div class="visitor-popover__metric">
           <strong id="pop-total-visits">--</strong>

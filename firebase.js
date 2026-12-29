@@ -31,7 +31,9 @@ export const feedbackCol = collection(db, "feedback_submissions");
 export const cmsLogsCol = collection(db, "cms_logs");
 export const analyticsSessionsCol = collection(db, "analytics_sessions");
 export const visitorMetricsRef = doc(db, "portfolio_metrics", "visitors");
+export const dailyVisitorMetricsRef = (dateKey) => doc(db, "portfolio_metrics", `daily_${dateKey}`);
 export const visitorRegistryDocRef = (vid) => doc(db, "visitor_registry", vid);
+export const visitorDailyRegistryDocRef = (dailyKey) => doc(db, "visitor_daily_registry", dailyKey);
 
 export {
   doc,

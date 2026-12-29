@@ -12,7 +12,9 @@ import {
   feedbackCol,
   cmsLogsCol,
   visitorMetricsRef,
+  dailyVisitorMetricsRef,
   visitorRegistryDocRef,
+  visitorDailyRegistryDocRef,
   getDoc,
   runTransaction,
   onSnapshot,
@@ -22,7 +24,7 @@ import {
   where,
   orderBy,
   limit,
-} from "./firebase.js?v=20261228_v01";
+} from "./firebase.js?v=20261229_v01";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v04";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
 import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261228_v02";
@@ -3528,11 +3530,29 @@ const initSayHelloCord = () => {
   });
 };
 
+function getIstDateKey(date = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
 const _visitorCounterState = {
+  dailyDate: getIstDateKey(),
   metricsUnique: 0,
   metricsTotal: 0,
+  metricsDailyUnique: 0,
+  metricsDailyTotal: 0,
   baselineUnique: 0,
   baselineTotal: 0,
+  baselineDailyUnique: 0,
+  baselineDailyTotal: 0,
   lastRenderedUnique: 0,
   isBrandNewHere: false,
   uiBound: false,
@@ -3566,10 +3586,14 @@ function animateVisitorRollup(el, targetVal) {
 
 function updateHeroVisitorCounterUi() {
   const unique = Math.max(_visitorCounterState.metricsUnique, _visitorCounterState.baselineUnique);
+  const dailyUnique = Math.max(_visitorCounterState.metricsDailyUnique, _visitorCounterState.baselineDailyUnique);
   const total = Math.max(_visitorCounterState.metricsTotal, _visitorCounterState.baselineTotal, unique);
   const countEl = $("hero-visitor-count");
   const labelEl = $("hero-visitor-label");
+  const dailyCountEl = $("hero-daily-visitor-count");
   const popUniqueEl = $("pop-unique-visitors");
+  const popDailyEl = $("pop-daily-visitors");
+  const popDailyLabelEl = $("pop-daily-label");
   const popTotalEl = $("pop-total-visits");
   const statusEl = $("pop-visitor-status");
   const badgeEl = $("hero-visitor-badge");
@@ -3580,13 +3604,32 @@ function updateHeroVisitorCounterUi() {
     if (popUniqueEl) popUniqueEl.textContent = unique.toLocaleString("en-US");
     if (popTotalEl) popTotalEl.textContent = total.toLocaleString("en-US");
   }
+  if (dailyCountEl) {
+    dailyCountEl.textContent = dailyUnique.toLocaleString("en-US");
+  }
+  if (popDailyEl) {
+    popDailyEl.textContent = dailyUnique.toLocaleString("en-US");
+  }
+  if (popDailyLabelEl) {
+    try {
+      const [y, m, d] = (_visitorCounterState.dailyDate || "").split("-").map(Number);
+      if (y && m && d) {
+        const shortDate = new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          timeZone: "UTC"
+        }).format(new Date(Date.UTC(y, m - 1, d)));
+        popDailyLabelEl.textContent = `Today (${shortDate})`;
+      }
+    } catch {}
+  }
   if (badgeEl) {
     badgeEl.textContent = _visitorCounterState.isBrandNewHere ? "YOU'RE IN" : "LIVE";
   }
   if (statusEl && unique > 0) {
     statusEl.textContent = _visitorCounterState.isBrandNewHere
-      ? `Welcome! You are Unique Explorer #${unique.toLocaleString("en-US")} — tracked privately without double-counting.`
-      : `Verified returning explorer — page refreshes are deduplicated and never inflate Unique Visitors.`;
+      ? `Welcome! You are Unique Explorer #${unique.toLocaleString("en-US")} (${dailyUnique.toLocaleString("en-US")} unique today) — refreshing never inflates counts.`
+      : `Verified returning explorer — ${dailyUnique.toLocaleString("en-US")} unique today across ${total.toLocaleString("en-US")} total sessions.`;
   }
 }
 
@@ -3595,6 +3638,14 @@ function renderPublicVisitorBaseline(publicMetrics = {}) {
   const t = Number(publicMetrics?.totalVisits) || 0;
   if (u > 0) _visitorCounterState.baselineUnique = u;
   if (t > 0) _visitorCounterState.baselineTotal = t;
+
+  const todayKey = getIstDateKey();
+  if (publicMetrics?.dailyDate === todayKey) {
+    const du = Number(publicMetrics?.dailyUniqueVisitors) || 0;
+    const dt = Number(publicMetrics?.dailyTotalVisits) || 0;
+    if (du > 0) _visitorCounterState.baselineDailyUnique = du;
+    if (dt > 0) _visitorCounterState.baselineDailyTotal = dt;
+  }
   updateHeroVisitorCounterUi();
 }
 
@@ -3644,6 +3695,10 @@ function initUniqueVisitorCounter() {
   if (_visitorCounterState.started) return;
   _visitorCounterState.started = true;
 
+  const todayKey = getIstDateKey();
+  _visitorCounterState.dailyDate = todayKey;
+  const dailyRef = dailyVisitorMetricsRef(todayKey);
+
   try {
     onSnapshot(
       visitorMetricsRef,
@@ -3659,32 +3714,64 @@ function initUniqueVisitorCounter() {
         // Silent graceful fallback to portfolio.publicMetrics if metrics rules aren't deployed yet
       }
     );
+
+    onSnapshot(
+      dailyRef,
+      (snap) => {
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          _visitorCounterState.metricsDailyUnique = Number(d.uniqueVisitors) || 0;
+          _visitorCounterState.metricsDailyTotal = Number(d.totalVisits) || 0;
+          updateHeroVisitorCounterUi();
+        }
+      },
+      () => {}
+    );
   } catch {}
 
   setTimeout(async () => {
     const vid = getOrCreateValidVisitorId();
+    const dailyKey = `${todayKey}__${vid}`;
     const countedKey = "satwinder_vid_counted_v1";
+    const dailyCountedKey = "satwinder_vid_daily_key_v1";
     const sessionKey = "satwinder_sid_recorded_v1";
     const alreadyLocalCounted = (() => {
       try { return localStorage.getItem(countedKey) === "1"; } catch { return false; }
     })();
+    const alreadyDailyCounted = (() => {
+      try { return localStorage.getItem(dailyCountedKey) === todayKey; } catch { return false; }
+    })();
     const sessionRecorded = (() => {
       try { return sessionStorage.getItem(sessionKey) === "1"; } catch { return false; }
     })();
-    if (alreadyLocalCounted && sessionRecorded) return;
+    if (alreadyLocalCounted && alreadyDailyCounted && sessionRecorded) return;
 
     try {
       const regRef = visitorRegistryDocRef(vid);
+      const dailyRegRef = visitorDailyRegistryDocRef(dailyKey);
       const regCheck = await getDoc(regRef);
       const isNewUnique = !regCheck.exists();
 
       await runTransaction(db, async (tx) => {
         const regSnap = await tx.get(regRef);
+        const dailyRegSnap = await tx.get(dailyRegRef);
         const mSnap = await tx.get(visitorMetricsRef);
+        const dSnap = await tx.get(dailyRef);
+
         const regExists = regSnap.exists();
+        const dailyRegExists = dailyRegSnap.exists();
 
         if (!regExists) {
           tx.set(regRef, {
+            visitorId: vid,
+            firstVisitAt: serverTimestamp()
+          });
+        }
+
+        if (!dailyRegExists) {
+          tx.set(dailyRegRef, {
+            dailyKey,
+            date: todayKey,
             visitorId: vid,
             firstVisitAt: serverTimestamp()
           });
@@ -3705,10 +3792,31 @@ function initUniqueVisitorCounter() {
             lastVisitAt: serverTimestamp()
           });
         }
+
+        if (!dSnap.exists()) {
+          tx.set(dailyRef, {
+            date: todayKey,
+            uniqueVisitors: 1,
+            totalVisits: 1,
+            lastVisitAt: serverTimestamp()
+          });
+        } else if (!dailyRegExists || !sessionRecorded) {
+          const curDU = Number(dSnap.data()?.uniqueVisitors) || 0;
+          const curDT = Number(dSnap.data()?.totalVisits) || 0;
+          tx.update(dailyRef, {
+            date: todayKey,
+            uniqueVisitors: dailyRegExists ? curDU : curDU + 1,
+            totalVisits: curDT + 1,
+            lastVisitAt: serverTimestamp()
+          });
+        }
       });
 
       if (isNewUnique) _visitorCounterState.isBrandNewHere = true;
-      try { localStorage.setItem(countedKey, "1"); } catch {}
+      try {
+        localStorage.setItem(countedKey, "1");
+        localStorage.setItem(dailyCountedKey, todayKey);
+      } catch {}
       try { sessionStorage.setItem(sessionKey, "1"); } catch {}
       updateHeroVisitorCounterUi();
     } catch {

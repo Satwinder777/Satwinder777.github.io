@@ -625,7 +625,13 @@ export async function seedDemoAnalytics(count = 35) {
  * 1) portfolio_metrics/visitors (live counter doc read/incremented by public site)
  * 2) portfolio/satwinder.publicMetrics (fallback baseline even before rules deploy)
  */
-export async function syncPublicVisitorMetrics({ uniqueVisitors = 0, totalVisits = 0 } = {}) {
+export async function syncPublicVisitorMetrics({
+  uniqueVisitors = 0,
+  totalVisits = 0,
+  dailyDate = "",
+  dailyUniqueVisitors = 0,
+  dailyTotalVisits = 0
+} = {}) {
   if (!auth.currentUser) {
     const err = new Error("Firebase account not connected. Please connect your Firebase Admin email to sync public visitor metrics.");
     err.code = "auth-required";
@@ -648,25 +654,62 @@ export async function syncPublicVisitorMetrics({ uniqueVisitors = 0, totalVisits
   const finalUnique = Math.max(Math.floor(Number(uniqueVisitors) || 0), existingUnique);
   const finalTotal = Math.max(Math.floor(Number(totalVisits) || 0), existingTotal, finalUnique);
 
+  const validDailyDate = /^\d{4}-\d{2}-\d{2}$/.test(dailyDate)
+    ? dailyDate
+    : new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+
+  let existingDailyUnique = 0;
+  let existingDailyTotal = 0;
+  const dailyRef = doc(db, "portfolio_metrics", `daily_${validDailyDate}`);
+
+  try {
+    const dSnap = await getDoc(dailyRef);
+    if (dSnap.exists()) {
+      const dData = dSnap.data() || {};
+      existingDailyUnique = Number(dData.uniqueVisitors) || 0;
+      existingDailyTotal = Number(dData.totalVisits) || 0;
+    }
+  } catch {}
+
+  const finalDailyUnique = Math.max(Math.floor(Number(dailyUniqueVisitors) || 0), existingDailyUnique);
+  const finalDailyTotal = Math.max(Math.floor(Number(dailyTotalVisits) || 0), existingDailyTotal, finalDailyUnique);
+
   try {
     await setDoc(metricsRef, {
       uniqueVisitors: finalUnique,
       totalVisits: finalTotal,
       lastVisitAt: serverTimestamp()
     }, { merge: true });
+    if (finalDailyTotal > 0) {
+      await setDoc(dailyRef, {
+        date: validDailyDate,
+        uniqueVisitors: finalDailyUnique,
+        totalVisits: finalDailyTotal,
+        lastVisitAt: serverTimestamp()
+      }, { merge: true });
+    }
   } catch (err) {
-    console.warn("[FirebaseAdmin] portfolio_metrics/visitors write skipped (deploy firestore.rules if pending):", err?.message || err);
+    console.warn("[FirebaseAdmin] portfolio_metrics write skipped (deploy firestore.rules if pending):", err?.message || err);
   }
 
   await updatePortfolioFields({
     publicMetrics: {
       uniqueVisitors: finalUnique,
       totalVisits: finalTotal,
+      dailyDate: validDailyDate,
+      dailyUniqueVisitors: finalDailyUnique,
+      dailyTotalVisits: finalDailyTotal,
       syncedAt: new Date().toISOString()
     }
   });
 
-  return { uniqueVisitors: finalUnique, totalVisits: finalTotal };
+  return {
+    uniqueVisitors: finalUnique,
+    totalVisits: finalTotal,
+    dailyDate: validDailyDate,
+    dailyUniqueVisitors: finalDailyUnique,
+    dailyTotalVisits: finalDailyTotal
+  };
 }
 
 

@@ -10,7 +10,7 @@ import {
   clearDemoAnalytics,
   clearAllAnalytics,
   syncPublicVisitorMetrics
-} from "../firebase-admin.js?v=20261228_v01";
+} from "../firebase-admin.js?v=20261229_v01";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
@@ -26,28 +26,54 @@ export function renderAnalytics(container, state, appRouter) {
   let hasAutoSyncedCounter = false;
   let unsubAnalytics = null;
 
+  function getIstDayKey(rawDate = new Date()) {
+    try {
+      const d = rawDate instanceof Date ? rawDate : new Date(rawDate);
+      if (Number.isNaN(d.getTime())) return "";
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(d);
+    } catch {
+      return "";
+    }
+  }
+
   function computeRealVisitorBaseline(sessions) {
     const real = (Array.isArray(sessions) ? sessions : []).filter(s => s && s.isDemo !== true);
+    const todayKey = getIstDayKey(new Date());
     const uniqueSet = new Set();
+    const dailyUniqueSet = new Set();
+    let dailyTotalVisits = 0;
+
     real.forEach((s, idx) => {
       const vid = s.visitorId || s.sessionId || `anon_${idx}`;
       uniqueSet.add(vid);
+      if (todayKey && getIstDayKey(s.startedAt) === todayKey) {
+        dailyUniqueSet.add(vid);
+        dailyTotalVisits += 1;
+      }
     });
     return {
       uniqueVisitors: uniqueSet.size,
-      totalVisits: real.length
+      totalVisits: real.length,
+      dailyDate: todayKey,
+      dailyUniqueVisitors: dailyUniqueSet.size,
+      dailyTotalVisits
     };
   }
 
   async function syncHeroVisitorBaseline(silent = false) {
-    const { uniqueVisitors, totalVisits } = computeRealVisitorBaseline(rawSessions);
-    if (uniqueVisitors === 0 && totalVisits === 0) {
+    const baseline = computeRealVisitorBaseline(rawSessions);
+    if (baseline.uniqueVisitors === 0 && baseline.totalVisits === 0) {
       if (!silent) toast.info("No real visitor sessions recorded yet to sync.");
       return null;
     }
-    const result = await syncPublicVisitorMetrics({ uniqueVisitors, totalVisits });
+    const result = await syncPublicVisitorMetrics(baseline);
     if (!silent) {
-      toast.success(`Hero Unique Visitor Counter synced: ${result.uniqueVisitors} unique visitors (${result.totalVisits} total visits).`);
+      toast.success(`Hero Counter synced: ${result.uniqueVisitors} unique all-time, ${result.dailyUniqueVisitors} unique today (${result.totalVisits} total visits).`);
     }
     return result;
   }

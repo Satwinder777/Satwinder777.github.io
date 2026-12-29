@@ -75,16 +75,31 @@ rules_version = '2';
 //   - mostViewedSection: string (optional, 0..64 chars)
 //
 // Collection: portfolio_metrics
-// Document ID: {docId} (primary counter doc: "visitors")
-// Fields:
-//   - uniqueVisitors: int (required, must equal 1 on public create; unchanged or +1 on public update)
-//   - totalVisits: int (required, must equal 1 on public create; unchanged or +1 on public update)
-//   - lastVisitAt: timestamp (required, must equal request.time on public create/update)
+// Document ID: {docId}
+//   - "visitors": lifetime counter doc
+//     Fields:
+//       - uniqueVisitors: int (required, must equal 1 on public create; unchanged or +1 on public update)
+//       - totalVisits: int (required, must equal 1 on public create; unchanged or +1 on public update)
+//       - lastVisitAt: timestamp (required, must equal request.time on public create/update)
+//   - "daily_YYYY-MM-DD" (pattern: ^daily_[0-9]{4}-[0-9]{2}-[0-9]{2}$): per-day counter doc
+//     Fields:
+//       - date: string (required, YYYY-MM-DD, immutable on update, must match docId suffix)
+//       - uniqueVisitors: int (required, must equal 1 on public create; unchanged or +1 on public update)
+//       - totalVisits: int (required, must equal 1 on public create; unchanged or +1 on public update)
+//       - lastVisitAt: timestamp (required, must equal request.time on public create/update)
 //
 // Collection: visitor_registry
 // Document ID: {visitorId} (pattern: ^vid_[a-zA-Z0-9_]{6,64}$)
 // Fields:
 //   - visitorId: string (required, must match document ID and ^vid_[a-zA-Z0-9_]{6,64}$)
+//   - firstVisitAt: timestamp (required, must equal request.time on public create)
+//
+// Collection: visitor_daily_registry
+// Document ID: {dailyKey} (pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}__vid_[a-zA-Z0-9_]{6,64}$)
+// Fields:
+//   - dailyKey: string (required, must match document ID and date + "__" + visitorId)
+//   - date: string (required, YYYY-MM-DD)
+//   - visitorId: string (required, must match ^vid_[a-zA-Z0-9_]{6,64}$)
 //   - firstVisitAt: timestamp (required, must equal request.time on public create)
 //
 // ===============================================================
@@ -255,6 +270,39 @@ service cloud.firestore {
             || data.totalVisits == resource.data.totalVisits + 1);
     }
 
+    function isValidDailyDocId(docId) {
+      return docId.matches('^daily_[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidDailyMetricsSchema(data, docId) {
+      return hasOnlyAllowedFields(['date', 'uniqueVisitors', 'totalVisits', 'lastVisitAt'])
+        && hasRequiredFields(['date', 'uniqueVisitors', 'totalVisits', 'lastVisitAt'])
+        && data.date is string
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && docId == ("daily_" + data.date)
+        && data.uniqueVisitors is int
+        && data.totalVisits is int
+        && data.lastVisitAt is timestamp
+        && data.lastVisitAt == request.time;
+    }
+
+    function isValidDailyMetricsCreate(data, docId) {
+      return isValidDailyMetricsSchema(data, docId)
+        && data.uniqueVisitors == 1
+        && data.totalVisits == 1;
+    }
+
+    function isValidDailyMetricsUpdate(data, docId) {
+      return isValidDailyMetricsSchema(data, docId)
+        && resource.data.date == data.date
+        && resource.data.uniqueVisitors is int
+        && resource.data.totalVisits is int
+        && (data.uniqueVisitors == resource.data.uniqueVisitors
+            || data.uniqueVisitors == resource.data.uniqueVisitors + 1)
+        && (data.totalVisits == resource.data.totalVisits
+            || data.totalVisits == resource.data.totalVisits + 1);
+    }
+
     function isValidVisitorId(visitorId) {
       return visitorId.matches('^vid_[a-zA-Z0-9_]{6,64}$');
     }
@@ -265,6 +313,25 @@ service cloud.firestore {
         && hasRequiredFields(['visitorId', 'firstVisitAt'])
         && data.visitorId is string
         && data.visitorId == visitorId
+        && data.firstVisitAt is timestamp
+        && data.firstVisitAt == request.time;
+    }
+
+    function isValidDailyRegistryId(dailyKey) {
+      return dailyKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}__vid_[a-zA-Z0-9_]{6,64}$');
+    }
+
+    function isValidVisitorDailyRegistry(data, dailyKey) {
+      return isValidDailyRegistryId(dailyKey)
+        && hasOnlyAllowedFields(['dailyKey', 'date', 'visitorId', 'firstVisitAt'])
+        && hasRequiredFields(['dailyKey', 'date', 'visitorId', 'firstVisitAt'])
+        && data.dailyKey is string
+        && data.dailyKey == dailyKey
+        && data.date is string
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.visitorId is string
+        && isValidVisitorId(data.visitorId)
+        && data.dailyKey == (data.date + "__" + data.visitorId)
         && data.firstVisitAt is timestamp
         && data.firstVisitAt == request.time;
     }
@@ -305,12 +372,14 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
-    // ── Portfolio metrics (public read, validated "visitors" counter writes)
+    // ── Portfolio metrics (public read, validated "visitors" and "daily_*" counter writes)
     match /portfolio_metrics/{docId} {
       allow read: if true;
       allow create: if (docId == "visitors" && isValidPortfolioMetricsCreate(request.resource.data))
+                    || (isValidDailyDocId(docId) && isValidDailyMetricsCreate(request.resource.data, docId))
                     || isAdmin();
       allow update: if (docId == "visitors" && isValidPortfolioMetricsUpdate(request.resource.data))
+                    || (isValidDailyDocId(docId) && isValidDailyMetricsUpdate(request.resource.data, docId))
                     || isAdmin();
       allow delete: if isAdmin();
     }
@@ -320,6 +389,14 @@ service cloud.firestore {
       allow get: if isValidVisitorId(visitorId) || isAdmin();
       allow list: if isAdmin();
       allow create: if isValidVisitorRegistry(request.resource.data, visitorId) || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Visitor daily registry (public single-doc get/create for per-day deduplication, no list)
+    match /visitor_daily_registry/{dailyKey} {
+      allow get: if isValidDailyRegistryId(dailyKey) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidVisitorDailyRegistry(request.resource.data, dailyKey) || isAdmin();
       allow update, delete: if isAdmin();
     }
 
