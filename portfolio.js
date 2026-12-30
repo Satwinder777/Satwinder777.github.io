@@ -25,7 +25,7 @@ import {
   orderBy,
   limit,
 } from "./firebase.js?v=20261229_v01";
-import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261215_v04";
+import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261230_v01";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
 import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261228_v02";
 import { DEMO_ACHIEVEMENTS } from "./achievements/demo-achievements-catalog.js?v=20261215_v01";
@@ -63,24 +63,56 @@ async function reportCmsLog(opts) {
   }
 }
 
+function isThirdPartyOrTransientNoise(message, stack = "", filename = "") {
+  const msg = String(message || "").toLowerCase();
+  const stk = String(stack || "").toLowerCase();
+  const file = String(filename || "").toLowerCase();
+  const combined = `${msg}\n${stk}\n${file}`;
+
+  // Ignore errors thrown by browser extensions (e.g. frames_handler.js wrapping window.fetch)
+  if (/chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|edge-extension:\/\/|webkit-masked-url:\/\/|frames_handler\.js/.test(combined)) {
+    return true;
+  }
+
+  // Ignore benign browser ResizeObserver notifications
+  if (/resizeobserver loop/i.test(msg)) {
+    return true;
+  }
+
+  // Ignore transient network/fetch aborts (e.g. tab unload/offline/Firestore transport reconnects without app frames)
+  if (/failed to fetch|networkerror|load failed|the operation was aborted|aborterror/i.test(msg)) {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+    const hasOwnAppFrame = /(portfolio|analytics-tracker|ai-assistant|firebase)\.js/i.test(stk);
+    if (!hasOwnAppFrame) return true;
+  }
+
+  return false;
+}
+
 function installWebErrorHandlers() {
   if (typeof window === "undefined") return;
   window.addEventListener("error", (ev) => {
+    const msg = ev.message || "Uncaught error";
+    const stk = ev.error?.stack || `${ev.filename || ""}:${ev.lineno || 0}:${ev.colno || 0}`;
+    if (isThirdPartyOrTransientNoise(msg, stk, ev.filename)) return;
     reportCmsLog({
       level: "ERROR",
       category: "web",
-      message: ev.message || "Uncaught error",
-      stack: ev.error?.stack || `${ev.filename}:${ev.lineno}:${ev.colno}`,
+      message: msg,
+      stack: stk,
       context: "window.error",
     });
   });
   window.addEventListener("unhandledrejection", (ev) => {
     const reason = ev.reason;
+    const msg = reason?.message || String(reason ?? "Unhandled rejection");
+    const stk = reason?.stack || "";
+    if (isThirdPartyOrTransientNoise(msg, stk)) return;
     reportCmsLog({
       level: "ERROR",
       category: "web",
-      message: reason?.message || String(reason ?? "Unhandled rejection"),
-      stack: reason?.stack || "",
+      message: msg,
+      stack: stk,
       context: "unhandledrejection",
     });
   });

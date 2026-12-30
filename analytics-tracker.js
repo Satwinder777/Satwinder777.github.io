@@ -4,7 +4,7 @@
 //  Zero-dependency, high-precision telemetry for satwinder777.github.io
 // ============================================================
 
-import { db, analyticsSessionsCol } from "./firebase.js";
+import { db, analyticsSessionsCol } from "./firebase.js?v=20261229_v01";
 import { doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // Session state in memory
@@ -127,16 +127,10 @@ function getVisitorAndSessionIds() {
   return { visitorId, sessionId, isNewVisitor };
 }
 
-/**
- * Flush session data to Firestore with fallback
- */
-async function syncSessionToFirestore() {
-  if (!session || !session.sessionId) return;
-
+function cacheSessionLocally() {
+  if (!session) return;
   try {
     session.updatedAt = new Date().toISOString();
-    
-    // Calculate most viewed section
     let maxTime = 0;
     let topSection = "about";
     for (const [sec, secTime] of Object.entries(session.sectionDwellTime || {})) {
@@ -147,7 +141,19 @@ async function syncSessionToFirestore() {
     }
     session.mostViewedSection = topSection;
     session.durationSeconds = Object.values(session.sectionDwellTime || {}).reduce((a, b) => a + b, 0);
+    localStorage.setItem("sx_last_session_telemetry", JSON.stringify(session));
+  } catch {}
+}
 
+/**
+ * Flush session data to Firestore with fallback
+ */
+async function syncSessionToFirestore() {
+  if (!session || !session.sessionId) return;
+  cacheSessionLocally();
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+  try {
     // Save to Firestore
     const sessionDocRef = doc(db, "analytics_sessions", session.sessionId);
     await setDoc(sessionDocRef, {
@@ -155,14 +161,9 @@ async function syncSessionToFirestore() {
       startedAt: new Date(session.startedAt),
       updatedAt: new Date(session.updatedAt)
     }, { merge: true });
-
-    // Cache in local storage for instant offline recovery
-    try {
-      localStorage.setItem("sx_last_session_telemetry", JSON.stringify(session));
-    } catch {}
   } catch (err) {
     // Silent catch — never throw into client runtime
-    console.debug("[Analytics] Telemetry sync notice:", err.message);
+    console.debug("[Analytics] Telemetry sync notice:", err?.message || err);
   }
 }
 
@@ -346,11 +347,11 @@ function initLifecycleListeners() {
   });
 
   window.addEventListener("pagehide", () => {
-    syncSessionToFirestore();
+    cacheSessionLocally();
   });
 
   window.addEventListener("beforeunload", () => {
-    syncSessionToFirestore();
+    cacheSessionLocally();
   });
 }
 
