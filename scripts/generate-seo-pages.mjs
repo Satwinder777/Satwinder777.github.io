@@ -3,7 +3,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SITE_URL = "https://satwinder777.github.io";
-const LASTMOD = "2026-12-28";
+const LASTMOD = "2026-12-31";
 
 const esc = (s = "") =>
   String(s)
@@ -458,6 +458,54 @@ const PROJECTS = [
       {
         q: "How is Lakshya Print Hub tested and deployed?",
         a: "It includes unit tests with Vitest + fake-indexeddb, end-to-end tests with Playwright, and static PWA hosting on Cloudflare Pages.",
+      },
+    ],
+  },
+  {
+    slug: "satcraft",
+    name: "SatCraft — ATS-Friendly Browser Resume Builder",
+    shortTitle: "SatCraft",
+    category: "Privacy-First Career Tools & Web App",
+    status: "Live Production (33+ Templates • Zero Signup)",
+    role: "Creator & Front-End Architect",
+    description:
+      "Free, 100% browser-private ATS resume builder featuring 33+ live templates across 7 categories, drag-to-reorder section builder, split-screen live preview, localStorage auto-save, and direct PDF/ATS-PDF/PNG exports.",
+    lead: "SatCraft (satwinder777.github.io/resume/) empowers job seekers to design, customize, and export ATS-friendly resumes entirely in their browser with zero signups or server uploads — pairing 33 distinct templates with drag-and-drop section ordering, live preview, and instant PDF/PNG exports.",
+    image: "/assets/project-showcases/satcraft-showcase-1024.jpg",
+    imageAlt: "SatCraft ATS-friendly browser resume builder landing, 33+ template gallery, live editor and export controls showcase",
+    screenshots: [
+      "/assets/project-screenshots/satcraft/screen-1.jpg",
+      "/assets/project-screenshots/satcraft/screen-2.jpg",
+      "/assets/project-screenshots/satcraft/screen-3.jpg",
+      "/assets/project-screenshots/satcraft/screen-4.jpg",
+    ],
+    tech: ["React", "React Router", "Vite", "jsPDF", "html2canvas", "DOMPurify", "localStorage Auto-Save", "GitHub Pages"],
+    links: [
+      { label: "Open Live Resume Builder", url: "https://satwinder777.github.io/resume/", external: true },
+      { label: "View GitHub Repository", url: "https://github.com/Satwinder777/resume", external: true },
+    ],
+    highlights: [
+      {
+        title: "33+ Templates Across 7 Curated Categories",
+        text: "Filter instantly across Simple (18), Modern (15), One column (11), With photo (12), Professional (21), and ATS (8) designs — including Indigo Sidebar, Clean Black, Blue Classic, Green Header, Dark Modern, and ATS Plain.",
+      },
+      {
+        title: "Real-Time Split Editor & Drag-to-Reorder Sections",
+        text: "Edit Personal Info (with photo upload), Professional Summary, Work Experience bullets ('Currently work here' toggle), Education, Enter-to-add Skill chips, Languages, Certifications, Projects, and Custom Sections with instant live preview and show/hide checkboxes.",
+      },
+      {
+        title: "100% Browser Privacy & Triple Export Engine",
+        text: "Drafts auto-save locally via localStorage with timestamp recovery and Dark/Light theme support, plus one-click Download as PDF (jsPDF), Selectable-Text ATS PDF, and PNG image export (html2canvas) with zero data sent to servers.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does SatCraft store or upload resume data to any external server?",
+        a: "No. Everything runs 100% client-side in your browser with automatic localStorage draft saving — zero signups, zero tracking, and zero server uploads.",
+      },
+      {
+        q: "What export formats and ATS options does SatCraft support?",
+        a: "SatCraft supports 8 dedicated ATS-friendly single-column layouts and three export modes: direct PDF download with equal margins, print-based Selectable-Text ATS PDF, and PNG image export.",
       },
     ],
   },

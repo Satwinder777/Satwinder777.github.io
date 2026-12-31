@@ -27,7 +27,7 @@ import {
 } from "./firebase.js?v=20261229_v01";
 import { initPortfolioAnalytics } from "./analytics-tracker.js?v=20261230_v01";
 import { FLUTTER_UPDATES_BLOGS } from "./blogs/flutter-updates-catalog.js?v=20261215_v03";
-import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261228_v02";
+import { RESUME_MAJOR_PROJECTS } from "./projects/resume-major-projects.js?v=20261231_v01";
 import { DEMO_ACHIEVEMENTS } from "./achievements/demo-achievements-catalog.js?v=20261215_v01";
 
 // ------------------------------------------------------------
@@ -279,7 +279,7 @@ const OPTIMIZED_SHOWCASE_NAMES = new Set([
   "freedelivery", "sgbuildtrack", "uploadio", "fleetpulse", "ballstreet",
   "cartnova", "mediconnect", "payroute", "dairykhata", "codio",
   "entermyth", "pulsesocial", "elemart", "jisecure-smartoffice",
-  "jisecure-smarthome", "novel-series", "roamvy", "typelingo", "lakshya-print-hub",
+  "jisecure-smarthome", "novel-series", "roamvy", "typelingo", "lakshya-print-hub", "satcraft",
 ]);
 
 const portfolioImageSource = (raw) => {
@@ -1107,6 +1107,7 @@ const PROJECT_CASE_STUDY_PATHS = {
   resume_roamvy_esim: "/projects/roamvy/",
   resume_typelingo: "/projects/typelingo/",
   resume_lakshya_print_hub: "/projects/lakshya-print-hub/",
+  resume_satcraft: "/projects/satcraft/",
   proj_1792933289681: "/projects/ballstreet/",
   proj_1792933192065: "/projects/kamm-walle/",
   proj_1792933061667: "/projects/dairykhata/",
@@ -1654,13 +1655,17 @@ function renderProjects(items = [], resumeSynced = false) {
     return p;
   });
 
+  const cmsIds = new Set(normalizedCms.map((p) => p?.id).filter(Boolean));
+  const hiddenIds = new Set(Array.isArray(window._latestPortfolioData?.hiddenCatalogIds) ? window._latestPortfolioData.hiddenCatalogIds : []);
   let merged = normalizedCms;
   if (!resumeSynced) {
-    const cmsIds = new Set(normalizedCms.map((p) => p?.id).filter(Boolean));
     merged = [
-      ...RESUME_MAJOR_PROJECTS.filter((r) => !cmsIds.has(r.id)),
+      ...RESUME_MAJOR_PROJECTS.filter((r) => !cmsIds.has(r.id) && !hiddenIds.has(r.id)),
       ...normalizedCms,
     ];
+  } else {
+    const ensured = RESUME_MAJOR_PROJECTS.filter((r) => r.alwaysEnsure === true && !cmsIds.has(r.id) && !hiddenIds.has(r.id));
+    if (ensured.length) merged = [...ensured, ...normalizedCms];
   }
 
   const all = merged.filter((p) => p && p.name && p.visible !== false);

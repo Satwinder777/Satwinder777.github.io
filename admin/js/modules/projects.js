@@ -6,7 +6,7 @@
 import { updatePortfolioField, updatePortfolioFields } from "../firebase-admin.js?v=20261215_v03";
 import { uploadToSupabase } from "../supabase.js?v=20261215_v08";
 import { PROJECT_CATEGORIES } from "../config.js";
-import { RESUME_MAJOR_PROJECTS } from "../../../projects/resume-major-projects.js?v=20261228_v02";
+import { RESUME_MAJOR_PROJECTS } from "../../../projects/resume-major-projects.js?v=20261231_v01";
 import { toast } from "../toast.js";
 import { modal } from "../modal.js";
 
@@ -24,9 +24,13 @@ export function renderProjects(container, state, appRouter) {
   const portfolio = state.portfolio || {};
   const rawCmsProjects = Array.isArray(portfolio.projects) ? [...portfolio.projects] : [];
   const cmsIds = new Set(rawCmsProjects.map(p => p?.id).filter(Boolean));
+  const hiddenCatalogIds = new Set(Array.isArray(portfolio.hiddenCatalogIds) ? portfolio.hiddenCatalogIds : []);
   let projects = portfolio.resumeProjectsSynced
-    ? rawCmsProjects
-    : [...RESUME_MAJOR_PROJECTS.filter(r => !cmsIds.has(r.id)), ...rawCmsProjects];
+    ? [
+        ...RESUME_MAJOR_PROJECTS.filter(r => r.alwaysEnsure === true && !cmsIds.has(r.id) && !hiddenCatalogIds.has(r.id)),
+        ...rawCmsProjects
+      ]
+    : [...RESUME_MAJOR_PROJECTS.filter(r => !cmsIds.has(r.id) && !hiddenCatalogIds.has(r.id)), ...rawCmsProjects];
   let filterCategory = "all";
   let searchQuery = "";
 
@@ -322,6 +326,10 @@ export function renderProjects(container, state, appRouter) {
 
         if (ok) {
           projects = projects.filter(p => p.id !== id);
+          const catalogIds = new Set(RESUME_MAJOR_PROJECTS.map(r => r.id));
+          if (catalogIds.has(id)) {
+            hiddenCatalogIds.add(id);
+          }
           saveProjects(projects);
         }
       });
@@ -335,9 +343,14 @@ export function renderProjects(container, state, appRouter) {
         order: typeof p.order === "number" ? p.order : idx,
         thumbnailUrl: toStoredProjImg(p.thumbnailUrl || "")
       }));
-      await updatePortfolioFields({ projects: normalized, resumeProjectsSynced: true });
+      await updatePortfolioFields({
+        projects: normalized,
+        resumeProjectsSynced: true,
+        hiddenCatalogIds: Array.from(hiddenCatalogIds)
+      });
       state.portfolio.projects = normalized;
       state.portfolio.resumeProjectsSynced = true;
+      state.portfolio.hiddenCatalogIds = Array.from(hiddenCatalogIds);
       projects = normalized;
       toast.success("Projects list updated successfully!");
       renderView();

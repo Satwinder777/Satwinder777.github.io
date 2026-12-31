@@ -173,6 +173,29 @@
         'Synchronizing live astrologer slot matching and payment confirmation callbacks without double-booking.',
       tech: ['Flutter', 'Dart', 'Firebase', 'Cloud Firestore', 'WebSockets', 'Stripe'],
       links: [{ label: 'EnterMyth Case Study', url: '/projects/entermyth/' }]
+    },
+    satcraft: {
+      id: 'satcraft',
+      aliases: ['satcraft', 'resume builder', 'cv builder', 'ats resume'],
+      name: 'SatCraft — ATS-Friendly Browser Resume Builder',
+      category: 'Privacy-First Career Tools & Web App',
+      role: 'Creator & Front-End Architect',
+      status: 'Live Production',
+      summary:
+        'Zero-signup, 100% browser-private resume builder live at satwinder777.github.io/resume/ with 33+ templates across 7 categories, drag-to-reorder sections, live preview, localStorage auto-save, and PDF / Selectable ATS PDF / PNG exports.',
+      architecture: [
+        'Pure client-side React + React Router + Vite app storing drafts locally in browser localStorage with automatic timestamp recovery and zero server uploads.',
+        '33 customizable layouts filtered across Simple (18), Modern (15), One column (11), With photo (12), Professional (21), and ATS (8) categories, paired with live split-screen preview and section visibility/order toggles.',
+        'Multi-format export pipeline using jsPDF, html2canvas, DOMPurify, and print-ready selectable ATS PDF output.'
+      ],
+      challenges:
+        'Rendering 33 diverse single-column, sidebar, banner, and photo templates in sync with live editing while exporting both crisp visual PDFs/PNGs and machine-readable selectable ATS PDFs purely client-side.',
+      tech: ['React', 'React Router', 'Vite', 'jsPDF', 'html2canvas', 'DOMPurify', 'localStorage Auto-Save'],
+      links: [
+        { label: 'SatCraft Case Study', url: '/projects/satcraft/' },
+        { label: 'Live App (SatCraft)', url: 'https://satwinder777.github.io/resume/' },
+        { label: 'GitHub Repository', url: 'https://github.com/Satwinder777/resume' }
+      ]
     }
   };
 
@@ -493,9 +516,9 @@
     }
 
     // Unverified / Fake project names or Sample cards check
-    if (/satcraft/i.test(q) || /\b(blockchain|web3|nft|metaverse|unity game|unreal)\b/i.test(q)) {
+    if (/\b(satcoin|blockchain|web3|nft|metaverse|unity game|unreal)\b/i.test(q)) {
       return {
-        text: `I can't verify a **Satcraft** or Web3/Unity project in Satwinder's portfolio — please don't rely on unverified names.\n\nHis real, verifiable flagship builds are:\n- **BallStreet** (Flutter WebSockets + CustomPainter sports trading)\n- **DairyKhata** (Offline-first Flutter Drift SQLite + Bluetooth ESC/POS ERP)\n- **Kamm Walle / SgBuildTrack** (Flutter biometric construction ERP)\n- **Codio** (Next.js + Yjs CRDT + Monaco collaborative IDE)\n- **Uploadio / DropLink** (\`/Vibe/\` encrypted file vault)\n- **Roamvy** (Multi-role Flutter delivery app)\n- **EnterMyth** (Flutter + Firebase + Stripe consultations)`,
+        text: `I can't verify a **blockchain / Web3 / Unity** or unverified project in Satwinder's portfolio — please don't rely on unverified names.\n\nHis real, verifiable flagship builds are:\n- **BallStreet** (Flutter WebSockets + CustomPainter sports trading)\n- **DairyKhata** (Offline-first Flutter Drift SQLite + Bluetooth ESC/POS ERP)\n- **Kamm Walle / SgBuildTrack** (Flutter biometric construction ERP)\n- **Codio** (Next.js + Yjs CRDT + Monaco collaborative IDE)\n- **SatCraft** (Browser-private React ATS Resume Builder with 33+ templates & PDF/PNG export)\n- **Uploadio / DropLink** (\`/Vibe/\` encrypted file vault)\n- **Roamvy** (Multi-role Flutter delivery app)\n- **EnterMyth** (Flutter + Firebase + Stripe consultations)`,
         followUps: [
           'Tell me about BallStreet',
           'Tell me about DairyKhata',
@@ -547,7 +570,7 @@
     }
 
     // 5. Greetings, Politeness & Hinglish Casual Chat (only when not paired with a specific question)
-    const hasTopicKeywords = /\b(projects?|skills?|bloc|riverpod|clean|ballstreet|dairykhata|codio|kamm|uploadio|droplink|roamvy|entermyth|hire|salary|cv|resume|location|kaha|dikhao|experience|kitna|contact|email|android|isolate|offline|drift|method|test|jank|lifecycle)\b/i.test(q);
+    const hasTopicKeywords = /\b(projects?|skills?|bloc|riverpod|clean|ballstreet|dairykhata|codio|kamm|uploadio|droplink|roamvy|entermyth|satcraft|hire|salary|cv|resume|location|kaha|dikhao|experience|kitna|contact|email|android|isolate|offline|drift|method|test|jank|lifecycle)\b/i.test(q);
     if (/^(hi|hello|hey|namaste|sat sri akaal|hola|good\s+(morning|afternoon|evening)|yo|kya\s+haal|kaise\s+ho|bhai)\b/i.test(q) && !hasTopicKeywords) {
       return {
         text: `Hello! 👋 Welcome — I'm **Satwinder's AI Assistant**.\n\nSatwinder Singh is a **Senior Flutter & Android Developer** in **Mohali, Chandigarh, India** (${currentExperienceYears()}+ years since Jan 2022, currently Senior Software Developer at **ToXSL Technologies**).\n\nWhat would you like to drill into today — technical interview topics, his shipped apps, or hiring availability?`,

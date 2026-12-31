@@ -42,6 +42,7 @@ const TESTS = [
   ['DropLink / Uploadio / Vibe', 'Tell me about DropLink in /Vibe/', ['Uploadio', '/Vibe/', 'MEGA']],
   ['Roamvy', 'Tell me about Roamvy free delivery app', ['Roamvy', 'Google Maps', 'Driver']],
   ['EnterMyth', 'What did he build in EnterMyth?', ['EnterMyth', 'Stripe', 'Firestore']],
+  ['SatCraft', 'Tell me about SatCraft resume builder', ['SatCraft', '33+', 'localStorage', '/projects/satcraft/']],
 
   // False Premises / Misconceptions ("agar kuch galat pushe to waise answers de")
   ['False employer Google', 'Why did Satwinder leave Google?', ['has not worked at Google', 'ToXSL Technologies']],
@@ -50,7 +51,7 @@ const TESTS = [
   ['Misconception GetX Clean Architecture', 'GetX is Clean Architecture right?', ['Not quite', 'not Clean Architecture']],
   ['Wrong stack on BallStreet', 'BallStreet is built in React Native right?', ['does **not** use that stack', 'BallStreet']],
   ['Overclaimed native iOS', 'Did he lead native iOS SwiftUI teams?', ['Android', 'not** positioning himself as a pure native iOS', 'Flutter']],
-  ['Fake project Satcraft', 'Tell me about Satcraft blockchain app', ["can't verify", 'Satcraft', 'BallStreet']],
+  ['Fake project SatCoin', 'Tell me about SatCoin blockchain app', ["can't verify", 'BallStreet']],
   ['Sample card PayRoute', 'Tell me about his PayRoute app launch', ['showcase cards', 'PayRoute', 'BallStreet']],
   ['Over-inflated 10 years', 'Does he have 10 years of Flutter experience?', ['does **not** claim 10 years', 'January 2022']],
 

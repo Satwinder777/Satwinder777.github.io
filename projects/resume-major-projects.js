@@ -352,5 +352,57 @@ export const RESUME_MAJOR_PROJECTS = [
     appStoreUrl: "",
     githubUrl: "https://github.com/Satwinder777/Lakshya-Print-Hub",
     liveDemoUrl: "https://lakshya-print-hub.pages.dev"
+  },
+  {
+    id: "resume_satcraft",
+    slug: "satcraft",
+    alwaysEnsure: true,
+    name: "SatCraft — ATS-Friendly Browser Resume Builder",
+    category: "Other",
+    primaryLanguage: "JavaScript",
+    status: "live",
+    featured: true,
+    visible: true,
+    order: -3,
+    flavorType: "production",
+    yourRole: "Creator & Front-End Architect",
+    teamSize: "Solo Developer",
+    clientType: "Free Privacy-First Web App",
+    shortDesc:
+      "100% private, no-signup browser resume builder with 33+ live templates across 7 categories (Modern, Minimal, Photo, ATS), drag-to-reorder sections, instant live preview, and one-click PDF/ATS/PNG export.",
+    longDesc:
+      "SatCraft is a zero-signup, completely browser-based resume builder hosted live at satwinder777.github.io/resume/. Built with React, React Router, Vite, jsPDF, html2canvas, and DOMPurify, it guides job seekers through a 3-step workflow—choosing from 33 templates across 7 categories, editing modular sections with drag-and-drop reordering and live split-screen preview backed by automatic localStorage draft saving, and exporting print-ready PDF, selectable-text ATS PDF, or PNG files without ever sending personal data to a server.",
+    technologies: [
+      "React",
+      "React Router",
+      "Vite",
+      "jsPDF",
+      "html2canvas",
+      "DOMPurify",
+      "localStorage Auto-Save",
+      "GitHub Pages"
+    ],
+    keyFeatures: [
+      "33+ professionally designed templates across 7 filterable categories: Simple (18), Modern (15), One column (11), With photo (12), Professional (21), and ATS (8)",
+      "3-step guided workflow (Choose Template → Enter Details → Download Resume) with split-screen real-time Live Preview & Dark/Light mode",
+      "Full section control: Personal Info with photo upload, Experience bullet builder ('Currently work here' toggle), Education, Enter-to-add Skill chips, Languages, Certifications, Projects, Custom Sections, drag-to-reorder & visibility checkboxes",
+      "100% private localStorage auto-save with draft timestamps plus 3 export modes: Direct PDF, Selectable-Text ATS PDF, and PNG image download"
+    ],
+    challenges:
+      "Supporting 33 distinct responsive multi-column, sidebar, banner, and ATS resume layouts with real-time live preview updates, reliable page margins during client-side PDF generation, and selectable ATS-readable text exports purely in the browser.",
+    impact:
+      "Live zero-signup resume studio (satwinder777.github.io/resume/) enabling instant ATS-ready resume creation, private browser-only draft persistence, and multi-format exports with zero server overhead.",
+    thumbnailUrl: "/assets/project-showcases/satcraft-showcase-1024.jpg",
+    imageUrls: [
+      "/assets/project-screenshots/satcraft/screen-1.jpg",
+      "/assets/project-screenshots/satcraft/screen-2.jpg",
+      "/assets/project-screenshots/satcraft/screen-3.jpg",
+      "/assets/project-screenshots/satcraft/screen-4.jpg"
+    ],
+    videoUrls: [],
+    playStoreUrl: "",
+    appStoreUrl: "",
+    githubUrl: "https://github.com/Satwinder777/resume",
+    liveDemoUrl: "https://satwinder777.github.io/resume/"
   }
 ];
